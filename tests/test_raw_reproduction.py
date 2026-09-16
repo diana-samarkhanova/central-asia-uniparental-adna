@@ -133,11 +133,17 @@ class RawReproductionTests(unittest.TestCase):
             recompute = Path(temporary) / "recompute.py"
             script.write_text("raw extraction\n", encoding="utf-8")
             recompute.write_text("catalogue rerun\n", encoding="utf-8")
+            utilities = Path(temporary) / "statistical_utils.py"
+            utilities.write_text("shared statistical utilities\n", encoding="utf-8")
             manifest = {
                 "source_code_sha256": sha256(script),
+                "statistical_utils_sha256": sha256(utilities),
                 "inputs": {f"raw/{name}": digest for name, digest in EXPECTED_INPUT_SHA256.items()},
             }
             check_analysis_provenance(manifest, script, recompute)
+            altered_utilities = dict(manifest, statistical_utils_sha256="0" * 64)
+            with self.assertRaises(AssertionError):
+                check_analysis_provenance(altered_utilities, script, recompute)
             altered = copy.deepcopy(manifest)
             altered["inputs"]["raw/amtdb"] = "0" * 64
             with self.assertRaises(AssertionError):

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Statistical extensions for the Central Asia uniparental aDNA review.
 
-This script is deliberately self-contained and reads the schema-locked,
+This script uses the repository's shared statistical utilities and reads the schema-locked,
 project-coded AADR-derived analytical input included with the release. It does
 not require source person identifiers, locality strings, terminal calls or
 exact coordinates.
@@ -35,6 +35,7 @@ import math
 from pathlib import Path
 import platform
 import re
+import sys
 from typing import Callable, Iterable
 
 import numpy as np
@@ -49,6 +50,13 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler, SplineTransform
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "analysis"))
+from statistical_utils import (  # noqa: E402
+    BootstrapAttemptBudget,
+    holm_pvalues,
+    require_period_coverage,
+)
+
 INPUT = ROOT / "data/derived/central_asia_analysis_input_v1.csv"
 OUT = Path(__file__).resolve().parent / "results"
 SEED = 20260821
@@ -242,18 +250,9 @@ def total_variation(a: np.ndarray, b: np.ndarray) -> float:
     return float(0.5 * np.abs(a - b).sum())
 
 
-def holm(values: Iterable[float]) -> np.ndarray:
-    values = np.asarray(list(values), dtype=float)
-    out = np.full(values.shape, np.nan)
-    finite_idx = np.flatnonzero(np.isfinite(values))
-    if finite_idx.size == 0:
-        return out
-    order = finite_idx[np.argsort(values[finite_idx])]
-    adjusted = np.maximum.accumulate(
-        np.minimum(1.0, values[order] * np.arange(len(order), 0, -1))
-    )
-    out[order] = adjusted
-    return out
+def holm(values: Iterable[float], *, family_size: int | None = None) -> np.ndarray:
+    """Positionally assign shared Holm correction, preserving missing hypotheses."""
+    return holm_pvalues(values, family_size=family_size)
 
 
 def markdown_table(frame: pd.DataFrame, digits: int = 6) -> str:
@@ -445,7 +444,7 @@ def stable_profile_tests(
     out["holm_within_threshold_p"] = np.nan
     for minimum, idx in out.groupby("minimum_calls").groups.items():
         out.loc[idx, "holm_within_threshold_p"] = holm(
-            out.loc[idx, "raw_cluster_wild_p"]
+            out.loc[idx, "raw_cluster_wild_p"], family_size=2
         )
     return out, pd.concat(profiles, ignore_index=True)
 
@@ -782,7 +781,14 @@ def paired_cluster_bootstrap_adjusted_delta(
     y_categories: list[str],
     adjustment: pd.DataFrame,
     encoding: str,
+    *,
+    max_attempts: int | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Bootstrap adjusted paired TV with bounded complete-period proposals."""
+    context = f"paired_cluster_bootstrap_adjusted_delta[{encoding}]"
+    budget = BootstrapAttemptBudget(
+        N_CLUSTER_BOOT, context=context, max_attempts=max_attempts
+    )
     paired = paired.copy()
     paired["cluster"] = paired["country"].astype(str) + "|||" + paired["locality"].astype(str)
     clusters = paired["cluster"].drop_duplicates().tolist()
@@ -796,6 +802,7 @@ def paired_cluster_bootstrap_adjusted_delta(
         mt = np.array([mt_count.get(c, 0) for c in mt_categories], float)
         yy = np.array([y_count.get(c, 0) for c in y_categories], float)
         profiles[str(period)][str(cluster)] = (mt / mt.sum(), yy / yy.sum())
+    require_period_coverage(profiles, BIN_LABELS, context=context)
     noise = {
         (row.marker, row.transition): row.null_expected_tv_noise_floor
         for row in adjustment.itertuples()
@@ -810,6 +817,7 @@ def paired_cluster_bootstrap_adjusted_delta(
     rejected = 0
     for replicate in range(N_CLUSTER_BOOT):
         while True:
+            budget.claim(replicate)
             weight = rng.multinomial(len(clusters), p_cluster)
             mt_period: dict[str, np.ndarray] = {}
             y_period: dict[str, np.ndarray] = {}
@@ -1040,7 +1048,7 @@ def continuous_time_tests(
     output["holm_within_minimum_and_time_basis_p"] = np.nan
     for (_, minimum), idx in output.groupby(["effect", "minimum_calls"]).groups.items():
         output.loc[idx, "holm_within_minimum_and_time_basis_p"] = holm(
-            output.loc[idx, "raw_cluster_wild_p"]
+            output.loc[idx, "raw_cluster_wild_p"], family_size=2
         )
     return output
 
@@ -1335,6 +1343,7 @@ def main(argv: list[str] | None = None) -> None:
         "input_sha256": sha256(INPUT),
         "analysis_script": manifest_path(Path(__file__)),
         "analysis_script_sha256": sha256(Path(__file__).resolve()),
+        "statistical_utils_sha256": sha256(ROOT / "analysis" / "statistical_utils.py"),
         "readme": manifest_path(readme_path),
         "readme_sha256": sha256(readme_path),
         "test_script": manifest_path(Path(__file__).resolve().parent / "test_results.py"),

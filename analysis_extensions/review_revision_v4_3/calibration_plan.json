@@ -1,0 +1,43 @@
+{
+  "plan_created_utc": "2026-09-14T20:25:30.966315+00:00",
+  "plan_status": "fixed before calibration outcomes",
+  "seed": 20260914,
+  "minimum_calls": [
+    2,
+    3
+  ],
+  "markers": [
+    "mtDNA",
+    "Y"
+  ],
+  "scenarios": [
+    "hc2_rademacher",
+    "hc2_gaussian",
+    "multinomial",
+    "dirichlet_multinomial"
+  ],
+  "outer_replicates_per_design_scenario": 1000,
+  "inner_resamples": 999,
+  "rejection_alpha": [
+    0.05,
+    0.025
+  ],
+  "monte_carlo_intervals": "two-sided Wilson 95% per scenario; not simultaneous",
+  "null_effect_diagnostics": [
+    "mean null partial R2",
+    "observed minus mean null partial R2, untruncated; not unbiased variance estimate"
+  ],
+  "inputs": {
+    "analysis_extensions/statistical_extensions_v4/results/stable_profile_vectors.csv": "f8b45c35720e43131167b9faab609176bf560e8ece4ac03fa3b0f4ab09b4ee7d",
+    "analysis_extensions/statistical_extensions_v4/results/stable_profile_cluster_tests.csv": "495ec7a8115a7a6956eb7a91a1eff4aee0d426e598e385a008ab4393655c935c"
+  },
+  "parity_gates": [
+    "input and analysed profile counts",
+    "country-singleton exclusion before design",
+    "pseudo-F",
+    "partial R2",
+    "df_effect and df_resid",
+    "frozen primary raw P using 9999 draws and original named RNG"
+  ],
+  "scope": "Conditional fixed country/period/site/profile-size/category designs; country-only working nulls; not threshold selection, power, joint Holm, or comprehensive model validation. Country-only count generators can induce Hellinger mean shifts with profile size; outcomes must be reported, not forced to nominal."
+}

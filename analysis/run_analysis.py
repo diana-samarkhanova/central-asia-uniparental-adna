@@ -25,6 +25,12 @@ import pandas as pd
 import seaborn as sns
 from scipy.stats import chi2_contingency, t as student_t
 
+from statistical_utils import (
+    BootstrapAttemptBudget,
+    holm_pvalues,
+    require_period_coverage,
+)
+
 
 COUNTRIES = [
     "Kazakhstan",
@@ -615,6 +621,8 @@ def bootstrap_site_profiles(
     categories: list[str],
     n_boot: int,
     rng: np.random.Generator,
+    *,
+    max_attempts: int | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
     """Bootstrap country-locality clusters across their complete trajectories.
 
@@ -623,8 +631,11 @@ def bootstrap_site_profiles(
     dependence for localities represented in more than one chronological bin.
     Draws that omit every contributing locality from any observed bin are
     rejected so that every accepted replicate retains the eight-bin,
-    seven-transition estimand.
+    seven-transition estimand. Missing required periods fail before sampling;
+    proposal draws are bounded by max(10,000, 100 * n_boot) unless overridden.
     """
+    context = f"bootstrap_site_profiles[{marker_col}]"
+    budget = BootstrapAttemptBudget(n_boot, context=context, max_attempts=max_attempts)
     called = df[df[marker_col] != ""].copy()
     called["_cluster"] = list(zip(called["country"], called["locality"]))
     clusters = list(dict.fromkeys(called["_cluster"]))
@@ -641,12 +652,14 @@ def bootstrap_site_profiles(
         )
         profiles[str(period)][cluster] = vector / vector.sum()
 
+    require_period_coverage(profiles, BIN_LABELS, context=context)
     div_draws: list[dict[str, object]] = []
     tv_draws: list[dict[str, object]] = []
     rejected_empty_period_draws = 0
     probabilities = np.full(len(clusters), 1.0 / len(clusters))
     for replicate in range(n_boot):
         while True:
+            budget.claim(replicate)
             weights = rng.multinomial(len(clusters), probabilities)
             p_by_period: dict[str, np.ndarray] = {}
             complete = True
@@ -704,8 +717,12 @@ def paired_marker_turnover_bootstrap(
     rng: np.random.Generator,
     y_marker_col: str = "y_l1_pooled",
     y_encoding_label: str = "broad_L1",
+    *,
+    max_attempts: int | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
-    """Compare markers with one shared cluster draw across periods and markers."""
+    """Compare markers using a shared, bounded complete-period cluster draw."""
+    context = f"paired_marker_turnover_bootstrap[{y_encoding_label}]"
+    budget = BootstrapAttemptBudget(n_boot, context=context, max_attempts=max_attempts)
     paired = df[
         df["molecular_sex"].astype(str).str.startswith("M")
         & (df["mt_l1_pooled"] != "")
@@ -732,11 +749,13 @@ def paired_marker_turnover_bootstrap(
         )
         profiles[str(period)][cluster] = (mt / mt.sum(), y / y.sum())
 
+    require_period_coverage(profiles, BIN_LABELS, context=context)
     draws: list[dict[str, float | int]] = []
     rejected_empty_period_draws = 0
     probabilities = np.full(len(clusters), 1.0 / len(clusters))
     for replicate in range(n_boot):
         while True:
+            budget.claim(replicate)
             weights = rng.multinomial(len(clusters), probabilities)
             mt_by_period: dict[str, np.ndarray] = {}
             y_by_period: dict[str, np.ndarray] = {}
@@ -1251,19 +1270,14 @@ def repeated_site_period_test(
     }
 
 
-def holm_adjust(values: pd.Series) -> pd.Series:
-    order = np.argsort(values.to_numpy(float))
-    ordered = values.iloc[order].reset_index(drop=True)
-    adjusted = []
-    running = 0.0
-    m = len(ordered)
-    for i, value in enumerate(ordered):
-        running = max(running, (m - i) * float(value))
-        adjusted.append(min(1.0, running))
-    result = pd.Series(index=range(len(values)), dtype=float)
-    for rank, original_index in enumerate(order):
-        result.iloc[original_index] = adjusted[rank]
-    return result
+def holm_adjust(values: pd.Series, *, family_size: int | None = None) -> pd.Series:
+    """Holm correction retaining missing hypotheses and the original labels."""
+    return pd.Series(
+        holm_pvalues(values, family_size=family_size),
+        index=values.index,
+        name=values.name,
+        dtype=float,
+    )
 
 
 def unrelated_subset(df: pd.DataFrame, marker_call_col: str) -> pd.DataFrame:
@@ -2062,14 +2076,14 @@ def main() -> None:
     diversity = pd.concat(div_summaries, ignore_index=True)
     turnover = pd.concat(tv_summaries, ignore_index=True)
     tests = pd.DataFrame(global_tests)
-    tests["holm_cluster_wild_p"] = holm_adjust(tests["cluster_wild_p"])
+    tests["holm_cluster_wild_p"] = holm_adjust(tests["cluster_wild_p"], family_size=2)
     tests["holm_repeated_site_p"] = holm_adjust(
-        tests["repeated_site_permutation_p"]
+        tests["repeated_site_permutation_p"], family_size=2
     )
     tests = tests.sort_values("marker").reset_index(drop=True)
     dispersion_test_table = pd.DataFrame(dispersion_tests)
     dispersion_test_table["holm_cluster_wild_p"] = holm_adjust(
-        dispersion_test_table["cluster_wild_p"]
+        dispersion_test_table["cluster_wild_p"], family_size=2
     )
     dispersion_test_table = dispersion_test_table.sort_values(
         "marker"
@@ -2557,6 +2571,7 @@ def main() -> None:
             )
         },
         "source_code_sha256": sha256(Path(__file__)),
+        "statistical_utils_sha256": sha256(Path(__file__).with_name("statistical_utils.py")),
     }
     (out / "analysis_manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False, default=str),

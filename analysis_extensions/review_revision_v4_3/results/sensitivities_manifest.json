@@ -1,0 +1,70 @@
+{
+  "analysis": "review_revision_v4_3_rebuilt_profile_sensitivities",
+  "input": "data/derived/central_asia_analysis_input_v1.csv",
+  "input_sha256": "692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3",
+  "seed": 20260821,
+  "wild_resamples": 9999,
+  "minimum_calls": [
+    2,
+    3
+  ],
+  "holm_prespecified_marker_family_size": 2,
+  "full_input_rows": 489,
+  "full_input_publication_labels": 15,
+  "scenario_count": 17,
+  "statistical_rows": 68,
+  "publication_audit_rows": 16,
+  "category_orders": {
+    "mtDNA": [
+      "U",
+      "H",
+      "T",
+      "HV",
+      "J",
+      "C",
+      "D",
+      "W",
+      "A",
+      "I",
+      "R",
+      "Other",
+      "F",
+      "K",
+      "N",
+      "G",
+      "M"
+    ],
+    "Y": [
+      "R",
+      "J",
+      "Q",
+      "Other",
+      "Basal/unresolved",
+      "C",
+      "N",
+      "E",
+      "L"
+    ]
+  },
+  "elapsed_seconds": 50.658040516002075,
+  "python": "3.12.14",
+  "package_versions": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0"
+  },
+  "command": "python analysis_extensions/review_revision_v4_3/run_revised_sensitivities.py --wild-resamples 9999 --seed 20260821 --minimum-calls 2 3",
+  "code_sha256": {
+    "analysis_extensions/review_revision_v4_3/run_revised_sensitivities.py": "248f93b85d5932b7d1a013f053746b3f652e28bc23b69d61dcc95bf01bfc9735",
+    "analysis_extensions/statistical_extensions_v4/run_stat_extensions.py": "42e95a5fd3f9a7ce36714c4872acaee6e7f53b8af9e207fb738f09cd023264ca",
+    "analysis/statistical_utils.py": "4da9d45a8e51b3820654720d20cfb6b227157d563ec99f29414740a4c180024e"
+  },
+  "output_sha256": {
+    "sensitivities_cluster_tests.csv": "bc40eecacc81a62d9b5394ff2cef4e137a982d2eb6a14762730f8104cb8b2510",
+    "sensitivities_publication_identifiability.csv": "c1b4f7b24a263a6a995adaae371d4f8101dd3752b5245c665062526c97e2417e",
+    "sensitivities_baseline_verification.json": "f7ca688549a3fb523238f23f15ae6707f94d3808e6af71fe166430e2a66cf374",
+    "SENSITIVITIES_METHODS.md": "1787a3ba0c18dbfeacf69e1b399f4b396d5677c43b58e2b4cb9d8b4f23bb19c7"
+  },
+  "baseline_verification_passed": true
+}

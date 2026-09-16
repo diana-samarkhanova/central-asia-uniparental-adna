@@ -777,6 +777,9 @@ def main() -> None:
             "source_code_sha256": sha256(
                 Path(__file__).with_name("run_analysis.py")
             ),
+            "statistical_utils_sha256": sha256(
+                Path(__file__).with_name("statistical_utils.py")
+            ),
         }
     )
     manifest_path.write_text(

@@ -193,6 +193,9 @@ def main() -> None:
         "run_global_sensitivities.py"
     )
     assert analysis_manifest["source_code_sha256"] == sha256(run_analysis)
+    statistical_utils_hash = sha256(Path(__file__).with_name("statistical_utils.py"))
+    assert analysis_manifest["statistical_utils_sha256"] == statistical_utils_hash
+    assert sensitivity_manifest["statistical_utils_sha256"] == statistical_utils_hash
     assert sensitivity_manifest["source_code_sha256"] == sha256(
         run_sensitivity
     )

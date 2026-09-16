@@ -381,6 +381,9 @@ def main() -> None:
         "primary_analysis_code_sha256": sha256(
             Path(__file__).with_name("run_analysis.py")
         ),
+        "statistical_utils_sha256": sha256(
+            Path(__file__).with_name("statistical_utils.py")
+        ),
         "interpretation": (
             "Exploratory sensitivity analyses. Cluster-wild tests preserve "
             "country-locality dependence; repeated-site tests use site fixed "

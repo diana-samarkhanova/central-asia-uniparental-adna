@@ -25,5 +25,9 @@ jobs:
         run: python analysis/test_aggregate_release.py results/aadr-v66p1_2026-07-25
       - name: Check frozen extension outputs
         run: python analysis_extensions/statistical_extensions_v4/test_results.py
+      - name: Check review-revision results and calibration summaries
+        run: python analysis/test_review_revision_outputs.py
+      - name: Check revised calibration algebra and frozen-model parity
+        run: python analysis_extensions/review_revision_v4_3/test_revised_calibration.py
       - name: Verify release manifest and file policy
         run: python analysis/verify_release.py

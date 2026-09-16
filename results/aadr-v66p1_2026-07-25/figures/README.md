@@ -17,3 +17,11 @@ Both Figure 5 PNGs were published with owner approval on 10 September 2026.
 coverage audit using AmtDB v1.009. It was not regenerated in the v4.1 statistical
 rerun because the original AmtDB export is missing. This figure describes
 source coverage and is not an independently reproduced primary AADR result.
+
+## New supplementary figures, v4.3
+
+Figure S2 evaluates the revised ≥2/≥3 models, and Figure S3 shows all primary
+≥2 direct-date and publication-omission checks. Their PNG/PDF, generators and
+hashes are in `analysis_extensions/review_revision_v4_3`. Figure 5 panel B
+remains the historical all-profile publication analysis; S3 supplies the new
+threshold-matched analysis. See the root `PRIMARY_RESULTS.md` for interpretation.

@@ -5,6 +5,8 @@ The derived route inherits only explicitly listed source-audit metadata and
 category definitions. Statistical tables are regenerated, never seeded by
 copying an old results directory. The raw route requires all three exact
 inputs and also rebuilds the project-coded input used by the v4 extensions.
+The default covers the legacy 32 regenerated CSVs; --include-review-revision
+also runs the revised >=2/3 sensitivities and conditional calibration.
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 REFERENCE = ROOT / "results/aadr-v66p1_2026-07-25"
 EXTENSION = ROOT / "analysis_extensions/statistical_extensions_v4"
+REVIEW_REVISION = ROOT / "analysis_extensions/review_revision_v4_3"
 PUBLIC_INPUT = ROOT / "data/derived/central_asia_analysis_input_v1.csv"
 FROZEN_INPUT_SHA256 = "692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3"
 FROZEN_OPTIONS = ["--bootstrap", "2000", "--paired-bootstrap", "50000",
@@ -94,6 +97,12 @@ def compare_csv(expected: Path, observed: Path) -> dict:
     max_error = 0.0
     for name in left:
         a, b = left[name], right[name]
+        # Integer identifiers/seeds must remain exact. Converting uint64 seeds
+        # to float first can conceal a changed low bit above 2**53.
+        if a.str.fullmatch(r"[+-]?\d+").all() and b.str.fullmatch(r"[+-]?\d+").all():
+            if [int(value) for value in a] != [int(value) for value in b]:
+                differences.append(name)
+            continue
         try:
             av = pd.to_numeric(a.mask(a.eq(""), float("nan")), errors="raise").to_numpy(float)
             bv = pd.to_numeric(b.mask(b.eq(""), float("nan")), errors="raise").to_numpy(float)
@@ -112,7 +121,7 @@ def compare_csv(expected: Path, observed: Path) -> dict:
             "byte_identical": sha256(expected) == sha256(observed)}
 
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=["derived", "aadr", "raw"], required=True)
     parser.add_argument("--output", required=True, type=Path)
@@ -122,7 +131,10 @@ def parse_args() -> argparse.Namespace:
                         help="AADR/raw mode: retrieve exact inputs before analysis")
     parser.add_argument("--amtdb", type=Path,
                         help="Raw mode with --fetch: import original hash-matching CSV")
-    return parser.parse_args()
+    parser.add_argument("--include-review-revision", action="store_true",
+                        help="Also regenerate revised >=2/3 profile sensitivities and "
+                             "16,000 conditional calibration datasets (999 inner draws each)")
+    return parser.parse_args(argv)
 
 
 def main() -> int:
@@ -143,6 +155,12 @@ def main() -> int:
               "started_at": datetime.now(timezone.utc).isoformat(), "stages": [],
               "inherited_fixtures": [], "comparison_tolerance": {"rtol": 1e-9, "atol": 1e-12},
               "raw_sources_reproduced": False, "primary_aadr_input_rebuilt": False}
+    report["review_revision_requested"] = args.include_review_revision
+    report["review_revision_reproduced"] = False
+    report["statistical_scope"] = (
+        "legacy 32 derived CSVs plus review-revision sensitivities and calibration"
+        if args.include_review_revision else "legacy 32 derived CSVs only"
+    )
     report_path = output / "reproduction_report.json"
     logs = output / "logs"
     logs.mkdir()
@@ -218,7 +236,7 @@ def main() -> int:
             report["raw_sources_reproduced"] = True
             report["primary_aadr_input_rebuilt"] = True
             report["not_reproduced"] = ["literature search and source-scope audits",
-                                        "separate wild-bootstrap calibration simulation"]
+                                        "historical all-profile S1 calibration simulation"]
         else:
             if args.mode == "aadr":
                 source_root = args.source_root.expanduser().resolve()
@@ -247,11 +265,11 @@ def main() -> int:
                 "raw database downloads, parsing and person-level deduplication",
                 "cross-database coverage audit, including Figure 6",
                 "catalogue total of 501 (the derived input contains only 489 primary rows)",
-                "literature/source-scope audits and separate wild-bootstrap calibration simulation"]
+                "literature/source-scope audits and historical all-profile S1 calibration simulation"]
             if args.mode == "aadr":
                 report["not_reproduced"] = [
                     "AmtDB/aYChr cross-database coverage audit, including Figure 6",
-                    "literature/source-scope audits and separate wild-bootstrap calibration simulation"]
+                    "literature/source-scope audits and historical all-profile S1 calibration simulation"]
             stage("derived_analysis", ["analysis/recompute_from_catalogue.py",
                   "--catalogue", str(analytical_input), "--analysis-output", str(result_dir),
                   *FROZEN_OPTIONS, "--aggregate-only"])
@@ -272,6 +290,34 @@ def main() -> int:
               "--analysis-output", str(result_dir),
               "--extension-results", str(extension_results),
               "--output", str(result_dir / "figures/figure_5_sensitivity_v4.png")])
+        if args.include_review_revision:
+            review_results = output / "review_revision" / "results"
+            calibration_results = output / "review_revision" / "calibration_results"
+            stage("review_profile_sensitivities", [
+                str(REVIEW_REVISION / "run_revised_sensitivities.py"),
+                "--input", str(extension_input), "--outdir", str(review_results),
+                "--wild-resamples", "9999", "--seed", "20260821",
+                "--minimum-calls", "2", "3",
+            ])
+            stage("review_sensitivity_figure", [
+                str(REVIEW_REVISION / "plot_primary_sensitivities.py"),
+                "--input", str(review_results / "sensitivities_cluster_tests.csv"),
+                "--outdir", str(review_results), "--dpi", "450",
+            ])
+            stage("review_conditional_calibration", [
+                str(REVIEW_REVISION / "calibrate_revised_models.py"),
+                "--profiles", str(extension_results / "stable_profile_vectors.csv"),
+                "--reference", str(extension_results / "stable_profile_cluster_tests.csv"),
+                "--outdir", str(calibration_results), "--outer", "1000",
+                "--inner", "999", "--seed", "20260914", "--batch-size", "250",
+            ])
+            stage("review_output_checks", [
+                "analysis/test_review_revision_outputs.py", "--results", str(review_results),
+                "--calibration-results", str(calibration_results),
+                "--input", str(extension_input),
+                "--profiles", str(extension_results / "stable_profile_vectors.csv"),
+                "--reference", str(extension_results / "stable_profile_cluster_tests.csv"),
+            ])
         comparisons = []
         for source in sorted((REFERENCE / "tables").glob("*.csv")):
             if args.mode != "raw" and source.name in INHERITED_TABLES:
@@ -280,10 +326,21 @@ def main() -> int:
         for source in sorted((EXTENSION / "results").glob("*.csv")):
             comparisons.append({"group": "extensions",
                                 **compare_csv(source, extension_results / source.name)})
+        if args.include_review_revision:
+            for group, reference, generated, expected_count in (
+                ("review_sensitivities", REVIEW_REVISION / "results", review_results, 2),
+                ("review_calibration", REVIEW_REVISION / "calibration_results", calibration_results, 4),
+            ):
+                reference_files = sorted(reference.glob("*.csv"))
+                if len(reference_files) != expected_count:
+                    raise RuntimeError(f"{group}: expected {expected_count} released reference CSVs")
+                for source in reference_files:
+                    comparisons.append({"group": group, **compare_csv(source, generated / source.name)})
         report["comparisons"] = comparisons
         if any(item["status"] != "match" for item in comparisons):
             raise RuntimeError("Recomputed tables differ from the frozen reference; inspect comparisons")
         report["status"] = "passed"
+        report["review_revision_reproduced"] = args.include_review_revision
         returncode = 0
     except (Exception, KeyboardInterrupt) as error:
         report["status"] = "interrupted" if isinstance(error, KeyboardInterrupt) else "failed"
@@ -293,7 +350,8 @@ def main() -> int:
     report["finished_at"] = datetime.now(timezone.utc).isoformat()
     report["elapsed_seconds"] = round(time.monotonic() - started, 3)
     report["generated_files"] = {str(path.relative_to(output)): sha256(path)
-                                  for folder in [output / "analysis", output / "extensions"]
+                                  for folder in [output / "analysis", output / "extensions",
+                                                 output / "review_revision"]
                                   for path in sorted(folder.rglob("*")) if path.is_file()}
     save()
     print(f"Report: {report_path}", flush=True)

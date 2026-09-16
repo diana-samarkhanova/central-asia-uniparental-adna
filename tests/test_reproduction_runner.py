@@ -11,6 +11,14 @@ SPEC.loader.exec_module(reproduce)
 
 
 class ReproductionRunnerTests(unittest.TestCase):
+    def test_review_revision_is_explicitly_selected(self):
+        defaults = reproduce.parse_args(["--mode", "derived", "--output", "/tmp/adna-run"])
+        self.assertFalse(defaults.include_review_revision)
+        selected = reproduce.parse_args([
+            "--mode", "derived", "--output", "/tmp/adna-run", "--include-review-revision"
+        ])
+        self.assertTrue(selected.include_review_revision)
+
     def test_changed_input_is_rejected_before_statistical_run(self):
         with tempfile.TemporaryDirectory() as folder:
             changed = Path(folder) / "input.csv"
@@ -60,6 +68,13 @@ class ReproductionRunnerTests(unittest.TestCase):
             self.assertEqual(reproduce.compare_csv(a, b)["status"], "match")
             b.write_text("marker,estimate\nmtDNA,0\nY,inf\n")
             self.assertEqual(reproduce.compare_csv(a, b)["status"], "different")
+
+    def test_large_calibration_seed_is_compared_exactly(self):
+        with tempfile.TemporaryDirectory() as folder:
+            a, b = Path(folder) / "a.csv", Path(folder) / "b.csv"
+            a.write_text("inner_seed,p_value\n18446744073709551614,0.04\n")
+            b.write_text("inner_seed,p_value\n18446744073709551615,0.04\n")
+            self.assertEqual(reproduce.compare_csv(a, b)["different_columns"], ["inner_seed"])
 
 
 if __name__ == "__main__":

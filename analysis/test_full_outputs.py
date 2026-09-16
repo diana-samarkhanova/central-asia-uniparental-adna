@@ -33,6 +33,9 @@ def check_analysis_provenance(
 ) -> None:
     """Accept independently verified raw extraction or catalogue rerunning."""
     assert manifest["source_code_sha256"] == sha256(analysis_script)
+    assert manifest["statistical_utils_sha256"] == sha256(
+        analysis_script.with_name("statistical_utils.py")
+    )
     if "recomputed_from" in manifest:
         assert manifest["recomputed_from"]["script_sha256"] == sha256(
             recompute_script
@@ -478,6 +481,9 @@ def main() -> None:
     )
     assert sensitivity_manifest["primary_analysis_code_sha256"] == sha256(
         run_analysis
+    )
+    assert sensitivity_manifest["statistical_utils_sha256"] == sha256(
+        Path(__file__).with_name("statistical_utils.py")
     )
     assert analysis_manifest["paired_bootstrap_replicates"] == 50000
     assert (

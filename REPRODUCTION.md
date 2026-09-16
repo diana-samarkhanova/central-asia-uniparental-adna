@@ -1,158 +1,196 @@
-# Reproduction routes (v4.1; scope finalized 11 September 2026)
+# Reproduction routes — v4.3 review revision
 
-Use Python 3.12 and install `requirements.txt`. Outputs and raw sources should
-be placed outside the release tree. All routes preserve the original 25 July
-2026 analysis freeze. A database update is a new analysis version, never a
-replacement for a missing historical input. This package is finalized with
-the existing verified primary analysis and extensions. The supplementary
-AmtDB cross-database audit remains historical and inherited. No AmtDB update
-or new three-source run is claimed, and requesting a file from database
-authors is not required for this verified scope. See `AS_IS_STATUS.md` for
-the final scope decision and publication requirements.
+Use Python 3.12 and install `requirements.txt`. Outputs and source files belong
+outside the repository. The AADR evidence freeze remains 25 July 2026; no
+AmtDB update is used. The primary AADR analysis, revised-profile sensitivities
+and new calibration use existing verified inputs. The separate AmtDB audit
+remains historical. See [AS_IS_STATUS.md](AS_IS_STATUS.md) for completed-run
+status and [PRIMARY_RESULTS.md](PRIMARY_RESULTS.md) for current interpretation.
 
-| Route | Starting point | What is regenerated | What remains inherited |
-| --- | --- | --- | --- |
-| `derived` | Included 489-row project-coded CSV | Main statistical tables/figures 1–5, global sensitivities and v4 extensions | Category definitions, original catalogue metadata and database-coverage audit |
-| `aadr` | Exact AADR v66.p1 annotation | Source parsing, marker-specific deduplication, locality normalization, project-coded input, then the same statistical analyses | AmtDB/aYChr cross-database audit and Figure 6; definition/metadata initialization is explicitly logged |
-| `raw` (currently blocked) | Exact AADR, AmtDB v1.009 and aYChr files | Optional future three-source pipeline, source catalogues, database audit, main/global analyses, rebuilt input and v4 extensions | Requires the missing original AmtDB CSV; literature/source-scope review and separate calibration simulation are not rerun |
+## Choose the scope explicitly
 
-## Verified on 8 September 2026
+| Route / option | Starting point | Regenerated scope | Inherited or excluded scope |
+|---|---|---|---|
+| `derived` | Included 489-row project-coded input | 20 main and 12 v4 extension CSVs, associated statistics and figures | Fixed category/source metadata; historical database audit and Figure 6; historical S1 |
+| `aadr` | Exact AADR v66.p1 annotation | Verified parsing, deduplication, locality normalization and input reconstruction, then the same 32 CSVs | Same separate database-audit and historical-calibration limitations |
+| `--include-review-revision` with either route | The route's regenerated analytical input and profile vectors | Adds 68 sensitivity rows and 16 publication diagnostics in two CSVs; 16,000 calibration datasets and summaries in four CSVs; Figures S2 and S3 | Does not rerun S1, literature review or the missing-source audit |
+| `raw` | Exact AADR, AmtDB v1.009 and aYChr inputs | Optional complete three-source route, including source catalogues and database audit | Currently blocked by the missing original AmtDB CSV; literature review and S1 remain separate |
 
-- Live downloads matched the frozen AADR annotation (13,450,350 bytes) and
-  aYChr workbook (272,253 bytes).
-- Independent AADR extraction rebuilt the 489-row analytical input byte for
-  byte, with 136 sites and 438 mtDNA/229 Y calls.
-- A full isolated `derived` run passed every output gate and reproduced all
-  32 compared CSV files byte for byte: 20 main tables and 12 extension tables.
-  The inherited database-coverage table is excluded from that count.
-- All 39 local tests passed with the verified AADR fixture enabled.
+Without `--include-review-revision`, success covers the 32 legacy CSVs only.
+With it, the runner compares 38 CSVs: 20 main, 12 v4 extensions, two new
+sensitivity tables and four new calibration tables. The new review analyses
+are not silently included in a legacy success report.
 
-The primary and extension calculations are therefore verified from the
-included input, with an independent exact-source reconstruction of that same
-input. Both regenerated Figure 5 PNGs and the v4 provenance were published
-on 10 September 2026.
+## Complete current statistical reproduction
 
-The complete three-source route has not passed because the exact AmtDB
-v1.009 CSV is missing. Independent AADR extraction and the full statistical
-rerun do not reproduce the separate cross-database audit. Its saved coverage
-table, matching summaries and Figure 6 are retained as historical inherited
-results, outside the completed primary-analysis verification. Recorded
-validation is in `validation/reproduction_v4_1.json`.
+For an offline run from the included input:
 
-## Download or import frozen sources
+```bash
+python -m pip install -r requirements.txt
+python analysis/reproduce.py --mode derived --include-review-revision \
+  --output ../central-asia-v4-3-reproduction
+```
 
-    python analysis/fetch_sources.py --resource aadr --resource aychr \
-      --output-root ../central-asia-sources --timeout 60 --retries 2 \
-      --report ../source_acquisition.json
+To independently rebuild the input from AADR first:
 
-The downloader uses `data/SOURCES.tsv`. The AADR datafile ID and aYChr commit
-are fixed. SHA-256 must match before atomic installation; incomplete bytes
-are discarded. A preexisting file with different bytes is left unchanged and
-reported as a conflict. Only transient network errors are retried. Selecting
-two ready sources does not report that all three sources are ready.
+```bash
+python analysis/reproduce.py --mode aadr --fetch --include-review-revision \
+  --source-root ../central-asia-sources \
+  --output ../central-asia-aadr-v4-3-reproduction
+```
 
-AmtDB v1.009 has no verified historical export URL. Importing it is needed
-only for the optional full three-source route; no author request is part of
-finishing the current primary-analysis package. If the original becomes
-available:
+Use a new, empty external output directory. The runner checks exact package
+versions and frozen replicate settings, records commands, logs and failures,
+and compares CSV schema, labels and numbers against the references with
+rtol = 1e-9 and atol = 1e-12. It also reports byte identity and maximum numeric
+differences. Numerical equivalence does not automatically mean identical CSV
+serialization. Existing results are not overwritten by this runner.
 
-    python analysis/fetch_sources.py --resource amtdb \
-      --output-root ../central-asia-sources \
-      --local amtdb=/absolute/path/to/original-v1.009.csv \
-      --report ../amtdb_acquisition.json
+The new sensitivity stage uses 9,999 wild resamples, seed 20260821 and both
+thresholds. Figure S3 plots all 34 ≥2 rows from the resulting table without
+statistical refitting. The calibration uses 1,000 outer datasets and 999 inner resamples
+for each of 16 design/scenario combinations, seed 20260914, following
+`calibration_plan.json`. It verifies observed-model parity first. The flag
+also runs the new output-integrity gate. Generated new files are kept under
+`review_revision/results/` and `review_revision/calibration_results/` in the
+external run directory.
 
-Required SHA-256:
-`531e8ee8fae181124f5a9b77b6fe8d677e64e35b815be2a3965020244fe31057`.
-The live v1.010 export is not a substitute. No network message is sent to the
-database maintainers by this tool. Missing AmtDB is reported as `BLOCKED` and
-the all-source command exits nonzero.
+For the legacy scope alone, omit the flag:
 
-## Reproduce the main study from AADR
+```bash
+python analysis/reproduce.py --mode derived \
+  --output ../central-asia-legacy-reproduction
+```
 
-    python analysis/reproduce.py --mode aadr --fetch \
-      --source-root ../central-asia-sources \
-      --output ../aadr-reproduction
+## Provenance and inherited initialization
 
-The AADR extractor verifies the source before parsing. It rebuilds the full
-501-person catalogue and the 489-person primary selection, preserving the
-136 normalized sites, 438 mtDNA calls and 229 Y calls. The coded input must
-match SHA-256
-`692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3`.
-Source-labelled work files are kept in the external run directory and are not
-automatically uploaded anywhere.
+Three initialization files are retained for the main derived route:
+`results_summary.json`, `analysis_manifest.json`, and
+`tables/database_coverage_by_country.csv`. Their hashes are recorded. The
+first two supply fixed category definitions and original source metadata,
+including information not recoverable from the 489-row input. The actual
+rerun updates the statistical summary sections. No previously calculated
+statistical CSV or figure is seeded as a new calculation.
 
-The required AADR source SHA-256 is
+Manifests record source hashes, including `analysis/statistical_utils.py`,
+which supplies the shared Holm correction and bootstrap proposal limits.
+Holm retains unestimable hypotheses in the default or declared family and
+keeps their adjusted values missing. The three complete-period rejection
+loops fail before drawing if a required period has no contributing cluster;
+otherwise the total proposal budget is `max(10_000, 100 * requested_draws)`.
+Exhaustion raises a contextual error without returning a partial bootstrap.
+Unused limits do not alter the random draw sequence or accepted results.
+
+The new sensitivity manifests record fitted-profile identity, category order,
+RNG labels, source hashes and the fixed two-marker Holm family. The calibration
+manifest records the prespecified plan, input/source/output hashes, actual
+settings, scenario-specific seeds and runtime. Saved-output integrity checks
+re-derive calibration summaries from its 16,000 records; this is distinct
+from generating those records anew.
+
+## Download or import exact sources
+
+```bash
+python analysis/fetch_sources.py --resource aadr --resource aychr \
+  --output-root ../central-asia-sources --timeout 60 --retries 2 \
+  --report ../source_acquisition.json
+```
+
+AADR is fixed to Dataverse version 14.0 (version ID 735358), datafile 13994518.
+aYChr is pinned to commit `bc770a59ace8cd4c042c6f903d620d93ee751eb0`.
+The registry is `data/SOURCES.tsv`. Files must match SHA-256 before atomic
+installation. Incomplete downloads are discarded; conflicting existing files
+are preserved. Only transient errors are retried. Acquiring two sources is
+not reported as acquiring all three.
+
+The required AADR SHA-256 is
 `98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c`.
-The extractor saves the primary source-labelled catalogue and its extraction
-manifest. Its working directory must be absent or empty, and its final output
-must be a new external file.
+Its extractor rebuilds the 501-person catalogue and 489-person primary
+selection, with 136 sites and 438 mtDNA/229 Y calls. The analytical input must
+match `692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3`.
+Source-labelled working files remain in the external run directory and are
+not automatically uploaded.
 
-## Optional future three-source reproduction
+AmtDB v1.009 has no verified historical export URL. If the original file is
+recovered, import it for the optional three-source route:
 
-    python analysis/reproduce.py --mode raw --fetch \
-      --source-root ../central-asia-sources \
-      --amtdb /absolute/path/to/original-v1.009.csv \
-      --output ../three-source-reproduction
+```bash
+python analysis/fetch_sources.py --resource amtdb \
+  --output-root ../central-asia-sources \
+  --local amtdb=/absolute/path/to/original-v1.009.csv \
+  --report ../amtdb_acquisition.json
+```
 
-If sources are already verified in their expected paths, omit `--fetch` and
-`--amtdb`. Raw analysis verifies all three hashes again before computation.
-The runner does not claim success when acquisition, analysis, output checks,
-input reconstruction or reference comparison fails.
+Its required SHA-256 is
+`531e8ee8fae181124f5a9b77b6fe8d677e64e35b815be2a3965020244fe31057`.
+A live v1.010 export is not a substitute. Missing AmtDB is reported as blocked;
+the all-source command exits nonzero. No request to database authors is needed
+to run the verified AADR scope.
 
-## Offline statistical reproduction
+```bash
+python analysis/reproduce.py --mode raw --fetch --include-review-revision \
+  --source-root ../central-asia-sources \
+  --amtdb /absolute/path/to/original-v1.009.csv \
+  --output ../central-asia-three-source-reproduction
+```
 
-    python analysis/reproduce.py --mode derived \
-      --output ../derived-reproduction
+Omit `--fetch` and `--amtdb` when all exact sources are already present in their
+expected locations. This route still verifies all three hashes before parsing.
+No current fresh three-source success is claimed.
 
-Only three initialization files are inherited: `results_summary.json`,
-`analysis_manifest.json`, and `tables/database_coverage_by_country.csv`. Their
-input hashes are recorded in the run report. The first two supply fixed
-category definitions and original source metadata, including information not
-recoverable from the 489-row input. Statistical summary sections are then
-updated by the actual rerun. No old statistical CSV or figure is seeded.
+## Tests and saved-output checks
 
-The run report distinguishes inherited content from generated files and
-records the complete CSV comparison, floating-point tolerance, environment,
-stage logs and exit status. Different floating-point formatting can produce
-different file hashes while the numeric comparison still passes; the report
-records both byte identity and the maximum numeric difference.
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s analysis_extensions/review_revision_v4_3 -p test_revised_calibration.py -v
+python analysis/test_aggregate_release.py results/aadr-v66p1_2026-07-25
+python analysis_extensions/statistical_extensions_v4/test_results.py
+python analysis/test_review_revision_outputs.py
+python analysis/verify_release.py
+```
 
-## Tests and CI
+One actual-source extraction test is skipped unless its verified fixture is
+provided. To include it:
 
-    PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+```bash
+ADNA_AADR_FIXTURE=../central-asia-sources/data/raw/aadr_v66p1/v66.p1_2M.aadr.PUB.anno \
+  python -m unittest discover -s tests -v
+```
 
-The integrity workflow discovers every test module, including acquisition,
-runner and raw-extraction regressions. Download failures and interruptions
-are simulated without network access. One fixture-based test in that same
-suite verifies actual AADR extraction; it is skipped unless the source
-location is supplied:
+Statistical edge tests cover missing and invalid P values, duplicate labels,
+nonestimable models, declared marker families and bounded resampling. The
+calibration tests compare the fast calculation to explicit least-squares
+refitting and check transformation and batching invariants. CI validates
+saved outputs and tests; it does not regenerate all upstream data and millions
+of resamples on every PR. A passing CI run is not itself a full reproduction.
 
-    ADNA_AADR_FIXTURE=../central-asia-sources/data/raw/aadr_v66p1/v66.p1_2M.aadr.PUB.anno \
-      PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -v
+## Recorded verification and publication scope
 
-That source must pass its frozen hash check. CI does not download upstream
-databases or run the full resampling analysis on every pull request. Its
-remaining steps validate the saved aggregate/extension outputs and release
-checksums; a passing CI run is not a three-source rerun.
+The September v4.1 record in `validation/reproduction_v4_1.json` documents an
+exact independent AADR input rebuild and 32 byte-identical regenerated CSVs,
+with 39 then-existing tests passing. That historical record remains dated;
+it is not relabelled as evidence for later code.
 
-## Scope and public release
+The [current v4.3 report](analysis_extensions/review_revision_v4_3/validation/validation_report.json)
+records a fresh 14 September 2026 run with the corrected code: all 32 legacy
+CSVs reproduced byte for byte in 1,323.442 seconds. The run's actual main,
+global-sensitivity and extension manifests were installed with only path
+locations normalized; calculated values and hashes were retained. All 73
+tests passed with zero skips (66 discovered tests with the original AADR
+fixture, plus seven dedicated calibration tests), and all three saved-output
+gates passed.
 
-The runner uses all frozen resampling settings; it has no reduced-replicate
-mode that could be mistaken for a release verification. The extension script
-itself supports explicit alternate settings for diagnostics, and records them
-in its own manifest.
+New sensitivities and calibration were fully executed as separate recorded
+runs, with 68 model rows, 16 publication diagnostics and 16,000 outer datasets.
+Sixteen calibration datasets also passed independent literal-matrix replays.
+This evidence is distinguished from a completed single-command 38-CSV run;
+the `--include-review-revision` route documents the combined reproduction
+option. [AS_IS_STATUS.md](AS_IS_STATUS.md) summarizes the current scope.
 
-The saved primary inference excludes singleton site-period profiles. Neither
-Y encoding supports faster paternal turnover. This update changes acquisition,
-reproduction, dependency declarations and failure handling; it does not add
-new individuals or new demographic claims.
-
-Project-coded records and site-profile vectors remain potentially linkable
-to the public source. The v4.1 candidate preserves the same analytical input
-and profile material already present in the public draft PR. Raw catalogues
-remain in external working directories. Author approval, archaeological
-interpretation review and archival release metadata remain pending. Recovering
-the AmtDB snapshot is an optional extension of reproducibility scope; it is
-mandatory only before claiming a fresh complete three-source reproduction.
-This scope clarification does not merge the draft or create a release.
-See `PUBLIC_RELEASE_CHECKLIST.md`.
+The main inferential result is the ≥2 categorical-period model, not the saved
+all-profile tables or Figure S1. The ≥3 Y calibration limitation and exploratory
+subset results must accompany interpretation. Neither Y encoding establishes
+faster paternal turnover. Project-coded input and profile vectors remain
+potentially linkable to the public source; raw catalogues remain external.
+Author metadata, coauthor approval, archaeological review and archival-release
+steps remain outstanding. See [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md).

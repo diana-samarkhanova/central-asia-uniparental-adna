@@ -1,5 +1,12 @@
 # Public release checklist
 
+Revision note — 14 September 2026: code, revised calibration, threshold-matched
+sensitivities, Figures S2/S3 and updated interpretation are included in v4.3.
+All 32 original statistical CSVs remain byte-identical after the complete rerun;
+73 tests passed with no skips. See `AS_IS_STATUS.md` and the revision validation
+report. The dated v4.1 record below remains historical.
+
+
 Scope clarification — 11 September 2026: the existing primary AADR analysis
 and statistical extensions have been verified, including independent recovery
 of the frozen 489-row input, 32 byte-identical CSV comparisons and 39 local

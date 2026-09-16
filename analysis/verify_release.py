@@ -98,6 +98,14 @@ FORBIDDEN_DOCUMENT_SUFFIXES = {
     ".xls",
     ".xlsx",
 }
+# These two reproducibly generated statistical figures are explicitly approved
+# for the public PR. Manuscripts and every other PDF remain prohibited.
+APPROVED_STATISTICAL_FIGURE_PDFS = frozenset({
+    "analysis_extensions/review_revision_v4_3/calibration_results/"
+    "supplementary_figure_S2_revised_calibration.pdf",
+    "analysis_extensions/review_revision_v4_3/results/"
+    "supplementary_figure_S3_primary_sensitivities.pdf",
+})
 FORBIDDEN_ARCHIVE_SUFFIXES = {
     ".7z",
     ".bz2",
@@ -248,7 +256,14 @@ def verify_forbidden_files(root: Path, failures: list[str]) -> None:
             failures.append(f"raw-data directory contains a file: {relative_name}")
         if path.name in FORBIDDEN_RAW_FILENAMES or suffix in FORBIDDEN_RAW_SUFFIXES:
             failures.append(f"raw scientific data file is present: {relative_name}")
-        if suffix in FORBIDDEN_DOCUMENT_SUFFIXES:
+        if relative_name in APPROVED_STATISTICAL_FIGURE_PDFS:
+            payload = path.read_bytes()
+            if not payload.startswith(b"%PDF-") or b"%%EOF" not in payload[-1024:]:
+                failures.append(f"approved data-figure PDF has invalid PDF signature: {relative_name}")
+            png = path.with_suffix(".png")
+            if not png.is_file() or not png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+                failures.append(f"approved data-figure PDF lacks its PNG counterpart: {relative_name}")
+        elif suffix in FORBIDDEN_DOCUMENT_SUFFIXES:
             failures.append(f"rendered/office document is present: {relative_name}")
         if suffix in FORBIDDEN_ARCHIVE_SUFFIXES:
             failures.append(f"archive is present: {relative_name}")
@@ -484,6 +499,14 @@ def verify_manifests_and_counts(
     run_analysis = root / "analysis" / "run_analysis.py"
     run_sensitivity = root / "analysis" / "run_global_sensitivities.py"
     recompute = root / "analysis" / "recompute_from_catalogue.py"
+    statistical_utils = root / "analysis" / "statistical_utils.py"
+    for manifest, label in (
+        (analysis_manifest, "analysis_manifest.json"),
+        (sensitivity_manifest, "global_sensitivity_manifest.json"),
+    ):
+        verify_manifest_hash(
+            manifest, "statistical_utils_sha256", statistical_utils, label, failures
+        )
     verify_manifest_hash(
         analysis_manifest,
         "source_code_sha256",

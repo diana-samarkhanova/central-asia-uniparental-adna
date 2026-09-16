@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> None:
     assert input_path.exists()
     assert sha256(input_path) == manifest["input_sha256"]
     assert sha256(HERE / "run_stat_extensions.py") == manifest["analysis_script_sha256"]
+    assert sha256(ROOT / "analysis/statistical_utils.py") == manifest["statistical_utils_sha256"]
     assert sha256(readme_path) == manifest["readme_sha256"]
     assert sha256(HERE / "test_results.py") == manifest["test_script_sha256"]
     for name, expected in manifest["outputs"].items():

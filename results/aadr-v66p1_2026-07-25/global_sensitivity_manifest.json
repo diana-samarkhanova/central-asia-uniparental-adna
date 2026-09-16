@@ -9,7 +9,8 @@
     "sha256": "692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3",
     "public_project_coded_input": true
   },
-  "source_code_sha256": "de5094088d142dc3050c1e1f2f607c81bd8044cf92347393d1173a2a92a8cb36",
-  "primary_analysis_code_sha256": "ccc8a1e0f181fd75e676cb972ad3bb7e07d1e79e089cfe4733aef091cc597b57",
+  "source_code_sha256": "d36d75937e0bb08a9ab95f8d8f4bd41c5fd4b51bd7d7380304fcd74b1eca9afa",
+  "primary_analysis_code_sha256": "31c92fbbd5f7d1e85842d4fb3a3e9788375b63d4de751babfc721ab86dd65d51",
+  "statistical_utils_sha256": "4da9d45a8e51b3820654720d20cfb6b227157d563ec99f29414740a4c180024e",
   "interpretation": "Exploratory sensitivity analyses. Cluster-wild tests preserve country-locality dependence; repeated-site tests use site fixed effects and within-site period-label permutations."
 }

@@ -1,5 +1,13 @@
 # Reproducing the Central Asia uniparental aDNA analysis
 
+Current review revision v4.3 (14 September 2026): start with
+[the revised primary results](../PRIMARY_RESULTS.md) and the
+[new calibration and sensitivity guide](../analysis_extensions/review_revision_v4_3/README.md).
+The corrected code reproduced all 32 historical statistical CSVs byte for byte.
+New ≥2/≥3 checks are separate outputs; historical S1 and the AmtDB audit retain
+their stated scope. The earlier workflow notes below provide archival context.
+
+
 This directory contains the frozen scientific workflow for the evidence release
 dated 25 July 2026. The GitHub repository includes one minimized, schema-
 locked AADR-derived analytical input with project-coded record/site/study
