@@ -1,0 +1,8 @@
+Numeric date outside printed interval NEO902 -354.0 (-411, -386)
+Crossing differs with coding BIR010 (-376, -201) (-375, -200)
+Crossing differs with coding SGZ001 (-375, -201) (-374, -200)
+Excluded printed interval L8006 50-250 BCE
+Excluded printed interval L8662 400-650 BCE
+All records 489 usable bounds 487
+nominal BCE = -n 187 38.398%
+historical BCE = 1 - n 189 38.809%

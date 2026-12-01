@@ -1,0 +1,16 @@
+context,period,sites,people,mt_called,mt8,y_reported,y_R1a,y_R1b,localities
+Botai,B1,1,3,3,1,2,0,1,Botai (Aiyrtau District)
+Gonur,B2,1,46,44,0,12,0,0,Gonur (Mary Region)
+Gonur,B3,1,1,1,0,0,0,0,Gonur (Mary Region)
+Berel,B4,1,4,4,3,2,1,0,"Berel (East Kazakhstan Region, Katonkaragay District)"
+Berel,B5,1,20,8,5,2,0,0,"Berel (East Kazakhstan Region, Katonkaragay District)"
+Berel,B6,1,4,4,3,3,1,0,"Berel (East Kazakhstan Region, Katonkaragay District)"
+Boz-Barmak,B4,1,10,0,0,3,3,0,"Boz-Barmak (Issyk-Kul Lake, 4 km southeast of Balykchi town)"
+Jetisu administrative locality label,B1,1,1,1,0,0,0,0,"Dali-1 (Jetisu Region, Aqsu District)"
+Jetisu administrative locality label,B3,2,5,4,0,1,1,0,"Dali-1 (Jetisu Region, Aqsu District) | Tasbas-Byan-Zherek (Jetisu Region, Aqsu District)"
+Jetisu administrative locality label,B4,3,6,5,2,3,2,0,"Kaspan-2 (Jetisu Region, Kerbulaq District) | Kaspan-6 (Jetisu Region, Kerbulaq District) | Tasbas-Byan-Zherek (Jetisu Region, Aqsu District)"
+Jetisu administrative locality label,B7,1,1,1,1,1,0,0,"Kayalyk-Mausoleum (Jetisu Region, Sarqan District)"
+"Tian Shan explicit locality label, Kyrgyzstan",B4,1,5,5,0,3,3,0,"Uchkun (Tian Shan, Central Steppe, Naryn Region, Naryn)"
+"Tian Shan explicit locality label, Kyrgyzstan",B5,5,13,11,7,9,2,1,"Ekachat (Tian Shan, Central Steppe) | Jeti-Oguz (Tian Shan, Central Steppe, Issyk-Kul Region) | Kuibysheva 1 (Tian Shan, Central Steppe, Naryn Region, Naryn) | Kuibysheva 2 (Tian Shan, Central Steppe, Naryn Region, Naryn) | Uchkun (Tian Shan, Central Steppe, Naryn Region, Naryn)"
+"Tian Shan explicit locality label, Kyrgyzstan",B6,4,15,15,8,9,3,0,"Jeti-Oguz (Tian Shan, Central Steppe, Issyk-Kul Region) | Kuibysheva 1 (Tian Shan, Central Steppe, Naryn Region, Naryn) | Turasu (Tian Shan, Central Steppe, Issyk-Kul Region, Tong District) | Uchkun (Tian Shan, Central Steppe, Naryn Region, Naryn)"
+"Tian Shan explicit locality label, Kyrgyzstan",B8,1,4,4,4,1,0,0,"Turasu (Tian Shan, Central Steppe, Issyk-Kul Region, Tong District)"

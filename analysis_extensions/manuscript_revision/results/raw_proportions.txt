@@ -1,0 +1,8 @@
+mt_category proportions 0.0001
+mt_category Hellinger 0.0001
+B7 3 8
+B8 3 9
+y_category proportions 0.0005
+y_category Hellinger 0.0009
+B7 3 7
+B8 1 2

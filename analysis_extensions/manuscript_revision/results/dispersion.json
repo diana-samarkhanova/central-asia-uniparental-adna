@@ -1,0 +1,43 @@
+{
+  "mtDNA": {
+    "observed_Pearson": -0.3998308289794825,
+    "observed_profiles_disp": 162,
+    "country_null": {
+      "mean_pearson": -0.48495622560499885,
+      "pearson_q025_975": [
+        -0.6211820758915508,
+        -0.32935238919689597
+      ],
+      "reject_at_05": 0.072
+    },
+    "mean_shift": {
+      "mean_pearson": -0.4704347668675634,
+      "pearson_q025_975": [
+        -0.5968374737729555,
+        -0.3240185723207977
+      ],
+      "reject_at_05": 0.3355
+    }
+  },
+  "Y": {
+    "observed_Pearson": -0.20189141561244453,
+    "observed_profiles_disp": 108,
+    "country_null": {
+      "mean_pearson": -0.17152922615540628,
+      "pearson_q025_975": [
+        -0.343438447688343,
+        -0.005476656249772142
+      ],
+      "reject_at_05": 0.4565
+    },
+    "mean_shift": {
+      "mean_pearson": -0.2119850995618014,
+      "pearson_q025_975": [
+        -0.36058507019975394,
+        -0.06369616387314053
+      ],
+      "reject_at_05": 0.909
+    }
+  },
+  "design": "2000 outer samples per marker and scenario, 999 Rademacher draws per test; common signs within a block of 100 outer samples, independently redrawn across 20 blocks. Independent seeds; conditional on observed country x site x period call counts."
+}

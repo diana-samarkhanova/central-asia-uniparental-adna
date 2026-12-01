@@ -74,6 +74,8 @@ jobs:
         run: Rscript analysis_extensions/review_trajectories/test_review.R
       - name: Reproduce and compare the retrospective analyses
         run: python analysis/reproduce_lineage_review.py --output "$RUNNER_TEMP/lineage-review"
+      - name: Rebuild manuscript figures and check their data and sensitivity results
+        run: python analysis_extensions/manuscript_revision/reproduce.py --output "$RUNNER_TEMP/manuscript-figures"
       - name: Reproduce the historical models and September calibration
         run: python analysis/reproduce.py --mode derived --include-review-revision --output "$RUNNER_TEMP/historical"
       - name: Save comparison reports and diagnostic logs
