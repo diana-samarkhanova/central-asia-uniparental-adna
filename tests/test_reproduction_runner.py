@@ -34,6 +34,11 @@ class ReproductionRunnerTests(unittest.TestCase):
             root.mkdir()
             with self.assertRaises(ValueError):
                 reproduce.reserve_output(root / "results", root)
+            external = Path(folder) / "external"
+            external.mkdir()
+            with self.assertRaises(ValueError):
+                reproduce.reserve_output(external / ".." / "repo" / "results", root)
+            self.assertFalse((root / "results").exists())
             old = Path(folder) / "old"
             old.mkdir()
             (old / "important.txt").write_text("preserve")

@@ -74,6 +74,7 @@ def verify_analytical_input(path: Path) -> str:
 
 
 def reserve_output(output: Path, repo_root: Path = ROOT) -> None:
+    output = output.resolve()
     if output.is_relative_to(repo_root.resolve()):
         raise ValueError("Use an output directory outside the repository; generated "
                          "source rows and results must not replace release files.")
