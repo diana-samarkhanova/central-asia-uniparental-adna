@@ -7,10 +7,13 @@ Raw source databases and downloaded publication supplements are not included.
 The Allen Ancient DNA Resource v66.p1 is the inferential core. The Harvard
 Dataverse record declares CC0 1.0. Cite DOI 10.7910/DVN/FFIDCW and the AADR
 data descriptor. The immutable input is Dataverse version 14.0 (version id
-735358), datafile id 13994518. This repository includes one minimized AADR-
-derived project-coded analytical input under the source CC0 terms. It omits
-source person IDs, locality strings, skeletal fields, exact coordinates and
-terminal haplogroup calls. Source-identified AADR catalogues remain excluded.
+735358), datafile id 13994518. The source-labelled regional catalogue contains the
+489 time-window-eligible AADR individuals and preserves the genetic representation
+used for each marker. Coordinates are rounded to 0.1°. The original project-coded
+input remains available to reproduce the historical analyses. See the
+[field definitions and provenance](analysis_extensions/source_lineages/README.md).
+The separately attributed publication-based mtDNA calls are available as an
+optional supplementary measurement layer with source and QC annotations.
 
 ## AmtDB
 

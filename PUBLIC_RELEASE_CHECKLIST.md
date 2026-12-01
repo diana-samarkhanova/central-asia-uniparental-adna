@@ -1,5 +1,9 @@
 # Public release checklist
 
+For the current analytical scope see the [repository overview](README.md) and
+[reproduction instructions](REVIEW_REANALYSIS.md). The dated notes below
+describe the September runs.
+
 Revision note — 14 September 2026: code, revised calibration, threshold-matched
 sensitivities, Figures S2/S3 and updated interpretation are included in v4.3.
 All 32 original statistical CSVs remain byte-identical after the complete rerun;
@@ -32,14 +36,15 @@ this reproducibility package. See `AS_IS_STATUS.md` for the scope record.
   Do not substitute a newer database version under the historical label.
 - Keep Ulytau person-level preprint rows excluded unless reuse permission is
   documented.
-- Confirm that the sole person-row file is
-  `data/derived/central_asia_analysis_input_v1.csv`, that it passes the exact
-  project-code/schema/count checks, and that no source identifier, locality,
-  skeletal field, terminal call, exact coordinate, CKZ/private row or exact-ID
-  crosswalk is tracked. The extension's site-profile vectors must use only the
-  released `SITE####`/`STUDY###` project codes and broad categories.
-- Confirm that the public input and sampling map use one-decimal coordinates
-  and retain the project-coded-not-anonymous linkage warning.
+- Check the schema and counts for the September coded input, the 489-person
+  [regional AADR catalogue](analysis_extensions/source_lineages/results/source_lineages.csv)
+  and the [22 published mtDNA calls](analysis_extensions/source_lineages/results/mt_publication_crosswalk.csv).
+  The catalogue intentionally includes public source IDs, published localities
+  and reported lineages. The crosswalk identifies the publication and source
+  for each added call. Keep private or restricted rows outside the release.
+- Confirm that the regional catalogue and sampling map use coordinates rounded
+  to one decimal place. The September site-profile vectors retain their
+  released `SITE####`/`STUDY###` keys.
 - Preserve the recorded full primary/extension rerun evidence and compare
   release checksums against the actual candidate. Do not describe passing
   saved-output checks or CI as a new complete three-source run.

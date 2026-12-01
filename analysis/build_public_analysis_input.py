@@ -152,12 +152,12 @@ def main() -> None:
         raise AssertionError("Unexpected molecular-sex code")
     if not output.loc[output["y_called"], "molecular_sex"].eq("M").all():
         raise AssertionError("Every released Y call must belong to an M-coded row")
-    payload = output.to_csv(index=False)
+    payload = output.to_csv(index=False, lineterminator="\n")
     if re.search(r"CKZ00[1-4]", payload):
         raise AssertionError("Restricted post-freeze identifier in public input")
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(payload, encoding="utf-8")
+    args.output.write_bytes(payload.encode("utf-8"))
     print(
         f"Wrote {len(output)} rows, "
         f"{output[['country', 'site_key']].drop_duplicates().shape[0]} sites, "

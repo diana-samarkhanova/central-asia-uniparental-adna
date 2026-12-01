@@ -16,19 +16,17 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import seaborn as sns
 from scipy.stats import chi2_contingency, t as student_t
 
 from statistical_utils import (
     BootstrapAttemptBudget,
+    cluster_wild_p,
     holm_pvalues,
+    inclusive_tail_threshold,
     require_period_coverage,
+    residual_spearman,
 )
 
 
@@ -227,6 +225,22 @@ def find_col(df: pd.DataFrame, prefix: str) -> str:
     return cols[0]
 
 
+_BASAL_Y_ROOTS = {"BT", "CT", "CF", "F", "GHIJK", "HIJK", "IJK", "IJ", "K", "K2", "K2B"}
+
+
+def is_basal_y(call: str) -> bool:
+    """Recognize an unresolved basal root with or without a defining SNP."""
+    root = re.split(r"[-\s(]", call.strip().upper(), maxsplit=1)[0].rstrip("*~?")
+    return root in _BASAL_Y_ROOTS
+
+
+def population_outlier_labels(groups: pd.Series) -> pd.Series:
+    """Match labelled outlier tokens, including numbered and assay-suffixed forms."""
+    return groups.fillna("").astype(str).str.contains(
+        r"(?:^|[-_.])o\d*(?=$|[-_.])|outlier", case=False, regex=True
+    )
+
+
 def major_haplogroup(call: object, marker: str) -> str:
     """Create a deliberately broad, non-geographic lineage label.
 
@@ -241,22 +255,8 @@ def major_haplogroup(call: object, marker: str) -> str:
     if marker == "mt":
         if s.startswith("HV"):
             return "HV"
-    if marker == "Y":
-        basal = s.rstrip("*")
-        if basal in {
-            "BT",
-            "CT",
-            "CF",
-            "F",
-            "GHIJK",
-            "HIJK",
-            "IJK",
-            "IJ",
-            "K",
-            "K2",
-            "K2B",
-        }:
-            return "Basal/unresolved"
+    if marker == "Y" and is_basal_y(s):
+        return "Basal/unresolved"
     m = re.search(r"[A-Z]", s)
     if not m:
         return "Other/unresolved"
@@ -276,19 +276,7 @@ def y_isogg_family_prefix(call: object) -> str:
     if not valid_call(call):
         return ""
     normalized = re.sub(r"\s+", "", str(call).upper()).rstrip("~*")
-    if normalized in {
-        "BT",
-        "CT",
-        "CF",
-        "F",
-        "GHIJK",
-        "HIJK",
-        "IJK",
-        "IJ",
-        "K",
-        "K2",
-        "K2B",
-    }:
+    if is_basal_y(str(call)):
         return "Basal/unresolved"
     match = re.match(r"^([A-Z])(\d+)([A-Z]?)", normalized)
     if match:
@@ -499,9 +487,7 @@ def choose_canonical_aadr(aadr: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFram
     canonical["strict_qc"] = canonical["assessment"].isin(
         ["Pass", "PROVISIONAL_PASS"]
     )
-    canonical["population_outlier"] = canonical["group_id"].astype(str).str.contains(
-        r"(?:^|[-_])o(?:$|[-_])|outlier", case=False, regex=True
-    )
+    canonical["population_outlier"] = population_outlier_labels(canonical["group_id"])
     canonical["kin_component_2d"] = derive_kin_components(canonical, max_degree=2.0)
     canonical["kin_component_2_5d"] = derive_kin_components(
         canonical, max_degree=2.5
@@ -1040,28 +1026,9 @@ def site_cluster_wild_period_test(
     if invalid_reasons:
         return base_result
 
-    fitted_null = y - m0 @ y
-    raw_residual = m0 @ y
-    leverage = np.clip(raw_leverage, 0.0, 1.0 - 1e-10)
-    if leverage_adjustment == "HC2":
-        exponent = 0.5
-    elif leverage_adjustment == "HC3":
-        exponent = 1.0
-    else:
-        raise ValueError(
-            "leverage_adjustment must be 'HC2' or 'HC3', "
-            f"not {leverage_adjustment!r}"
-        )
-    residual_null = raw_residual / (1.0 - leverage)[:, None] ** exponent
-    ge = 0
-    for _ in range(n_resamples):
-        weights = rng.choice((-1.0, 1.0), size=len(unique_clusters))
-        y_boot = fitted_null + residual_null * weights[cluster_index, None]
-        s0_boot = _sse_from_residual_maker(m0, y_boot)
-        s1_boot = _sse_from_residual_maker(m1, y_boot)
-        fp = ((s0_boot - s1_boot) / df_effect) / (s1_boot / df_resid)
-        ge += fp >= observed
-    base_result["cluster_wild_p"] = (ge + 1) / (n_resamples + 1)
+    base_result["cluster_wild_p"] = cluster_wild_p(
+        y, m0, m1, cluster_index, df_effect, df_resid, n_resamples, rng,
+        adjustment=leverage_adjustment)
     return base_result
 
 
@@ -1174,10 +1141,8 @@ def model_residual_diagnostics(
                 table["log1p_n_calls"], method="pearson"
             )
         ),
-        "spearman_full_residual_norm_vs_log1p_calls": float(
-            table["full_residual_norm"].corr(
-                table["log1p_n_calls"], method="spearman"
-            )
+        "spearman_full_residual_norm_vs_log1p_calls": residual_spearman(
+            table["full_residual_norm"], table["n_calls"]
         ),
     }
     return table, summary
@@ -1244,21 +1209,20 @@ def repeated_site_period_test(
         return empty_result
     observed = ((s0 - s1) / df_effect) / (s1 / df_resid)
 
-    periods = table["analysis_bin"].to_numpy(copy=True)
     clusters = table["_cluster"].to_numpy()
+    groups = [np.flatnonzero(clusters == cluster) for cluster in np.unique(clusters)]
+    cutoff = inclusive_tail_threshold(observed)
     ge = 0
+    # Assigning P X within sites gives the same SSE as fitting X to P.T Y.
+    # The site-only fit is invariant, so neither projector needs to be refitted.
+    indices = np.arange(len(table))
     for _ in range(n_permutations):
-        shuffled = periods.copy()
-        for cluster in np.unique(clusters):
-            idx = np.flatnonzero(clusters == cluster)
-            shuffled[idx] = rng.permutation(shuffled[idx])
-        permuted = table.copy()
-        permuted["analysis_bin"] = shuffled
-        xp = fixed_site_design(permuted, include_period=True)
-        mp = _residual_maker(xp)
-        sp = _sse_from_residual_maker(mp, y)
+        inverse = indices.copy()
+        for idx in groups:
+            inverse[rng.permutation(idx)] = idx
+        sp = _sse_from_residual_maker(m1, y[inverse])
         fp = ((s0 - sp) / df_effect) / (sp / df_resid)
-        ge += fp >= observed
+        ge += fp >= cutoff
     return {
         "repeated_site_pseudo_f": observed,
         "repeated_site_df_effect": df_effect,
@@ -1700,7 +1664,19 @@ def site_dominance(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def plotting_modules():
+    """Load the noninteractive plotting backend only when producing figures."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import seaborn as sns
+
+    return plt, sns
+
+
 def figure_sampling(df: pd.DataFrame, counts: pd.DataFrame, path: Path) -> None:
+    plt, sns = plotting_modules()
     sns.set_theme(style="whitegrid", font_scale=0.9)
     fig = plt.figure(figsize=(13.5, 6.8), constrained_layout=True)
     gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.35])
@@ -1761,6 +1737,7 @@ def figure_composition(
     marker: str,
     path: Path,
 ) -> None:
+    plt, sns = plotting_modules()
     sns.set_theme(style="white", font_scale=0.95)
     palette = sns.color_palette("tab20", n_colors=len(categories))
     fig, ax = plt.subplots(figsize=(12.5, 5.8), constrained_layout=True)
@@ -1809,6 +1786,7 @@ def figure_diversity_turnover(
             raise ValueError(
                 f"Figure 4 {name} summary lacks columns: {sorted(missing)}"
             )
+    plt, sns = plotting_modules()
     sns.set_theme(style="whitegrid", font_scale=0.9)
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.4), constrained_layout=True)
     colors = {"mtDNA": "#D95F02", "Y": "#1B9E77"}
@@ -1864,6 +1842,7 @@ def figure_diversity_turnover(
 
 
 def figure_sensitivity(table: pd.DataFrame, path: Path) -> None:
+    plt, sns = plotting_modules()
     sns.set_theme(style="whitegrid", font_scale=0.9)
     fig, ax = plt.subplots(figsize=(10.5, 5.8), constrained_layout=True)
     order = list(dict.fromkeys(table["analysis"].tolist()))
@@ -1892,6 +1871,7 @@ def figure_sensitivity(table: pd.DataFrame, path: Path) -> None:
 
 
 def figure_database_coverage(table: pd.DataFrame, path: Path) -> None:
+    plt, sns = plotting_modules()
     sns.set_theme(style="whitegrid", font_scale=0.95)
     fig, ax = plt.subplots(figsize=(10.5, 5.7), constrained_layout=True)
     pivot = table.pivot(

@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
@@ -14,6 +15,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "analysis"))
+from source_provenance import source_hash
 RESULTS = HERE / "results"
 
 
@@ -49,10 +52,11 @@ def main(argv: list[str] | None = None) -> None:
                    else HERE / "README.md")
     assert input_path.exists()
     assert sha256(input_path) == manifest["input_sha256"]
-    assert sha256(HERE / "run_stat_extensions.py") == manifest["analysis_script_sha256"]
-    assert sha256(ROOT / "analysis/statistical_utils.py") == manifest["statistical_utils_sha256"]
+    manifest_path = results / "run_manifest.json"
+    assert source_hash(HERE / "run_stat_extensions.py", manifest_path) == manifest["analysis_script_sha256"]
+    assert source_hash(ROOT / "analysis/statistical_utils.py", manifest_path) == manifest["statistical_utils_sha256"]
     assert sha256(readme_path) == manifest["readme_sha256"]
-    assert sha256(HERE / "test_results.py") == manifest["test_script_sha256"]
+    assert source_hash(HERE / "test_results.py", manifest_path) == manifest["test_script_sha256"]
     for name, expected in manifest["outputs"].items():
         path = results / name
         assert path.exists(), name

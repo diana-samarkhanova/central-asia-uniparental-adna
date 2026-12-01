@@ -13,6 +13,85 @@ import numpy as np
 import pandas as pd
 
 
+def inclusive_tail_threshold(observed: float) -> float:
+    """Include analytical ties whose float64 representations differ by roundoff."""
+    return observed - 100 * np.finfo(float).eps * max(1.0, abs(observed))
+
+
+def cluster_wild_p(response, m0, m1, cluster_index, df_effect, df_resid,
+                   n_resamples, rng, *, adjustment="HC2", batch_size=250, signs=None) -> float:
+    """Null-imposed cluster-wild pseudo-F test, conditional on the supplied design.
+
+    m0 and m1 are the reduced and full residual projectors. One Rademacher
+    sign is shared by all rows within each cluster. For adjusted residuals E
+    and cluster indicator A, the bootstrap SSE for each sign vector w is
+    w.T @ A.T @ (M * (E @ E.T)) @ A @ w. The null fit drops out because each
+    projector annihilates the reduced fitted response. This evaluates exactly
+    the same statistic as refitting every sign-flipped response.
+    """
+    if adjustment not in {"HC2", "HC3"}:
+        raise ValueError("adjustment must be HC2 or HC3")
+    if min(n_resamples, batch_size, df_effect, df_resid) < 1:
+        raise ValueError("Positive resamples, batch size and model degrees of freedom required")
+    n_clusters = int(cluster_index.max()) + 1
+    if signs is not None and (signs.shape != (n_resamples, n_clusters)
+                              or not np.isin(signs, (-1., 1.)).all()):
+        raise ValueError("Expected one Rademacher sign per draw and cluster")
+    residual0 = m0 @ response
+    s0 = np.sum(residual0**2)
+    s1 = np.sum((m1 @ response)**2)
+    diagonal = np.diag(m0)
+    if s1 <= np.finfo(float).eps or np.min(diagonal) <= 1e-8:
+        raise ValueError("Degenerate observed SSE or unit reduced-model leverage")
+    cutoff = inclusive_tail_threshold(((s0 - s1) / df_effect) / (s1 / df_resid))
+    denominator = np.sqrt(diagonal) if adjustment == "HC2" else diagonal
+    adjusted = residual0 / denominator[:, None]
+    cross = adjusted @ adjusted.T
+    indicators = np.eye(n_clusters)[cluster_index]
+    reduced = indicators.T @ (m0 * cross) @ indicators
+    full = indicators.T @ (m1 * cross) @ indicators
+    extreme = 0
+    for start in range(0, n_resamples, batch_size):
+        stop = min(start + batch_size, n_resamples)
+        weights = (rng.choice((-1., 1.), (stop - start, n_clusters))
+                   if signs is None else signs[start:stop])
+        boot0 = np.einsum("ij,ij->i", weights @ reduced, weights)
+        boot1 = np.einsum("ij,ij->i", weights @ full, weights)
+        if np.any(boot1 <= np.finfo(float).eps):
+            raise ValueError("Degenerate full-model SSE in a cluster-wild draw")
+        statistics = ((boot0 - boot1) / df_effect) / (boot1 / df_resid)
+        extreme += np.count_nonzero(statistics >= cutoff)
+    return float((extreme + 1) / (n_resamples + 1))
+
+
+def residual_spearman(norms: pd.Series, calls: pd.Series) -> float:
+    """Spearman correlation with midranks for numerical ties in fitted norms.
+
+    Cluster projected norms by their distance from the smallest norm in each
+    tie block. This avoids platform-specific ranks for analytically equivalent
+    profiles without merging distinct groups via a chain of small differences.
+    Calls are exact counts and use ordinary average ranks.
+    """
+    x = norms.to_numpy(dtype=float)
+    if len(x) != len(calls) or not np.isfinite(x).all():
+        raise ValueError("Expected finite, paired residual norms and call counts")
+    order = np.argsort(x, kind="stable")
+    ranks = np.empty(len(x))
+    start = 0
+    while start < len(x):
+        anchor = x[order[start]]
+        tolerance = 100 * np.finfo(float).eps * max(1.0, abs(anchor))
+        stop = start + 1
+        while stop < len(x) and x[order[stop]] - anchor <= tolerance:
+            stop += 1
+        ranks[order[start:stop]] = (start + 1 + stop) / 2
+        start = stop
+    y = calls.rank(method="average").to_numpy(dtype=float)
+    if len(x) < 2 or np.ptp(ranks) == 0 or np.ptp(y) == 0:
+        return np.nan
+    return float(np.corrcoef(ranks, y)[0, 1])
+
+
 def holm_pvalues(
     values: Iterable[float], *, family_size: int | None = None
 ) -> np.ndarray:

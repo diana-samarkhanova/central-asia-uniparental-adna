@@ -82,7 +82,8 @@ def reserve_output(output: Path, repo_root: Path = ROOT) -> None:
     output.mkdir(parents=True, exist_ok=True)
 
 
-def compare_csv(expected: Path, observed: Path) -> dict:
+def compare_csv(expected: Path, observed: Path, *, rtol: float = 1e-9,
+                atol: float = 1e-12, corrections=None) -> dict:
     """Compare every row/column; tolerate only floating-point roundoff."""
     import numpy as np
     import pandas as pd
@@ -93,14 +94,31 @@ def compare_csv(expected: Path, observed: Path) -> dict:
     if left.shape != right.shape or list(left) != list(right):
         return {"file": expected.name, "status": "schema_mismatch",
                 "expected_shape": list(left.shape), "observed_shape": list(right.shape)}
+    applied = []
+    if corrections is not None:
+        for row in corrections.itertuples(index=False):
+            selection = left["marker"].eq(row.marker)
+            if row.analysis:
+                selection &= left["analysis"].eq(row.analysis)
+            original = left.loc[selection, row.column]
+            if len(original) != 1 or not np.isclose(float(original.iloc[0]), float(row.archived),
+                                                    rtol=0, atol=5e-15):
+                raise ValueError(f"Historical comparison cell does not match {row}")
+            left.loc[selection, row.column] = str(row.corrected)
+            applied.append({"marker": row.marker, "analysis": row.analysis, "column": row.column,
+                            "archived": float(row.archived), "corrected": float(row.corrected)})
     differences = []
     max_error = 0.0
     for name in left:
         a, b = left[name], right[name]
         # Integer identifiers/seeds must remain exact. Converting uint64 seeds
         # to float first can conceal a changed low bit above 2**53.
-        if a.str.fullmatch(r"[+-]?\d+").all() and b.str.fullmatch(r"[+-]?\d+").all():
-            if [int(value) for value in a] != [int(value) for value in b]:
+        if a.ne("").any() and a[a.ne("")].str.fullmatch(r"[+-]?\d+").all():
+            # Reject changed large integers even when a column also contains
+            # missing cells. Never narrow an exact integer/seed to float64.
+            exact_integer = b[b.ne("")].str.fullmatch(r"[+-]?\d+").all()
+            if (not exact_integer or not a.eq("").equals(b.eq(""))
+                    or [int(v) for v in a[a.ne("")]] != [int(v) for v in b[b.ne("")]]):
                 differences.append(name)
             continue
         try:
@@ -113,12 +131,13 @@ def compare_csv(expected: Path, observed: Path) -> dict:
         finite = np.isfinite(av) & np.isfinite(bv)
         if finite.any():
             max_error = max(max_error, float(np.max(np.abs(av[finite] - bv[finite]))))
-        if not np.isclose(av, bv, rtol=1e-9, atol=1e-12, equal_nan=True).all():
+        if not np.isclose(av, bv, rtol=rtol, atol=atol, equal_nan=True).all():
             differences.append(name)
     return {"file": expected.name, "status": "match" if not differences else "different",
             "rows": len(left), "different_columns": differences,
             "maximum_absolute_numeric_difference": max_error,
-            "byte_identical": sha256(expected) == sha256(observed)}
+            "byte_identical": sha256(expected) == sha256(observed),
+            "documented_reference_changes": applied}
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -168,7 +187,7 @@ def main() -> int:
 
     def save() -> None:
         temporary = report_path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        temporary.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         temporary.replace(report_path)
 
     def stage(name: str, arguments: list[str]) -> None:
@@ -179,7 +198,7 @@ def main() -> int:
         print(f"START {name}", flush=True)
         env = os.environ.copy()
         env.update({"MPLCONFIGDIR": str(output / "matplotlib_cache"),
-                    "MPLBACKEND": "Agg", "PYTHONDONTWRITEBYTECODE": "1",
+                    "MPLBACKEND": "Agg", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1",
                     "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1",
                     "MKL_NUM_THREADS": "1"})
         begin = time.monotonic()
@@ -194,6 +213,13 @@ def main() -> int:
         if result.returncode:
             raise RuntimeError(f"{name} failed; see {entry['log']}")
         print(f"PASS {name} ({entry['seconds']} s)", flush=True)
+
+    def global_sensitivities(result_dir: Path, catalogue: Path | None = None) -> None:
+        arguments = ["analysis/run_global_sensitivities.py", "--analysis-output", str(result_dir),
+                     "--permutations", "1999", "--seed", "20260726"]
+        if catalogue is not None:
+            arguments.extend(["--catalogue", str(catalogue)])
+        stage("global_sensitivities", arguments)
 
     try:
         report["environment"] = environment_check()
@@ -213,7 +239,7 @@ def main() -> int:
                     arguments.extend(["--local", "amtdb=" + str(args.amtdb.resolve())])
                 stage("fetch_sources", arguments)
             import csv
-            with (ROOT / "data/SOURCES.tsv").open(newline="") as stream:
+            with (ROOT / "data/SOURCES.tsv").open(newline="", encoding="utf-8") as stream:
                 registry = list(csv.DictReader(stream, delimiter="\t"))
             names = {"AADR": "aadr", "AmtDB": "amtdb", "aYChr-DB": "aychr"}
             source_options = []
@@ -223,16 +249,13 @@ def main() -> int:
             stage("verify_sources", ["analysis/verify_inputs.py", *source_options])
             stage("raw_analysis", ["analysis/run_analysis.py", *source_options,
                                     "--outdir", str(result_dir), *FROZEN_OPTIONS])
-            stage("global_sensitivities", ["analysis/run_global_sensitivities.py",
-                  "--analysis-output", str(result_dir), "--permutations", "1999",
-                  "--seed", "20260726"])
+            global_sensitivities(result_dir)
             stage("full_output_checks", ["analysis/test_full_outputs.py", str(result_dir)])
             extension_input = output / "rebuilt_analysis_input.csv"
             stage("rebuild_analysis_input", ["analysis/build_public_analysis_input.py",
                   "--input", str(tables / "aadr_primary_analysis_catalogue.csv"),
                   "--output", str(extension_input)])
-            if sha256(extension_input) != sha256(PUBLIC_INPUT):
-                raise RuntimeError("Rebuilt analytical input differs from frozen input")
+            verify_analytical_input(extension_input)
             report["raw_sources_reproduced"] = True
             report["primary_aadr_input_rebuilt"] = True
             report["not_reproduced"] = ["literature search and source-scope audits",
@@ -249,8 +272,7 @@ def main() -> int:
                       str(source_root / "data/raw/aadr_v66p1/v66.p1_2M.aadr.PUB.anno"),
                       "--workdir", str(output / "source_extraction"),
                       "--output", str(analytical_input)])
-                if sha256(analytical_input) != sha256(PUBLIC_INPUT):
-                    raise RuntimeError("Rebuilt AADR input differs from frozen input")
+                verify_analytical_input(analytical_input)
                 extension_input = analytical_input
                 report["primary_aadr_input_rebuilt"] = True
             # Only initialization metadata and the non-AADR database audit are
@@ -273,9 +295,7 @@ def main() -> int:
             stage("derived_analysis", ["analysis/recompute_from_catalogue.py",
                   "--catalogue", str(analytical_input), "--analysis-output", str(result_dir),
                   *FROZEN_OPTIONS, "--aggregate-only"])
-            stage("global_sensitivities", ["analysis/run_global_sensitivities.py",
-                  "--catalogue", str(analytical_input), "--analysis-output", str(result_dir),
-                  "--permutations", "1999", "--seed", "20260726"])
+            global_sensitivities(result_dir, analytical_input)
             stage("aggregate_output_checks", ["analysis/test_aggregate_release.py", str(result_dir),
                   "--input", str(analytical_input)])
         extension_results = output / "extensions"
@@ -319,10 +339,14 @@ def main() -> int:
                 "--reference", str(extension_results / "stable_profile_cluster_tests.csv"),
             ])
         comparisons = []
+        import pandas as pd
+        corrections = pd.read_csv(ROOT / "validation/portable_reference_changes.csv", keep_default_na=False)
         for source in sorted((REFERENCE / "tables").glob("*.csv")):
             if args.mode != "raw" and source.name in INHERITED_TABLES:
                 continue
-            comparisons.append({"group": "main", **compare_csv(source, tables / source.name)})
+            selected = corrections[corrections.file.eq(source.name)]
+            comparisons.append({"group": "main", **compare_csv(source, tables / source.name,
+                                                                corrections=selected)})
         for source in sorted((EXTENSION / "results").glob("*.csv")):
             comparisons.append({"group": "extensions",
                                 **compare_csv(source, extension_results / source.name)})

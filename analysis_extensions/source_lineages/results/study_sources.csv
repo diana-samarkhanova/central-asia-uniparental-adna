@@ -1,0 +1,16 @@
+study_key,publication,publication_dois,n_individuals
+STUDY001,AkbariReichNature2026,,11
+STUDY002,AllentoftWillerslevNature2015,https://doi.org/10.1038/nature14507,1
+STUDY003,AllentoftWillerslevNature2024,https://doi.org/10.1038/s41586-023-06865-0,6
+STUDY004,DamgaardWillerslevNature2018,https://doi.org/10.1038/s41586-018-0094-2,85
+STUDY005,DamgaardWillerslevScience2018,https://doi.org/10.1126/science.aar7711,11
+STUDY006,Gnecchi-RusconeHofmanováPNAS2025,https://doi.org/10.1073/pnas.2418485122,12
+STUDY007,Gnecchi-RusconeKrauseSciAdv2021,https://doi.org/10.1126/sciadv.abe4414,91
+STUDY008,Guarino-VignonBonFrontGenet2022,https://doi.org/10.3389/fgene.2022.884612,1
+STUDY009,JärveVillemsCurrBiol2019,https://doi.org/10.1016/j.cub.2019.06.019,4
+STUDY010,KumarFuMolBiolEvol2021,https://doi.org/10.1093/molbev/msab216,25
+STUDY011,LazaridisReichNature2025,https://doi.org/10.1038/s41586-024-08531-5,9
+STUDY012,NarasimhanReichScience2019,https://doi.org/10.1126/science.aat7487,212
+STUDY013,RymbekovaKuhlwilmBioRxiv2025,https://doi.org/10.1101/2025.11.03.686206,10
+STUDY014,SpyrouKrauseNature2022,https://doi.org/10.1038/s41586-022-04800-3,7
+STUDY015,UnterländerBurgerNatComm2017,https://doi.org/10.1038/ncomms14615,4

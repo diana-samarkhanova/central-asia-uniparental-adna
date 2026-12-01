@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from test_aggregate_release import check_global_models
 from run_analysis import (
     EXPECTED_INPUT_SHA256,
     SITE_LOCALITY_ALIASES,
@@ -399,39 +400,7 @@ def main() -> None:
         assert len(date_draws) == 5000
         assert set(date_draws["marker"]) == {marker}
 
-    tests = pd.read_csv(tables / "global_composition_cluster_tests.csv")
-    assert set(tests["marker"]) == {"mtDNA", "Y"}
-    for column in (
-        "cluster_wild_p",
-        "holm_cluster_wild_p",
-        "repeated_site_permutation_p",
-        "holm_repeated_site_p",
-    ):
-        assert ((tests[column] > 0) & (tests[column] <= 1)).all()
-    assert (tests["n_site_clusters"] < tests["n_site_period_profiles"]).all()
-    assert (tests["repeated_sites"] > 0).all()
-    assert set(tests["leverage_adjustment"]) == {"HC2"}
-    assert not (tables / "global_composition_permutation_tests.csv").exists()
-    mt_test = tests.loc[tests["marker"] == "mtDNA"].iloc[0]
-    assert int(mt_test["n_site_clusters"]) == 132
-    assert int(mt_test["repeated_site_profiles"]) == 69
-    assert int(mt_test["repeated_sites"]) == 31
-    assert np.isclose(mt_test["repeated_site_permutation_p"], 0.1194)
-    assert np.isclose(mt_test["holm_repeated_site_p"], 0.2388)
-
-    dispersion = pd.read_csv(
-        tables / "composition_dispersion_cluster_tests.csv"
-    )
-    assert set(dispersion["marker"]) == {"mtDNA", "Y"}
-    mt_dispersion = dispersion.loc[dispersion["marker"] == "mtDNA"].iloc[0]
-    assert int(mt_dispersion["n_site_clusters"]) == 127
-    assert np.isclose(mt_dispersion["cluster_wild_p"], 0.0275)
-    assert np.isclose(mt_dispersion["holm_cluster_wild_p"], 0.0275)
-    diagnostics = pd.read_csv(
-        tables / "cluster_model_diagnostic_summary.csv"
-    )
-    assert set(diagnostics["marker"]) == {"mtDNA", "Y"}
-    assert (diagnostics["max_full_leverage"] < 1).all()
+    check_global_models(tables)
 
     turnover_sensitivity = pd.read_csv(tables / "turnover_sensitivity.csv")
     mt_all = turnover_sensitivity[

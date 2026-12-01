@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analysis"))
 sys.path.insert(0, str(ROOT / "analysis_extensions/statistical_extensions_v4"))
 import run_stat_extensions as ext
-from statistical_utils import holm_pvalues
+from statistical_utils import cluster_wild_p, holm_pvalues
 
 INPUT = ROOT / "data/derived/central_asia_analysis_input_v1.csv"
 OUT = Path(__file__).resolve().parent / "results"
@@ -70,7 +70,8 @@ def build_profiles(data: pd.DataFrame, column: str, categories: list[str], minim
 def fitted_profile_signature(table: pd.DataFrame) -> str:
     """Hash only fitted responses/design/clusters, not unused publication labels."""
     cols = ["country", "site", "time_group", *[col for col in table if col.startswith("h_")]]
-    return hashlib.sha256(table[cols].to_csv(index=False, float_format="%.17g").encode()).hexdigest()
+    payload = table[cols].to_csv(index=False, float_format="%.17g", lineterminator="\n")
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def prepare_country_profiles(table: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
@@ -126,17 +127,9 @@ def analyze_model(table: pd.DataFrame, n_resamples: int, rng: np.random.Generato
     observed = ((s0 - s1) / df_effect) / (s1 / df_resid) if df_effect > 0 and df_resid > 0 and s1 > np.finfo(float).eps else math.nan
     p_value, completed = math.nan, 0
     if not invalid and perform_test:
-        fitted0 = y - m0 @ y
-        residual0 = (m0 @ y) / np.sqrt(np.clip(1.0 - leverage, 1e-10, None))[:, None]
-        ge = 0
-        for _ in range(n_resamples):
-            signs = rng.choice((-1.0, 1.0), size=cluster_index.max() + 1)
-            y_star = fitted0 + residual0 * signs[cluster_index, None]
-            s0_star, s1_star = ext.sse(m0, y_star), ext.sse(m1, y_star)
-            f_star = ((s0_star - s1_star) / df_effect) / (s1_star / df_resid)
-            ge += f_star >= observed
+        p_value = cluster_wild_p(y, m0, m1, cluster_index, df_effect, df_resid,
+                                 n_resamples, rng)
         completed = n_resamples
-        p_value = (ge + 1) / (n_resamples + 1)
     return {
         "n_analyzed_profiles": n, "n_calls_in_analyzed_profiles": int(table["n_calls"].sum()),
         "n_sites": int(cluster_counts.size), "n_multitime_sites": int((cluster_counts > 1).sum()),
@@ -348,7 +341,7 @@ all dating uncertainty. No source acquisition or AmtDB version update occurs.
         "category_orders": {marker: cats for marker, (_, cats) in specs.items()},
         "elapsed_seconds": time.monotonic() - started,
         "python": platform.python_version(),
-        "package_versions": {name: importlib.metadata.version(name) for name in ["numpy", "pandas", "scipy", "scikit-learn"]},
+        "package_versions": {name: importlib.metadata.version(name) for name in ["numpy", "pandas"]},
         "command": "python analysis_extensions/review_revision_v4_3/run_revised_sensitivities.py --wild-resamples "
                    + str(args.wild_resamples) + " --seed " + str(args.seed) + " --minimum-calls " + " ".join(map(str, args.minimum_calls)),
         "code_sha256": {ext.manifest_path(path): ext.sha256(path) for path in [Path(__file__), Path(ext.__file__), ROOT / "analysis/statistical_utils.py"]},

@@ -1,5 +1,7 @@
 # Existing-source scope and review revision — 14 September 2026
 
+This is the September release-candidate record. See the [current analysis and validation scope](REVIEW_REANALYSIS.md).
+
 The owner selected completion with the existing verified source data, without
 requesting a missing file from database maintainers. The v4.3 review revision
 keeps that scope: the AADR input and historical AmtDB v1.009 audit are retained,
@@ -20,8 +22,8 @@ analyses of the same frozen input.
 
 The analysed interval has 489 individuals from 136 sites, with 438 mtDNA and
 229 Y calls. AmtDB and aYChr records are excluded from primary AADR inference.
-The ≥2 primary Holm P values remain 0.2224 for mtDNA and 0.0140 for Y.
-The new subset analyses and conditional calibration qualify this interpretation:
+The September ≥2 categorical model gave Holm P values of 0.2224 for mtDNA and
+0.0140 for Y. The subset analyses and conditional calibration qualified those estimates:
 direct-date-only Holm P is 0.1218 for both markers, and Y ≥3 has excess rejection
 in the two HC2 multiplier scenarios. The analyses do not establish faster
 Y-chromosome turnover. See [PRIMARY_RESULTS.md](PRIMARY_RESULTS.md).
@@ -33,7 +35,7 @@ analytical input from the exact annotation. Neither route claims a fresh
 three-source database audit. Commands and inherited metadata are documented
 in [REPRODUCTION.md](REPRODUCTION.md).
 
-The recorded current validation consists of the completed default 32-CSV run
+The September validation consisted of the completed default 32-CSV run
 and separate recorded executions of the new sensitivity and calibration
 analyses. It is not described as a completed single-command 38-CSV run.
 The [v4.3 validation report](analysis_extensions/review_revision_v4_3/validation/validation_report.json)

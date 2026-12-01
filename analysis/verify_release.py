@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 
 # The verifier must not create a cache file that its own release policy rejects.
 sys.dont_write_bytecode = True
+from source_provenance import source_hash
 
 from generate_checksums import (
     CACHE_DIRECTORY_NAMES,
@@ -59,6 +60,22 @@ EXPECTED_COUNTS = {
     "paired_bootstrap": 50000,
 }
 PUBLIC_INPUT = Path("data/derived/central_asia_analysis_input_v1.csv")
+LINEAGE_DIRECTORY = Path("analysis_extensions/source_lineages/results")
+SOURCE_TABLE = LINEAGE_DIRECTORY / "source_lineages.csv"
+SUPPLEMENT_TABLE = LINEAGE_DIRECTORY / "mt_publication_crosswalk.csv"
+SOURCE_COLUMNS = (
+    "project_record_id individual_id genetic_id mt_call_genetic_id y_call_genetic_id "
+    "country site_key locality study_key publication publication_doi group_id analysis_bin "
+    "molecular_sex direct_date date_bp date_sd_bp date_display latitude_0_1deg "
+    "longitude_0_1deg strict_qc kin_representative_mt kin_representative_y population_outlier "
+    "mt_reported mt_macro mt_subclade mt_clade_name y_reported y_terminal_reported "
+    "y_isogg_reported y_manual_reported y_macro y_subclade y_prefix y_explicit_unresolved "
+    "y_placement_status"
+).split()
+SUPPLEMENT_COLUMNS = (
+    "project_record_id individual_id publication_key mt_aadr_reported mt_publication_reported "
+    "mt_macro source_locator source_doi verification_status primary_sensitivity_eligible qc_note"
+).split()
 EXTENSION_PROFILE_VECTORS = Path(
     "analysis_extensions/statistical_extensions_v4/results/"
     "stable_profile_vectors.csv"
@@ -301,7 +318,7 @@ def verify_sensitive_content(
 
 
 def verify_aggregate_csv_headers(root: Path, failures: list[str]) -> None:
-    """Reject CSV files that expose individual-level identifiers or marker calls."""
+    """Permit source identifiers in the two documented regional tables only."""
     for path in root.rglob("*.csv"):
         if ".git" in path.parts:
             continue
@@ -310,6 +327,12 @@ def verify_aggregate_csv_headers(root: Path, failures: list[str]) -> None:
                 header = next(csv.reader(stream), [])
         except (OSError, csv.Error, UnicodeError) as error:
             failures.append(f"cannot inspect CSV header {path}: {error}")
+            continue
+        relative = path.relative_to(root)
+        if relative in (SOURCE_TABLE, SUPPLEMENT_TABLE):
+            expected = SOURCE_COLUMNS if relative == SOURCE_TABLE else SUPPLEMENT_COLUMNS
+            if header != expected:
+                failures.append(f"unexpected published source columns in {relative.as_posix()}")
             continue
         prohibited = sorted(INDIVIDUAL_LEVEL_HEADER_FIELDS.intersection(header))
         if prohibited:
@@ -320,7 +343,7 @@ def verify_aggregate_csv_headers(root: Path, failures: list[str]) -> None:
 
 
 def verify_public_analysis_input(root: Path, failures: list[str]) -> None:
-    """Validate the sole schema-locked, project-coded individual-level input."""
+    """Validate the frozen, project-coded input used by the original models."""
     path = root / PUBLIC_INPUT
     rows = read_catalogue_without_coordinates(path, failures)
     if not rows:
@@ -458,13 +481,14 @@ def integer_value(value: object) -> int | None:
 
 
 def verify_manifest_hash(
-    manifest: dict[str, object], key: str, script: Path, label: str, failures: list[str]
+    manifest: dict[str, object], key: str, script: Path, manifest_path: Path, failures: list[str]
 ) -> None:
+    label = manifest_path.name
     expected = manifest.get(key)
     if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
         failures.append(f"{label} has no valid {key}")
         return
-    observed = sha256(script)
+    observed = source_hash(script, manifest_path, root=script.parent.parent)
     if expected != observed:
         failures.append(
             f"{label} {key} mismatch for {script.name}: expected {expected}, observed {observed}"
@@ -505,27 +529,27 @@ def verify_manifests_and_counts(
         (sensitivity_manifest, "global_sensitivity_manifest.json"),
     ):
         verify_manifest_hash(
-            manifest, "statistical_utils_sha256", statistical_utils, label, failures
+            manifest, "statistical_utils_sha256", statistical_utils, results / label, failures
         )
     verify_manifest_hash(
         analysis_manifest,
         "source_code_sha256",
         run_analysis,
-        "analysis_manifest.json",
+        results / "analysis_manifest.json",
         failures,
     )
     verify_manifest_hash(
         sensitivity_manifest,
         "source_code_sha256",
         run_sensitivity,
-        "global_sensitivity_manifest.json",
+        results / "global_sensitivity_manifest.json",
         failures,
     )
     verify_manifest_hash(
         sensitivity_manifest,
         "primary_analysis_code_sha256",
         run_analysis,
-        "global_sensitivity_manifest.json",
+        results / "global_sensitivity_manifest.json",
         failures,
     )
     sensitivity_input = sensitivity_manifest.get("analytical_input")
@@ -560,7 +584,7 @@ def verify_manifests_and_counts(
             recomputed,
             "script_sha256",
             recompute,
-            "analysis_manifest.json recomputed_from",
+            results / "analysis_manifest.json",
             failures,
         )
         if recomputed.get("script") != "analysis/recompute_from_catalogue.py":
@@ -696,7 +720,7 @@ def main() -> None:
             print(f"- {failure}", file=sys.stderr)
         raise SystemExit(1)
     print(
-        "Project-coded-input public release verification passed: "
+        "Regional source tables and preserved release verification passed: "
         f"{checksum_entries} checksums; 501/489 individuals; "
         "438 mtDNA calls; 229 Y calls; 50,000 paired bootstrap replicates."
     )

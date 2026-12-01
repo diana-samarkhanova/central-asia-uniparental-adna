@@ -1,10 +1,12 @@
-# Primary results and interpretation — review revision v4.3
+# September v4.3 results and their original analysis designation
 
-## Revised primary categorical-period analysis
+This document records the September threshold choice. The [current results](README.md) report all three thresholds and three time models together with named lineage trajectories and sample-matched comparisons. Use this archive when reproducing the original estimates.
 
-The primary threshold is at least two marker calls per country-locality-period
-profile. This threshold was revised after the original audit; it was not
-preregistered. Each eligible profile receives equal weight. The response is the
+## Categorical-period analysis designated primary in September
+
+The September analysis designated at least two marker calls per
+country-locality-period profile as its primary threshold. This choice followed
+the original audit. Each eligible profile receives equal weight. The response is the
 Hellinger-transformed lineage composition; country is the reduced model and
 categorical period is the added term. Rademacher signs are shared within each
 country-locality cluster. Raw P uses 9,999 null-imposed HC2 resamples and a
@@ -23,11 +25,11 @@ have a different sample and must not be assigned the 48-profile counts.
 
 Partial R² is the fraction of the reduced model's residual Hellinger variation
 associated with adding period. It is not a proportion of total population-genetic
-variation. The mtDNA categorical-period result is not supported in this primary
-model; the Y result is supported conditional on the model and eligible published
-sample. This is not a direct test of different marker behaviour, a demonstration
-of regional demographic replacement, or evidence of faster paternal turnover.
-Separate continuous-time tests answer different questions.
+variation. At this threshold, the categorical-period result meets the two-marker
+Holm criterion for Y only. The [full grid](README.md) shows how the mtDNA
+result changes with the inclusion threshold and with the choice of a linear
+time trend. Comparing the two marker-specific P values cannot establish a
+difference in turnover rates.
 
 Exact sources: [stable-profile tests](analysis_extensions/statistical_extensions_v4/results/stable_profile_cluster_tests.csv),
 [fixed-design parity and dimensions](analysis_extensions/review_revision_v4_3/calibration_results/calibration_fixed_design_summary.csv).
@@ -163,8 +165,8 @@ Source: [adjusted TV summaries](analysis_extensions/statistical_extensions_v4/re
 
 The all-profile categorical-period models, all-profile 1,999-resample global
 sensitivities, all-profile effect intervals and historical Figure S1 remain
-available for transparent comparison. They are not the revised primary result
-or a calibration of the revised models. The AmtDB v1.009 audit and Figure 6
+available for transparent comparison. Figure S1 calibrates that all-profile
+design. Figure S2 assesses the September thresholds. The AmtDB v1.009 audit and Figure 6
 remain historical because the exact original metadata CSV is missing. None
 of the v4.3 statistical checks requires a new AmtDB export or adds new source
 individuals.

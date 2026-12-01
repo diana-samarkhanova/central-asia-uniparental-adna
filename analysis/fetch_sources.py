@@ -65,6 +65,15 @@ def is_transient(error: BaseException) -> bool:
     return isinstance(error, (TimeoutError, ConnectionError, http.client.IncompleteRead))
 
 
+def _publish_new_file(temporary: Path, destination: Path) -> None:
+    """Atomically install verified bytes only if the destination does not exist."""
+    # Windows rename refuses existing targets and works on volumes without hard links.
+    if os.name == "nt":
+        os.rename(temporary, destination)
+    else:
+        os.link(temporary, destination)
+
+
 def _install(stream, destination: Path, expected: str, result: dict, timeout: float) -> None:
     """Copy, hash and install with an atomic, no-overwrite hard link."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -94,7 +103,7 @@ def _install(stream, destination: Path, expected: str, result: dict, timeout: fl
             result.update(status="HASH_MISMATCH", message="Acquired bytes do not match the frozen SHA-256; destination was not written.")
             return
         try:
-            os.link(temporary, destination)
+            _publish_new_file(temporary, destination)
         except FileExistsError:
             # A concurrent invocation may have completed during this transfer.
             if destination.is_file() and not destination.is_symlink() and sha256(destination) == expected:

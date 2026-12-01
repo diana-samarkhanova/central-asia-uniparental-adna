@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
+from functools import cached_property
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -28,6 +29,9 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / 'analysis'))
+from statistical_utils import cluster_wild_p
+from reproduce import compare_csv
 PROFILE_PATH = ROOT / 'analysis_extensions/statistical_extensions_v4/results/stable_profile_vectors.csv'
 REFERENCE_PATH = PROFILE_PATH.with_name('stable_profile_cluster_tests.csv')
 SCENARIOS = ('hc2_rademacher', 'hc2_gaussian', 'multinomial', 'dirichlet_multinomial')
@@ -38,6 +42,25 @@ BIN_LABELS = ['B1 3500-2501 BCE', 'B2 2500-1801 BCE', 'B3 1800-901 BCE',
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def fixed_plan_input(candidate: Path, reference: Path, expected_hash: str) -> Path:
+    """Keep exact fixed-design inputs; verify externally regenerated equivalents."""
+    if sha256(reference) != expected_hash:
+        raise ValueError(f'Fixed calibration-plan reference checksum mismatch: {reference}')
+    if sha256(candidate) == expected_hash:
+        return candidate
+    check = compare_csv(reference, candidate, rtol=1e-13, atol=1e-14)
+    if check['status'] != 'match':
+        raise ValueError(f'Regenerated calibration input differs: {candidate}: {check}')
+    # Numerical equivalence permits alternate CSV serializations. Use the
+    # actual hash-pinned values for simulations and record both input hashes.
+    return reference
+
+
+def manifest_path(path: Path) -> str:
+    resolved = path.resolve()
+    return resolved.relative_to(ROOT).as_posix() if resolved.is_relative_to(ROOT) else str(resolved)
 
 
 def named_rng(seed: int, name: str) -> np.random.Generator:
@@ -123,6 +146,11 @@ class FixedDesign:
     def n_clusters(self) -> int:
         return int(self.cluster_index.max()+1)
 
+    @cached_property
+    def residual_projectors(self):
+        identity = np.eye(len(self.table))
+        return identity - self.q0 @ self.q0.T, identity - self.q1 @ self.q1.T
+
     def statistics(self, response: np.ndarray) -> tuple[float, float]:
         residual0 = response - self.q0 @ (self.q0.T @ response)
         residual1 = response - self.q1 @ (self.q1.T @ response)
@@ -138,37 +166,12 @@ class FixedDesign:
 
     def p_value(self, response: np.ndarray, inner: int, rng: np.random.Generator,
                 batch_size: int = 250) -> tuple[float, float, float]:
-        """Fast exact algebra of the existing null-imposed cluster-wild test.
-
-        M0 and M1 annihilate the reduced fitted response. Rademacher weights
-        square to one, so total HC2 residual squared norm is fixed. Accumulate
-        q*residual per cluster, then project each shared cluster-sign draw;
-        this avoids allocating (inner, profile, category) response arrays.
-        """
-        if inner < 1 or batch_size < 1:
-            raise ValueError('inner and batch_size must be positive')
+        """Use the same cluster-wild kernel as the observed-data analyses."""
         observed, r2 = self.statistics(response)
-        _, residual = self.fitted_hc2(response)
-        total = float(np.sum(residual**2))
-        blocks = []
-        for q in (self.q0, self.q1):
-            by_cluster = np.zeros((self.n_clusters, q.shape[1], response.shape[1]))
-            np.add.at(by_cluster, self.cluster_index, q[:, :, None]*residual[:, None, :])
-            blocks.append(by_cluster.reshape(self.n_clusters, -1))
-        greater = 0
-        for start in range(0, inner, batch_size):
-            size = min(batch_size, inner-start)
-            signs = rng.choice((-1., 1.), size=(size, self.n_clusters))
-            projected0 = signs @ blocks[0]
-            projected1 = signs @ blocks[1]
-            norm0 = np.einsum('ij,ij->i', projected0, projected0)
-            norm1 = np.einsum('ij,ij->i', projected1, projected1)
-            s1 = total-norm1
-            if np.any(s1 <= np.finfo(float).eps):
-                raise ValueError('Degenerate inner wild draw; calibration is not silently retried')
-            statistics = ((norm1-norm0)/self.df_effect)/(s1/self.df_resid)
-            greater += np.count_nonzero(statistics >= observed)
-        return (greater+1.)/(inner+1.), observed, r2
+        m0, m1 = self.residual_projectors
+        p = cluster_wild_p(response, m0, m1, self.cluster_index, self.df_effect,
+                           self.df_resid, inner, rng, batch_size=batch_size)
+        return p, observed, r2
 
 
 @dataclass
@@ -328,12 +331,10 @@ def main() -> None:
     started = time.perf_counter()
     start_time = datetime.now(timezone.utc).isoformat()
     plan = json.loads((HERE/'calibration_plan.json').read_text())
-    for path, frozen_path in ((args.profiles, PROFILE_PATH), (args.reference, REFERENCE_PATH)):
-        expected = plan['inputs'][str(frozen_path.relative_to(ROOT))]
-        if sha256(path) != expected:
-            raise ValueError(f'Input differs from the fixed calibration plan: {path}')
-    profiles = pd.read_csv(args.profiles)
-    references = pd.read_csv(args.reference)
+    consumed = [fixed_plan_input(path, frozen_path, plan['inputs'][frozen_path.relative_to(ROOT).as_posix()])
+                for path, frozen_path in ((args.profiles, PROFILE_PATH), (args.reference, REFERENCE_PATH))]
+    profiles = pd.read_csv(consumed[0])
+    references = pd.read_csv(consumed[1])
     designs, design_rows = {}, []
     for marker in ('mtDNA', 'Y'):
         for minimum in (2, 3):
@@ -375,8 +376,11 @@ def main() -> None:
         'total_outer_replicates': len(replicates), 'p_value_resolution': 1/(args.inner+1),
         'python': sys.version, 'numpy': np.__version__, 'pandas': pd.__version__, 'platform': platform.platform(),
         'thread_environment': {v: os.environ.get(v) for v in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS')},
-        'input_sha256': {(str(p.resolve().relative_to(ROOT)) if p.resolve().is_relative_to(ROOT) else str(p.resolve())): sha256(p) for p in (args.profiles, args.reference)},
+        'input_sha256': {manifest_path(p): sha256(p) for p in consumed},
+        'input_roles': dict(zip(('profiles', 'reference'), map(manifest_path, consumed))),
+        'requested_input_sha256': {'profiles': sha256(args.profiles), 'reference': sha256(args.reference)},
         'code_sha256': sha256(Path(__file__)), 'plan_sha256': sha256(HERE/'calibration_plan.json'),
+        'statistical_utils_sha256': sha256(ROOT/'analysis/statistical_utils.py'),
         'outputs_sha256': {p.name:sha256(p) for p in sorted(args.outdir.iterdir()) if p.suffix in ('.csv','.png','.pdf')},
         'scope': 'Conditional, observed fixed-design working-null calibration. Does not test threshold selection, power, joint Holm FWER, or all possible data-generating mechanisms.',
         'count_null_caveat': 'Country-only count probabilities, observed unequal profile sizes and a nonlinear Hellinger transform need not imply a country-only Hellinger mean. Count scenarios therefore also stress this mismatch.',

@@ -1,11 +1,15 @@
 # Reproduction routes — v4.3 review revision
 
+For the later lineage-level reanalysis, use the [review reproduction route](REVIEW_REANALYSIS.md). This document describes the archived model families.
+
 Use Python 3.12 and install `requirements.txt`. Outputs and source files belong
 outside the repository. The AADR evidence freeze remains 25 July 2026; no
 AmtDB update is used. The primary AADR analysis, revised-profile sensitivities
 and new calibration use existing verified inputs. The separate AmtDB audit
 remains historical. See [AS_IS_STATUS.md](AS_IS_STATUS.md) for completed-run
-status and [PRIMARY_RESULTS.md](PRIMARY_RESULTS.md) for current interpretation.
+status and [PRIMARY_RESULTS.md](PRIMARY_RESULTS.md) for the original September
+interpretation. The [current results](README.md) give the full specification
+grid, named lineages and paired comparisons.
 
 ## Choose the scope explicitly
 
@@ -21,7 +25,7 @@ With it, the runner compares 38 CSVs: 20 main, 12 v4 extensions, two new
 sensitivity tables and four new calibration tables. The new review analyses
 are not silently included in a legacy success report.
 
-## Complete current statistical reproduction
+## Reproduce the September statistical models
 
 For an offline run from the included input:
 
@@ -108,8 +112,10 @@ The required AADR SHA-256 is
 Its extractor rebuilds the 501-person catalogue and 489-person primary
 selection, with 136 sites and 438 mtDNA/229 Y calls. The analytical input must
 match `692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3`.
-Source-labelled working files remain in the external run directory and are
-not automatically uploaded.
+This route writes its source-labelled intermediate files to the external run
+directory. The repository also includes the [source-resolved regional
+catalogue](analysis_extensions/source_lineages/results/source_lineages.csv) and
+its [independent reconstruction instructions](REVIEW_REANALYSIS.md).
 
 AmtDB v1.009 has no verified historical export URL. If the original file is
 recovered, import it for the optional three-source route:
@@ -160,9 +166,9 @@ ADNA_AADR_FIXTURE=../central-asia-sources/data/raw/aadr_v66p1/v66.p1_2M.aadr.PUB
 Statistical edge tests cover missing and invalid P values, duplicate labels,
 nonestimable models, declared marker families and bounded resampling. The
 calibration tests compare the fast calculation to explicit least-squares
-refitting and check transformation and batching invariants. CI validates
-saved outputs and tests; it does not regenerate all upstream data and millions
-of resamples on every PR. A passing CI run is not itself a full reproduction.
+refitting and check transformation and batching invariants. The [workflow
+definition](.github/workflows/integrity.yml) lists the checks for each event.
+An upstream-source reconstruction requires the corresponding verified inputs.
 
 ## Recorded verification and publication scope
 
@@ -187,10 +193,11 @@ This evidence is distinguished from a completed single-command 38-CSV run;
 the `--include-review-revision` route documents the combined reproduction
 option. [AS_IS_STATUS.md](AS_IS_STATUS.md) summarizes the current scope.
 
-The main inferential result is the ≥2 categorical-period model, not the saved
-all-profile tables or Figure S1. The ≥3 Y calibration limitation and exploratory
-subset results must accompany interpretation. Neither Y encoding establishes
-faster paternal turnover. Project-coded input and profile vectors remain
-potentially linkable to the public source; raw catalogues remain external.
+In September the ≥2 categorical-period model was designated primary after the
+original analyses. Its ≥3 Y sensitivity has a calibration limitation. For the
+current interpretation, use the [full grid of thresholds and time
+models](README.md) alongside the source-level trajectories. Raw upstream files
+stay external. Public AADR identifiers, reported lineages and coarse geography
+are available in the regional catalogue.
 Author metadata, coauthor approval, archaeological review and archival-release
 steps remain outstanding. See [PUBLIC_RELEASE_CHECKLIST.md](PUBLIC_RELEASE_CHECKLIST.md).

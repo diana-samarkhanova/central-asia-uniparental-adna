@@ -140,11 +140,11 @@ class FetchSourcesTests(unittest.TestCase):
         self.assert_no_parts()
 
     def test_concurrent_conflicting_destination_is_never_overwritten(self):
-        real_link = fetch.os.link
+        publish = fetch._publish_new_file
         def race(source, destination):
             destination.write_bytes(b"other process")
-            return real_link(source, destination)
-        with patch.object(fetch, "urlopen", return_value=Response(self.body)), patch.object(fetch.os, "link", side_effect=race):
+            return publish(source, destination)
+        with patch.object(fetch, "urlopen", return_value=Response(self.body)), patch.object(fetch, "_publish_new_file", side_effect=race):
             result = self.acquire()
         self.assertEqual(result["status"], "CONFLICT")
         self.assertEqual(self.destination.read_bytes(), b"other process")

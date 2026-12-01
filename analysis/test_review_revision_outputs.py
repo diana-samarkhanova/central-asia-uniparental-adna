@@ -11,11 +11,15 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "analysis"))
+from source_provenance import original_manifest, source_hash
+from reproduce import compare_csv
 REVIEW = ROOT / "analysis_extensions/review_revision_v4_3"
 EXTENSION = ROOT / "analysis_extensions/statistical_extensions_v4/results"
 PUBLIC_INPUT = ROOT / "data/derived/central_asia_analysis_input_v1.csv"
@@ -102,7 +106,7 @@ def check_sensitivities(results: Path, input_path: Path, reference: Path) -> dic
     }
     assert required_sources.issubset(manifest["code_sha256"])
     for name, digest in manifest["code_sha256"].items():
-        assert sha256(declared_path(name)) == digest, f"sensitivity source mismatch: {name}"
+        assert source_hash(declared_path(name), results / "sensitivities_manifest.json") == digest, f"sensitivity source mismatch: {name}"
     check_output_hashes(results, manifest["output_sha256"], {
         "sensitivities_cluster_tests.csv", "sensitivities_publication_identifiability.csv",
         "sensitivities_baseline_verification.json", "SENSITIVITIES_METHODS.md",
@@ -170,14 +174,26 @@ def check_calibration(results: Path, profiles: Path, reference: Path) -> dict:
     assert metadata["inner_resamples"] == 999 and metadata["total_outer_replicates"] == 16000
     assert metadata["prespecified_settings_used"] is True
     assert metadata["p_value_resolution"] == 0.001
-    assert metadata["code_sha256"] == sha256(REVIEW / "calibrate_revised_models.py")
+    manifest_path = results / "calibration_run_metadata.json"
+    assert metadata["code_sha256"] == source_hash(REVIEW / "calibrate_revised_models.py", manifest_path)
+    historical = original_manifest(manifest_path)
+    if not historical:
+        assert metadata["statistical_utils_sha256"] == source_hash(ROOT / "analysis/statistical_utils.py", manifest_path)
     assert metadata["plan_sha256"] == sha256(REVIEW / "calibration_plan.json")
     recorded_inputs = metadata["input_sha256"]
     assert len(recorded_inputs) == 2
-    assert set(recorded_inputs.values()) == {sha256(profiles), sha256(reference)}
+    if not historical:
+        assert metadata["requested_input_sha256"] == {"profiles": sha256(profiles), "reference": sha256(reference)}
+        roles = metadata["input_roles"]
+        assert set(roles) == {"profiles", "reference"} and set(roles.values()) == set(recorded_inputs)
+        for role, candidate in (("profiles", profiles), ("reference", reference)):
+            assert compare_csv(declared_path(roles[role]), candidate, rtol=1e-13, atol=1e-14)["status"] == "match"
+    else:
+        assert set(recorded_inputs.values()) == {sha256(profiles), sha256(reference)}
     for name, digest in recorded_inputs.items():
         assert sha256(declared_path(name)) == digest
     plan = json.loads((REVIEW / "calibration_plan.json").read_text())
+    assert set(recorded_inputs.values()) == set(plan["inputs"].values())
     assert plan["seed"] == metadata["seed"] and plan["minimum_calls"] == [2, 3]
     assert set(plan["scenarios"]) == SCENARIOS
     assert plan["outer_replicates_per_design_scenario"] == 1000 and plan["inner_resamples"] == 999

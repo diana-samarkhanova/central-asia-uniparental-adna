@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from source_provenance import source_hash
 
 FORBIDDEN_GRANULAR_TABLES = (
     "aadr_central_asia_unique_individual_catalogue.csv",
@@ -31,6 +32,42 @@ def sha256(path: Path) -> str:
     digest = hashlib.sha256()
     digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def check_global_models(tables: Path) -> None:
+    tests = pd.read_csv(tables / "global_composition_cluster_tests.csv")
+    assert set(tests["marker"]) == {"mtDNA", "Y"}
+    for column in (
+        "cluster_wild_p",
+        "holm_cluster_wild_p",
+        "repeated_site_permutation_p",
+        "holm_repeated_site_p",
+    ):
+        assert ((tests[column] > 0) & (tests[column] <= 1)).all()
+    assert (tests["n_site_clusters"] < tests["n_site_period_profiles"]).all()
+    assert (tests["repeated_sites"] > 0).all()
+    assert set(tests["leverage_adjustment"]) == {"HC2"}
+    assert not (tables / "global_composition_permutation_tests.csv").exists()
+    mt_test = tests.loc[tests["marker"] == "mtDNA"].iloc[0]
+    assert int(mt_test["n_site_clusters"]) == 132
+    assert int(mt_test["repeated_site_profiles"]) == 69
+    assert int(mt_test["repeated_sites"]) == 31
+    assert np.isclose(mt_test["repeated_site_permutation_p"], 0.1194)
+    assert np.isclose(mt_test["holm_repeated_site_p"], 0.2388)
+
+    dispersion = pd.read_csv(
+        tables / "composition_dispersion_cluster_tests.csv"
+    )
+    assert set(dispersion["marker"]) == {"mtDNA", "Y"}
+    mt_dispersion = dispersion.loc[dispersion["marker"] == "mtDNA"].iloc[0]
+    assert int(mt_dispersion["n_site_clusters"]) == 127
+    assert np.isclose(mt_dispersion["cluster_wild_p"], 0.0275)
+    assert np.isclose(mt_dispersion["holm_cluster_wild_p"], 0.0275)
+    diagnostics = pd.read_csv(
+        tables / "cluster_model_diagnostic_summary.csv"
+    )
+    assert set(diagnostics["marker"]) == {"mtDNA", "Y"}
+    assert (diagnostics["max_full_leverage"] < 1).all()
 
 
 def main() -> None:
@@ -134,38 +171,7 @@ def main() -> None:
     assert date_summary["shared_individual_date_scenarios_across_markers"].all()
     assert (~date_summary["is_calibrated_date_posterior"]).all()
 
-    tests = pd.read_csv(tables / "global_composition_cluster_tests.csv")
-    assert set(tests["marker"]) == {"mtDNA", "Y"}
-    for column in (
-        "cluster_wild_p",
-        "holm_cluster_wild_p",
-        "repeated_site_permutation_p",
-        "holm_repeated_site_p",
-    ):
-        assert ((tests[column] > 0) & (tests[column] <= 1)).all()
-    assert (tests["n_site_clusters"] < tests["n_site_period_profiles"]).all()
-    assert (tests["repeated_sites"] > 0).all()
-    assert set(tests["leverage_adjustment"]) == {"HC2"}
-    assert not (tables / "global_composition_permutation_tests.csv").exists()
-    mt = tests.loc[tests["marker"] == "mtDNA"].iloc[0]
-    assert int(mt["n_site_clusters"]) == 132
-    assert int(mt["repeated_site_profiles"]) == 69
-    assert int(mt["repeated_sites"]) == 31
-    assert np.isclose(mt["repeated_site_permutation_p"], 0.1194)
-    assert np.isclose(mt["holm_repeated_site_p"], 0.2388)
-
-    dispersion = pd.read_csv(
-        tables / "composition_dispersion_cluster_tests.csv"
-    )
-    assert set(dispersion["marker"]) == {"mtDNA", "Y"}
-    mt_dispersion = dispersion.loc[dispersion["marker"] == "mtDNA"].iloc[0]
-    assert int(mt_dispersion["n_site_clusters"]) == 127
-    assert np.isclose(mt_dispersion["holm_cluster_wild_p"], 0.0275)
-    diagnostics = pd.read_csv(
-        tables / "cluster_model_diagnostic_summary.csv"
-    )
-    assert set(diagnostics["marker"]) == {"mtDNA", "Y"}
-    assert (diagnostics["max_full_leverage"] < 1).all()
+    check_global_models(tables)
 
     sensitivity = pd.read_csv(
         tables / "global_composition_sensitivity_tests.csv"
@@ -192,16 +198,14 @@ def main() -> None:
     run_sensitivity = Path(__file__).with_name(
         "run_global_sensitivities.py"
     )
-    assert analysis_manifest["source_code_sha256"] == sha256(run_analysis)
-    statistical_utils_hash = sha256(Path(__file__).with_name("statistical_utils.py"))
-    assert analysis_manifest["statistical_utils_sha256"] == statistical_utils_hash
-    assert sensitivity_manifest["statistical_utils_sha256"] == statistical_utils_hash
-    assert sensitivity_manifest["source_code_sha256"] == sha256(
-        run_sensitivity
-    )
-    assert sensitivity_manifest["primary_analysis_code_sha256"] == sha256(
-        run_analysis
-    )
+    main_provenance = out / "analysis_manifest.json"
+    sensitivity_provenance = out / "global_sensitivity_manifest.json"
+    utils = Path(__file__).with_name("statistical_utils.py")
+    assert analysis_manifest["source_code_sha256"] == source_hash(run_analysis, main_provenance)
+    assert analysis_manifest["statistical_utils_sha256"] == source_hash(utils, main_provenance)
+    assert sensitivity_manifest["statistical_utils_sha256"] == source_hash(utils, sensitivity_provenance)
+    assert sensitivity_manifest["source_code_sha256"] == source_hash(run_sensitivity, sensitivity_provenance)
+    assert sensitivity_manifest["primary_analysis_code_sha256"] == source_hash(run_analysis, sensitivity_provenance)
     sensitivity_input = sensitivity_manifest["analytical_input"]
     recorded_input = Path(sensitivity_input["file"])
     if not recorded_input.is_absolute():

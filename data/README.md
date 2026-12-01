@@ -1,5 +1,7 @@
 # Released analytical input and frozen-source acquisition
 
+The [regional catalogue with original AADR identifiers and marker calls](../analysis_extensions/source_lineages/results/source_lineages.csv) and [source-level instructions](../analysis_extensions/source_lineages/README.md) accompany the project-coded input described below.
+
 `derived/central_asia_analysis_input_v1.csv` is the schema-locked input for
 the public recomputation route. It contains 489 project-coded AADR-derived
 rows from 136 normalized sites, 438 broad mtDNA calls and 229 broad Y calls.

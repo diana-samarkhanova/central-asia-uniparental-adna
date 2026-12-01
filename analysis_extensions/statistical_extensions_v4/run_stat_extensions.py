@@ -40,18 +40,12 @@ from typing import Callable, Iterable
 
 import numpy as np
 import pandas as pd
-from scipy import stats
-from sklearn.compose import ColumnTransformer
-from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import log_loss
-from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler, SplineTransformer
 
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "analysis"))
 from statistical_utils import (  # noqa: E402
+    cluster_wild_p,
     BootstrapAttemptBudget,
     holm_pvalues,
     require_period_coverage,
@@ -366,19 +360,10 @@ def cluster_wild_test(
     partial_r2 = (s0 - s1) / s0 if s0 > 0 else math.nan
     if not invalid:
         observed = ((s0 - s1) / df_effect) / (s1 / df_resid)
-        fitted0 = y - m0 @ y
-        residual0 = (m0 @ y) / np.sqrt(np.clip(1.0 - leverage, 1e-10, None))[:, None]
         cluster = (table["country"].astype(str) + "|||" + table["site"].astype(str)).to_numpy()
         _, cluster_index = np.unique(cluster, return_inverse=True)
-        ge = 0
-        for _ in range(n_resamples):
-            signs = rng.choice((-1.0, 1.0), size=cluster_index.max() + 1)
-            y_star = fitted0 + residual0 * signs[cluster_index, None]
-            s0_star = sse(m0, y_star)
-            s1_star = sse(m1, y_star)
-            f_star = ((s0_star - s1_star) / df_effect) / (s1_star / df_resid)
-            ge += f_star >= observed
-        p_value = (ge + 1) / (n_resamples + 1)
+        p_value = cluster_wild_p(y, m0, m1, cluster_index, df_effect, df_resid,
+                                 n_resamples, rng)
     cluster_counts = (
         table["country"].astype(str) + "|||" + table["site"].astype(str)
     ).value_counts()
@@ -508,6 +493,13 @@ def weighted_multinomial_predictive_sensitivity(
     advantage by memorizing a held-out site's outcome.  This is a predictive
     robustness check and does not furnish a mixed-model hypothesis test.
     """
+    from sklearn.compose import ColumnTransformer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import log_loss
+    from sklearn.model_selection import GroupKFold
+    from sklearn.pipeline import Pipeline
+    from sklearn.preprocessing import OneHotEncoder
+
     use = data[data[marker_col] != ""].copy()
     profile_size = use.groupby(["country", "locality", "analysis_bin"])[marker_col].transform("size")
     use = use[profile_size >= minimum].copy()
@@ -1012,6 +1004,8 @@ def time_grid_sensitivity(
 def continuous_time_tests(
     profiles: pd.DataFrame,
 ) -> pd.DataFrame:
+    from sklearn.preprocessing import SplineTransformer, StandardScaler
+
     rows: list[dict[str, object]] = []
     for marker in profiles["marker"].unique():
         for minimum in [1, 2, 3]:

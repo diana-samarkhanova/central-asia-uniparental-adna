@@ -1,0 +1,11 @@
+{
+  "input_sha256": "692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3",
+  "seed": 20261201,
+  "reps": 9999,
+  "site_reps": 99999,
+  "exact_limit": 20000,
+  "site_effort": 6,
+  "coverage_target": 0.8,
+  "numpy": "2.3.5",
+  "pandas": "3.0.1"
+}
