@@ -629,7 +629,7 @@ combined,elite,all_pairs,B2,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites e
 combined,elite,all_pairs,B2,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined,elite,all_pairs,B4,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined,elite,all_pairs,B4,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined,elite,all_pairs,B4,3,15,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B5,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B5,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -641,11 +641,11 @@ combined,elite,all_pairs,B8,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites e
 combined,elite,all_pairs,B8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B1-3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B1-3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined,elite,all_pairs,B4-8,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined,elite,all_pairs,B4-8,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined,elite,all_pairs,B4-8,3,15,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B6-8,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,all_pairs,B6-8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined,elite,all_pairs,all,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined,elite,all_pairs,all,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined,elite,all_pairs,all,3,15,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B1,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B1,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -653,7 +653,7 @@ combined,elite,one_per_documented_family,B2,2,0,0,0,0,,,,,,,,,,,,no cell with su
 combined,elite,one_per_documented_family,B2,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined,elite,one_per_documented_family,B4,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined,elite,one_per_documented_family,B4,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined,elite,one_per_documented_family,B4,3,13,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B5,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B5,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -665,11 +665,11 @@ combined,elite,one_per_documented_family,B8,2,0,0,0,0,,,,,,,,,,,,no cell with su
 combined,elite,one_per_documented_family,B8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B1-3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B1-3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined,elite,one_per_documented_family,B4-8,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined,elite,one_per_documented_family,B4-8,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined,elite,one_per_documented_family,B4-8,3,13,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B6-8,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,elite,one_per_documented_family,B6-8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined,elite,one_per_documented_family,all,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined,elite,one_per_documented_family,all,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined,elite,one_per_documented_family,all,3,13,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,nonelite,all_pairs,B1,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined,nonelite,all_pairs,B1,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -773,7 +773,7 @@ combined_minus_overlap,elite,all_pairs,B2,2,0,0,0,0,,,,,,,,,,,,no cell with suff
 combined_minus_overlap,elite,all_pairs,B2,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined_minus_overlap,elite,all_pairs,B4,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined_minus_overlap,elite,all_pairs,B4,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined_minus_overlap,elite,all_pairs,B4,3,15,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B5,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B5,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -785,11 +785,11 @@ combined_minus_overlap,elite,all_pairs,B8,2,0,0,0,0,,,,,,,,,,,,no cell with suff
 combined_minus_overlap,elite,all_pairs,B8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B1-3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B1-3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined_minus_overlap,elite,all_pairs,B4-8,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined_minus_overlap,elite,all_pairs,B4-8,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined_minus_overlap,elite,all_pairs,B4-8,3,15,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B6-8,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,all_pairs,B6-8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined_minus_overlap,elite,all_pairs,all,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined_minus_overlap,elite,all_pairs,all,2,15,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined_minus_overlap,elite,all_pairs,all,3,15,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B1,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B1,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -797,7 +797,7 @@ combined_minus_overlap,elite,one_per_documented_family,B2,2,0,0,0,0,,,,,,,,,,,,n
 combined_minus_overlap,elite,one_per_documented_family,B2,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined_minus_overlap,elite,one_per_documented_family,B4,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined_minus_overlap,elite,one_per_documented_family,B4,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined_minus_overlap,elite,one_per_documented_family,B4,3,13,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B5,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B5,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
@@ -809,11 +809,11 @@ combined_minus_overlap,elite,one_per_documented_family,B8,2,0,0,0,0,,,,,,,,,,,,n
 combined_minus_overlap,elite,one_per_documented_family,B8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B1-3,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B1-3,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined_minus_overlap,elite,one_per_documented_family,B4-8,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined_minus_overlap,elite,one_per_documented_family,B4-8,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined_minus_overlap,elite,one_per_documented_family,B4-8,3,13,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B6-8,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,elite,one_per_documented_family,B6-8,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
-combined_minus_overlap,elite,one_per_documented_family,all,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,point and leave-one-site range; CI on stable cells separately
+combined_minus_overlap,elite,one_per_documented_family,all,2,13,1,2,4,0.0,0.25,0.5,0.5,-0.25,0.0,0.25,,,,,no cell remains eligible after omitting a site
 combined_minus_overlap,elite,one_per_documented_family,all,3,13,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,nonelite,all_pairs,B1,2,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men
 combined_minus_overlap,nonelite,all_pairs,B1,3,0,0,0,0,,,,,,,,,,,,no cell with sufficient sites each containing two paired men

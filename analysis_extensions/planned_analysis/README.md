@@ -1,6 +1,6 @@
-# H1–H3, source support and marker resolution
+# Lineage frequencies over time and within sites
 
-The [dated analysis plan](../../ANALYSIS_PLAN.md) fixes the new calculations after the first regional results had been examined. The 65 publication additions were already known. The pooled sample and the additions on their own provide sensitivity comparisons.
+The [analysis plan](../../ANALYSIS_PLAN.md) records the methods for H1–H3. The regional patterns and the 65 additional individuals from published studies were known when the plan was written. Estimates for these 65 people show how the results vary by source.
 
 ## Reproduce from public files
 
@@ -11,14 +11,16 @@ python -m pip install -r requirements.txt
 python analysis_extensions/planned_analysis/reproduce.py --output ../planned-results
 ```
 
-On a computer with several R installations, append `--rscript /path/to/Rscript`. The command refits the models, checks each result against its reference and writes `comparison.json`. CSV schema, row order, strings and integer counts must agree. Numeric comparisons use absolute and relative tolerances of 1e-8. GitHub Actions runs the public command in a fresh Linux environment.
+If Rscript is outside your PATH, supply its location with `--rscript`. The command writes the recalculated tables and a file-by-file comparison in `comparison.json`. It checks column names, row order, text and integer counts. For model estimates it allows rounding differences (absolute and relative tolerances of 1e-8).
 
 | Analysis | Public inputs and results |
 | --- | --- |
-| [Temporal trajectory](trend/README.md) | Five tables cover fixed knots, logistic sensitivity, alternative lineages, period support and the retrospective comparisons across cohorts. The public route recovers the separate additions by subtraction of two archived aggregate tables. |
-| [Paired lineages and site sharing](social/README.md) | Six tables give early reference dictionaries, paired 2×2 counts, site eligibility, point estimates, leave-one-site estimates and cohort support. The public run recomputes the AADR rows. For H3 it selects all statuses and all classifiable men before pruning documented relatives. |
-| Source cohort | The published summary records inclusion, missing calls, suspected duplicates and corrections. Exact identities, kinship records and the source application of the status panels accompany the study supplement. |
-| [Marker resolution](autosomal/results) | The command recalculates both S6 tables from the published AADR calls. [Methods by source](autosomal/S6_verified_methods.tsv) describe marker assignment. The [published autosomal models](autosomal/extended/S5_autosomal_group_profiles.csv) give group-level estimates and the counts of matched people for each group. |
+| [Lineage frequencies over time (H1)](trend/README.md) | Five tables give frequencies by period and fits for alternative breakpoints, model types and lineage sets. Counts for the 65 additional people are recovered by subtracting counts for the same AADR individuals, with calls updated from publications, from the combined totals. |
+| [Paired markers and within-site sharing (H2 and H3)](social/README.md) | Six tables include the early-period lineage lists, paired counts, eligible sites and estimates after omitting each site. The public H3 run uses all eligible AADR men with both markers, including documented relatives. The family and burial-status analyses require the source supplement. |
+| [Individuals and sources](cohort/results) | The tables record inclusion decisions, missing calls and possible duplicates. The public command recalculates the effect of adding the Ulitau series from marker counts. |
+| [Resolution of haplogroup assignments](autosomal/results) | The two S6 tables show which studies resolve named branches and how restricting the analysis to these calls changes lineage frequencies. See the [assignment methods by study](autosomal/S6_verified_methods.tsv). The [autosomal estimates](autosomal/extended/S5_autosomal_group_profiles.csv) are published group estimates with counts of matched individuals. |
+
+In S6, `y_named` counts named Y macrogroups by study, including ancestral P calls. The regional comparisons exclude F, K and P. In the R1a/R1b frequency, `Y_total` counts assignments that distinguish membership in R1a or R1b: a call of R or R1 alone is insufficient. The paired comparison of C/D/N/O/Q uses a different denominator (`paired_men`), because a man assigned to R or R1 can be classified outside that set. Under `explicit_stem`, the depth filter also requires a named stem consistent with the reported macrogroup for each marker.
 
 ## Refit with the source supplement
 
@@ -26,7 +28,7 @@ On a computer with several R installations, append `--rscript /path/to/Rscript`.
 python analysis_extensions/planned_analysis/reproduce.py --output ../planned-source-results --private-data-dir SOURCE_DIRECTORY
 ```
 
-The source directory contains `sources.json` mapping the following names to file paths relative to that directory. Run the full command locally because it also writes the two specimen-level source-audit tables to the new output directory.
+Supply a directory containing `sources.json`. Paths in that file are relative to the directory. This run also writes individual-level tables to the output directory.
 
 | Source name | Required item |
 | --- | --- |
@@ -37,4 +39,4 @@ The source directory contains `sources.json` mapping the following names to file
 | `ghalichi`, `berel` | The full Poseidon tables from the pinned Ghalichi and Berel source packages. |
 | `ulitau`, `birlik_overlaps` | Transcribed source Table 1 and the two possible overlap mappings used for conservative estimates. |
 
-The optional source run checks the 65-person series directly with site resampling and repeats H2/H3 across the publication cohorts, including the documented-family and published-status strata. The cohort audit compares source identifiers, aliases and regional date eligibility. Grouped output preserves incomplete comparison periods and missing certainty about pedigree membership. Input and output data retain their original sources and licensing terms.
+With these files the command reads the 65-person series directly, resamples sites for the H1 contrasts and recalculates H2 and H3 across cohorts. It also reruns the H3 comparisons by documented family and burial status, and checks specimen identifiers, aliases and dates against the source records.

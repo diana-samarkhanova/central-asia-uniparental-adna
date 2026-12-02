@@ -1,6 +1,9 @@
 """Guards against false reproduction claims and accidental release overwrite."""
 import importlib.util
+import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -53,6 +56,45 @@ class ReproductionRunnerTests(unittest.TestCase):
             self.assertEqual(reproduce.compare_csv(a, b)["status"], "missing")
             b.write_text("marker,value\nmtDNA,0.5\n")
             self.assertEqual(reproduce.compare_csv(a, b)["status"], "schema_mismatch")
+
+    def test_malformed_csv_records_cannot_match(self):
+        tables = [
+            ("mean,weight\n0.1,0.2\n", "mean,weight\n999,0.1,0.2\n"),
+            ("marker,estimate\nA,\nB,0.2\n", "marker,estimate\nA\nB,0.2\n"),
+            ("marker,value,value.1\nA,0.1,0.9\n", "marker,value,value\nA,0.1,0.9\n"),
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            expected, observed = Path(folder) / "expected.csv", Path(folder) / "observed.csv"
+            for reference, malformed in tables:
+                with self.subTest(malformed=malformed):
+                    expected.write_text(reference)
+                    observed.write_text(malformed)
+                    self.assertEqual(reproduce.compare_csv(expected, observed)["status"], "schema_mismatch")
+
+    def test_incomplete_source_supplement_rejected_before_creating_results(self):
+        runner = SCRIPT.parents[1] / "analysis_extensions/planned_analysis/reproduce.py"
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder)
+            output = source / "results"
+            (source / "source.csv").touch()
+            (source / "extra").mkdir()
+            complete = dict.fromkeys(
+                "catalogue janno kin_edges status aadr historical_package ghalichi berel ulitau birlik_overlaps".split(),
+                "source.csv",
+            )
+            cases = [({"catalogue": "source.csv"}, "Missing source keys"),
+                     ({**complete, "extra": "extra"}, "additional_site_counts.csv")]
+            for config, message in cases:
+                with self.subTest(message=message):
+                    (source / "sources.json").write_text(json.dumps(config))
+                    process = subprocess.run(
+                        [sys.executable, "-B", str(runner), "--private-data-dir", str(source),
+                         "--output", str(output), "--rscript", str(source / "unused_Rscript")],
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(process.returncode, 2, process.stderr)
+                    self.assertIn(message, process.stderr)
+                    self.assertFalse(output.exists())
 
     def test_roundoff_allowed_but_scientific_or_label_changes_fail(self):
         with tempfile.TemporaryDirectory() as folder:

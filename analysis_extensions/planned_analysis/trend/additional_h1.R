@@ -1,9 +1,9 @@
-# Optional private-input supplement. Uses study-site aggregate counts, and
-# emits publication/period totals and site-bootstrap contrasts, without IDs.
+# Compare mtDNA frequencies in the additional published individuals using site counts.
 args <- commandArgs(trailingOnly=TRUE)
 if(length(args)!=4L || args[1]!="--data" || args[3]!="--out")
   stop("Usage: Rscript additional_h1.R --data additional_site_counts.csv --out OUTPUT")
-path <- args[2]; output <- args[4]
+path <- args[2]
+output <- args[4]
 if(!dir.exists(output)) dir.create(output,recursive=TRUE)
 d <- read.csv(path,stringsAsFactors=FALSE,check.names=FALSE)
 stopifnot(all(c("publication","country","bin_number","site_block","mt_class",
@@ -13,40 +13,57 @@ d <- d[d$country %in% c("Kazakhstan","Kyrgyzstan") &
 d$hit <- d$count*(d$mt_class=="MT8")
 d$site <- paste(d$country,d$site_block,sep="|")
 interval <- function(x) unname(quantile(x,c(.025,.975),names=FALSE))
-sources <- list(); contrasts <- list()
+sources <- list()
+contrasts <- list()
 for (keep_duplicates in c(TRUE,FALSE)) {
-  a <- if (keep_duplicates) d else d[d$possible_duplicate==0,]
-  for (b in sort(unique(a$bin_number))) for (pub in unique(a$publication[a$bin_number==b])) {
-    z <- a[a$bin_number==b & a$publication==pub,]
-    sources[[length(sources)+1L]] <- data.frame(keep_duplicates,period=paste0("B",b),
-      publication=pub,sites=length(unique(z$site)),mt8=sum(z$hit),classifiable=sum(z$count))
+  cohort <- if (keep_duplicates) d else d[d$possible_duplicate == 0, ]
+  for (period in sort(unique(cohort$bin_number))) {
+    period_rows <- cohort[cohort$bin_number == period, ]
+    for (publication in unique(period_rows$publication)) {
+      study <- period_rows[period_rows$publication == publication, ]
+      sources[[length(sources) + 1L]] <- data.frame(
+        keep_duplicates, period=paste0("B", period), publication=publication,
+        sites=length(unique(study$site)), mt8=sum(study$hit), classifiable=sum(study$count)
+      )
+    }
   }
-  for (e in list(4L,6:8)) {
-    z <- a[a$bin_number %in% c(3L,e),]
-    counts <- rowsum(cbind(k1=z$hit*(z$bin_number==3L),n1=z$count*(z$bin_number==3L),
-                           k2=z$hit*(z$bin_number!=3L),n2=z$count*(z$bin_number!=3L)),
-                     z$site,reorder=TRUE)
-    s <- colSums(counts)
-    sites1 <- sum(counts[,"n1"]>0); sites2 <- sum(counts[,"n2"]>0)
-    f1 <- s[1]/s[2]; f2 <- if (s[4]>0) s[3]/s[4] else NA_real_
-    record <- data.frame(keep_duplicates,comparison=if(length(e)==1L) "B4_minus_B3" else "B6-8_minus_B3",
-             k1=unname(s[1]),n1=unname(s[2]),sites1,k2=unname(s[3]),n2=unname(s[4]),sites2,
-             difference_pp=100*unname(f2-f1),low_pp=NA_real_,high_pp=NA_real_,
-             finite_draws=NA_integer_,reason="")
-    if(min(sites1,sites2)>=3L) {
-      # Pool the sites across both periods. If a site is sampled twice, all of
-      # its observations in both periods participate twice in the same draw.
-      G <- nrow(counts);set.seed(20261202)
-      w <- rmultinom(9999L,G,rep(1,G))
-      draws <- crossprod(counts,w)
-      ok <- draws["n1",]>0 & draws["n2",]>0
-      if(any(ok)) {
-        ci <- interval(100*(draws["k2",ok]/draws["n2",ok]-draws["k1",ok]/draws["n1",ok]))
-        record$low_pp <- ci[1]; record$high_pp <- ci[2]
+  for (later_periods in list(4L, 6:8)) {
+    comparison <- cohort[cohort$bin_number %in% c(3L, later_periods), ]
+    baseline <- comparison$bin_number == 3L
+    counts <- rowsum(cbind(k1=comparison$hit * baseline, n1=comparison$count * baseline,
+                           k2=comparison$hit * !baseline, n2=comparison$count * !baseline),
+                     comparison$site, reorder=TRUE)
+    totals <- colSums(counts)
+    sites1 <- sum(counts[, "n1"] > 0)
+    sites2 <- sum(counts[, "n2"] > 0)
+    baseline_freq <- totals["k1"] / totals["n1"]
+    later_freq <- if (totals["n2"] > 0) totals["k2"] / totals["n2"] else NA_real_
+    record <- data.frame(
+      keep_duplicates, comparison=if (length(later_periods) == 1L) "B4_minus_B3" else "B6-8_minus_B3",
+      k1=unname(totals["k1"]), n1=unname(totals["n1"]), sites1,
+      k2=unname(totals["k2"]), n2=unname(totals["n2"]), sites2,
+      difference_pp=100 * unname(later_freq - baseline_freq), low_pp=NA_real_, high_pp=NA_real_,
+      finite_draws=NA_integer_, reason=""
+    )
+    if (min(sites1, sites2) >= 3L) {
+      # One weight per site, shared by its records in both periods.
+      n_sites <- nrow(counts)
+      set.seed(20261202)
+      weights <- rmultinom(9999L, n_sites, rep(1, n_sites))
+      draws <- crossprod(counts, weights)
+      has_both_periods <- draws["n1", ] > 0 & draws["n2", ] > 0
+      if (any(has_both_periods)) {
+        baseline_draws <- draws["k1", has_both_periods] / draws["n1", has_both_periods]
+        later_draws <- draws["k2", has_both_periods] / draws["n2", has_both_periods]
+        ci <- interval(100 * (later_draws - baseline_draws))
+        record$low_pp <- ci[1]
+        record$high_pp <- ci[2]
       }
-      record$finite_draws <- sum(ok)
-    } else record$reason <- "fewer than three informative sites in a comparison period"
-    contrasts[[length(contrasts)+1L]] <- record
+      record$finite_draws <- sum(has_both_periods)
+    } else {
+      record$reason <- "fewer than three informative sites in a comparison period"
+    }
+    contrasts[[length(contrasts) + 1L]] <- record
   }
 }
 write.csv(do.call(rbind,sources),file.path(output,"additional_source_support.csv"),row.names=FALSE,na="")

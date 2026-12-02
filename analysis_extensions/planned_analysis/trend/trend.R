@@ -1,6 +1,4 @@
-# Stage 1, temporal and lineage-definition checks in the AADR reference sample.
-# Run from any directory: Rscript trend.R --repo PATH --out PATH
-# Dependencies: base R and this project's existing lineage and time functions.
+# H1: mtDNA lineage frequencies through time in Kazakhstan and Kyrgyzstan.
 args <- commandArgs(trailingOnly=TRUE)
 if (length(args) != 4L || args[1] != "--repo" || args[3] != "--out")
   stop("Usage: Rscript trend.R --repo PATH --out PATH")
@@ -77,15 +75,16 @@ linear_estimates <- function(d, marker, population, knot, form="piecewise") {
   classifiable <- !is.na(d[[marker]]) & is.finite(d$year) &
                   is.finite(d$latitude_0_1deg) & is.finite(d$longitude_0_1deg)
   year <- d$year[classifiable]
-  sparse <- form=="piecewise" && (min(support$sites_before,support$sites_after)<2L ||
-            min(length(unique(year[year<knot])),length(unique(year[year>=knot])))<2L)
+  sparse <- c(before = support$sites_before < 2L || length(unique(year[year < knot])) < 2L,
+              after = support$sites_after < 2L || length(unique(year[year >= knot])) < 2L)
   halves <- if (form=="linear") "after" else c("before","after")
   lapply(halves,function(segment) {
     model <- fit_time(d,marker,"geo_study",form,knots=knot,
                       slope_year=if(segment=="before") knot-1 else knot+1)
-    if (sparse) {
+    if (form == "piecewise" && any(sparse)) {
       model[c("slope_per_1000y","slope_ci_low","slope_ci_high","p_any_time","p_nonlinearity")] <- NA_real_
-      model$reason <- "two segments lack distinct site/date support on both sides; see later-only fit"
+      model$reason <- paste("fewer than two sites or two distinct dates",
+                            paste(names(sparse)[sparse], collapse=" and "), "the knot")
     }
     data.frame(population,set=marker,form=form,knot=knot,segment,
                model[c("n","sites","publications","periods","min_year","max_year","n_marker_set")],
@@ -96,58 +95,90 @@ linear_estimates <- function(d, marker, population, knot, form="piecewise") {
   })
 }
 
-logistic_estimates <- function(d,marker,knot) {
-  u <- d[!is.na(d[[marker]]) & is.finite(d$year) & is.finite(d$latitude_0_1deg) &
-         is.finite(d$longitude_0_1deg),]
-  # A study with a constant binary outcome has a diverging logistic intercept;
-  # its observations carry no information on the time slopes at the likelihood
-  # supremum. Remove only those studies, identified before fitting the model.
-  informative <- tapply(u[[marker]],u$study_key,function(y) length(unique(y))==2L)
-  z <- u[u$study_key %in% names(informative)[informative],]
-  group <- droplevels(z$site)
-  n <- nrow(z); g <- nlevels(group)
-  ans <- data.frame(knot=knot,segment=c("before","after"),n_complete=nrow(u),
-                    n_used=n,sites_used=g,studies_used=sum(informative),
-                    constant_studies_removed=sum(!informative),cases=sum(z[[marker]]),
-                    odds_ratio=NA_real_,or_low=NA_real_,or_high=NA_real_,
-                    p_difference_log_odds_slopes=NA_real_,reason="")
-  fail <- function(reason) { ans$reason <- reason; ans }
-  if (n<12 || g<6 || length(unique(z$year))<4) return(fail("insufficient support"))
-  nuisance <- cbind(intercept=1,lat=z$latitude_0_1deg-mean(z$latitude_0_1deg),
-                    lon=z$longitude_0_1deg-mean(z$longitude_0_1deg))
-  for (term in c("country","study_key")) if (length(unique(z[[term]]))>1)
-    nuisance <- cbind(nuisance,model.matrix(~factor(z[[term]]))[,-1,drop=FALSE])
-  q <- qr(nuisance); nuisance <- nuisance[,q$pivot[seq_len(q$rank)],drop=FALSE]
-  time <- (z$year-knot)/1000
-  x <- cbind(nuisance,time=time,hinge=pmax(time,0)); p <- ncol(x)
-  if(qr(x)$rank!=p || n<=p) return(fail("time contrast not identifiable"))
+logistic_estimates <- function(d, marker, knot) {
+  complete <- d[!is.na(d[[marker]]) & is.finite(d$year) &
+                is.finite(d$latitude_0_1deg) & is.finite(d$longitude_0_1deg), ]
+  # A study in which everyone has the same outcome has an infinite fitted intercept.
+  informative <- tapply(complete[[marker]], complete$study_key,
+                        function(y) length(unique(y)) == 2L)
+  sample <- complete[complete$study_key %in% names(informative)[informative], ]
+  site <- droplevels(sample$site)
+  n <- nrow(sample)
+  n_sites <- nlevels(site)
+  result <- data.frame(
+    knot=knot, segment=c("before", "after"), n_complete=nrow(complete),
+    n_used=n, sites_used=n_sites, studies_used=sum(informative),
+    constant_studies_removed=sum(!informative), cases=sum(sample[[marker]]),
+    odds_ratio=NA_real_, or_low=NA_real_, or_high=NA_real_,
+    p_difference_log_odds_slopes=NA_real_, reason=""
+  )
+  fail <- function(reason) {
+    result$reason <- reason
+    result
+  }
+  if (n < 12 || n_sites < 6 || length(unique(sample$year)) < 4)
+    return(fail("insufficient support"))
+
+  adjustment <- cbind(intercept=1,
+                      lat=sample$latitude_0_1deg - mean(sample$latitude_0_1deg),
+                      lon=sample$longitude_0_1deg - mean(sample$longitude_0_1deg))
+  for (term in c("country", "study_key")) {
+    if (length(unique(sample[[term]])) > 1) {
+      indicators <- model.matrix(~factor(sample[[term]]))[, -1, drop=FALSE]
+      adjustment <- cbind(adjustment, indicators)
+    }
+  }
+  # Country and study indicators can be collinear in a regional sample.
+  q <- qr(adjustment)
+  adjustment <- adjustment[, q$pivot[seq_len(q$rank)], drop=FALSE]
+  time <- (sample$year - knot) / 1000
+  x <- cbind(adjustment, time=time, hinge=pmax(time, 0))
+  p <- ncol(x)
+  if (qr(x)$rank != p || n <= p) return(fail("time contrast not identifiable"))
+
   issues <- character()
-  fit <- withCallingHandlers(glm.fit(x,z[[marker]],family=binomial(),control=glm.control(maxit=80L)),
-    warning=function(w) { issues <<- c(issues,conditionMessage(w)); invokeRestart("muffleWarning") })
+  fit <- withCallingHandlers(
+    glm.fit(x, sample[[marker]], family=binomial(), control=glm.control(maxit=80L)),
+    warning=function(w) {
+      issues <<- c(issues, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  if (!fit$converged || fit$rank != p || length(issues) > 0 ||
+      any(!is.finite(fit$coefficients))) return(fail("nonconvergence or separation"))
+
+  # Cluster the score contributions by site and apply the CR1 small-sample correction.
   mu <- fit$fitted.values
-  if(!fit$converged || fit$rank!=p || length(issues)>0 ||
-     any(!is.finite(fit$coefficients))) return(fail("nonconvergence or separation"))
-  h <- crossprod(x,x*(mu*(1-mu)))
-  bread <- tryCatch(chol2inv(chol(h)),error=function(e) NULL)
-  if(is.null(bread) || rcond(h)<1e-12) return(fail("ill-conditioned observed information"))
-  scores <- rowsum(x*(z[[marker]]-mu),group,reorder=TRUE)
-  v <- (g/(g-1))*((n-1)/(n-p))*(bread %*% crossprod(scores) %*% bread)
-  j <- (p-1):p
-  beta <- fit$coefficients[j]; covb <- v[j,j,drop=FALSE]
-  if(any(!is.finite(covb)) || min(diag(covb))<=0) return(fail("unestimable cluster variance"))
-  cmat <- rbind(c(1,0),c(1,1)); b <- drop(cmat%*%beta)
-  se <- sqrt(diag(cmat%*%covb%*%t(cmat)))
-  if(any(!is.finite(se))) return(fail("unestimable cluster variance"))
-  critical <- qt(.975,g-1)
-  ans$odds_ratio <- exp(b); ans$or_low <- exp(b-critical*se); ans$or_high <- exp(b+critical*se)
-  ans$p_difference_log_odds_slopes <- 2*pt(-abs(beta[2]/sqrt(covb[2,2])),g-1)
-  ans
+  information <- crossprod(x, x * (mu * (1 - mu)))
+  bread <- tryCatch(chol2inv(chol(information)), error=function(e) NULL)
+  if (is.null(bread) || rcond(information) < 1e-12)
+    return(fail("ill-conditioned observed information"))
+  site_scores <- rowsum(x * (sample[[marker]] - mu), site, reorder=TRUE)
+  correction <- (n_sites / (n_sites - 1)) * ((n - 1) / (n - p))
+  covariance <- correction * (bread %*% crossprod(site_scores) %*% bread)
+
+  time_terms <- (p - 1):p
+  beta <- fit$coefficients[time_terms]
+  time_cov <- covariance[time_terms, time_terms, drop=FALSE]
+  if (any(!is.finite(time_cov)) || min(diag(time_cov)) <= 0)
+    return(fail("unestimable cluster variance"))
+
+  # Before the knot the slope is beta_time. After the knot it is beta_time + beta_hinge.
+  contrasts <- rbind(c(1, 0), c(1, 1))
+  slopes <- drop(contrasts %*% beta)
+  se <- sqrt(diag(contrasts %*% time_cov %*% t(contrasts)))
+  if (any(!is.finite(se))) return(fail("unestimable cluster variance"))
+  critical <- qt(.975, n_sites - 1)
+  result$odds_ratio <- exp(slopes)
+  result$or_low <- exp(slopes - critical * se)
+  result$or_high <- exp(slopes + critical * se)
+  result$p_difference_log_odds_slopes <- 2 * pt(-abs(beta[2] / sqrt(time_cov[2, 2])), n_sites - 1)
+  result
 }
 
 validation_counts <- function(repo) {
-  # Public aggregate counters preserve the original call rules in all source
-  # scenarios. Exact subtraction isolates the additional records without
-  # exposing any per-person data or inflating a cohort by counting it twice.
+  # Subtract the marker-completed AADR cohort from the expanded sample to
+  # count the additional individuals in each period.
   path <- file.path(repo,"analysis_extensions/manuscript_revision/results/mt_fractions.csv")
   original <- read.csv(path,stringsAsFactors=FALSE)
   scenarios <- list(AADR=c("AADR"), eligible_mt_same_people=c("AADR_plus_21_mt"),

@@ -1,56 +1,25 @@
-# Public release checklist
+# Preparing a software release
 
-For the current analytical scope see the [repository overview](README.md) and
-[reproduction instructions](REVIEW_REANALYSIS.md). The dated notes below
-describe the September runs.
+The public code is on `main`. As of 2 December 2026, the repository has no tagged GitHub release or Zenodo DOI. The software release can be cited separately from the manuscript.
 
-Revision note — 14 September 2026: code, revised calibration, threshold-matched
-sensitivities, Figures S2/S3 and updated interpretation are included in v4.3.
-All 32 original statistical CSVs remain byte-identical after the complete rerun;
-73 tests passed with no skips. See `AS_IS_STATUS.md` and the revision validation
-report. The dated v4.1 record below remains historical.
+## Before tagging
 
+- Run the [reproduction checks](REPRODUCTION.md) for the candidate commit. Inspect the table comparisons and the checks in the [CI workflow](.github/workflows/integrity.yml).
+- Regenerate `SHA256SUMS.txt` after any file changes, then verify the exact files to be tagged.
 
-Scope clarification — 11 September 2026: the existing primary AADR analysis
-and statistical extensions have been verified, including independent recovery
-of the frozen 489-row input, 32 byte-identical CSV comparisons and 39 local
-tests with the AADR fixture. Both regenerated Figure 5 PNGs and the v4
-provenance are already public. The AmtDB cross-database audit is retained as
-historical inherited output. No newer AmtDB version or fresh complete
-three-source run is claimed. Author contact is not a condition of completing
-this reproducibility package. See `AS_IS_STATUS.md` for the scope record.
+```sh
+python -B analysis/generate_checksums.py
+python -B analysis/verify_release.py
+```
 
-- Confirm article author order, affiliations, corresponding author and ORCIDs.
-- Confirm CRediT contributions, funding, acknowledgements and competing
-  interests.
-- Obtain archaeology-specialist review of period and cultural interpretations.
-- Confirm package-specific Poseidon reuse terms and immutable commit.
-- Keep the verified AADR v66.p1 locator pinned: Dataverse version 14.0
-  (version id 735358), datafile id 13994518, immutable API endpoint, size,
-  MD5 and SHA-256 recorded in `data/SOURCES.tsv`.
-- Keep the AmtDB coverage/crosswalk audit and Figure 6 labelled as historical
-  inherited outputs, outside the verified fresh primary-analysis scope.
-  Recovery of the exact AmtDB v1.009 snapshot is optional future work. Before
-  claiming complete three-source reproduction, supply its hash-matching
-  bytes or verified immutable archive and pass the full raw-route checks.
-  Do not substitute a newer database version under the historical label.
-- Keep Ulytau person-level preprint rows excluded unless reuse permission is
-  documented.
-- Check the schema and counts for the September coded input, the 489-person
-  [regional AADR catalogue](analysis_extensions/source_lineages/results/source_lineages.csv)
-  and the [22 published mtDNA calls](analysis_extensions/source_lineages/results/mt_publication_crosswalk.csv).
-  The catalogue intentionally includes public source IDs, published localities
-  and reported lineages. The crosswalk identifies the publication and source
-  for each added call. Keep private or restricted rows outside the release.
-- Confirm that the regional catalogue and sampling map use coordinates rounded
-  to one decimal place. The September site-profile vectors retain their
-  released `SITE####`/`STUDY###` keys.
-- Preserve the recorded full primary/extension rerun evidence and compare
-  release checksums against the actual candidate. Do not describe passing
-  saved-output checks or CI as a new complete three-source run.
-- Complete institutional Scopus/Web of Science exports and independent
-  screening before claiming PRISMA systematic-review status.
-- Add CITATION.cff and Zenodo metadata only after authorship approval.
-- Create a versioned release, archive it in Zenodo and add the DOI to Data and
-  Code Availability.
-- Keep interpretations limited to published individuals and sites.
+- Check that the [AADR catalogue](analysis_extensions/source_lineages/results/source_lineages.csv) uses the published identifiers and coordinates rounded to 0.1 degrees. The [publication crosswalk](analysis_extensions/source_lineages/results/mt_publication_crosswalk.csv) gives the sources for the 22 restored mtDNA calls.
+- Review the [license map](LICENSES/README.md), [source notices](THIRD_PARTY_NOTICES.md) and [Zenodo software metadata](.zenodo.json). Verify the version and reuse terms for any third-party files included in the archive. The Ulytau analysis distributes aggregate counts. Its specimen-level records stay with the source supplement.
+- Describe the input versions and results covered by this release. The September AmtDB audit and Figure 6 require the original v1.009 export for independent reconstruction. The [source registry](data/SOURCES.tsv) gives the expected checksum.
+
+## Archiving and citation
+
+Publish a GitHub release for the reviewed commit with a version tag and release notes. Check that Zenodo archived the intended tag and that the software title, creators and license are correct. Record the version-specific DOI in the repository and in the paper's data and code availability statement.
+
+## Before submitting the paper
+
+Confirm manuscript authorship, affiliations, contributions, funding and competing interests with the authors. Ask an archaeologist to check period labels and cultural attributions in their local contexts. If reporting a systematic literature review, complete the institutional database searches and independent screening, and document those methods in the paper.

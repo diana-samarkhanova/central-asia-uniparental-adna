@@ -1,5 +1,7 @@
-# Open the accompanying .Rproj and source this file (base R only).
-stopifnot(file.exists("data/source_lineages.csv"))
+# Open the project created in the output directory by reproduce.py.
+if (!file.exists("data/source_lineages.csv")) {
+  stop("Open Central_Asia_Figures.Rproj in the output directory created by reproduce.py, then source make_figures.R.")
+}
 source("R/review.R", local=TRUE)
 dir.create("figures",showWarnings=FALSE); dir.create("tables",showWarnings=FALSE)
 read <- function(name) read.csv(file.path("data", paste0(name,".csv")),stringsAsFactors=FALSE,check.names=FALSE)
@@ -98,6 +100,9 @@ draw1 <- function(){
   par(mfrow=c(4,2),oma=c(2.0,.5,.6,.5),mar=c(.8,.6,1.8,.6))
   mapped <- is.finite(d$latitude_0_1deg) & is.finite(d$longitude_0_1deg)
   stopifnot(sum(mapped)==479L)
+  # DA56: the AADR locality conflicts with the Keden burial identification. No verified replacement coordinates.
+  mapped <- mapped & d$project_record_id != "CAU000277"
+  stopifnot(sum(mapped)==478L, length(unique(d$site_key[mapped]))==134L)
   pts <- aggregate(list(individuals=rep(1,sum(mapped))),
     d[mapped,c("b","latitude_0_1deg","longitude_0_1deg")],sum)
   write.csv(pts,"tables/mapped_site_period_coordinates.csv",row.names=FALSE)
@@ -113,13 +118,14 @@ draw1 <- function(){
     z <- z[order(-z$individuals),]
     points(z$longitude_0_1deg,z$latitude_0_1deg,pch=21,bg=adjustcolor(blue,alpha.f=.77),col="white",lwd=.45,cex=.85*sqrt(z$individuals))
     mtext(paste0(periods[b],"    ",period_titles[b]),3,line=.30,adj=0,font=2,cex=.89)
-    mtext(sprintf("%d mapped%s",n-miss,if(miss>0) paste0(", ",miss," missing") else ""),3,line=.30,adj=1,cex=.74,col=muted)
+    mtext(sprintf("%d mapped%s",n-miss,if(miss>0) paste0(", ",miss," unmapped") else ""),3,line=.30,adj=1,cex=.74,col=muted)
   }
   par(fig=c(0,1,0,.049),mar=rep(0,4),oma=rep(0,4),new=TRUE,cex=.66)
   plot.new();plot.window(c(0,1),c(0,1),xaxs="i",yaxs="i")
-  text(.47,.50,"Individuals at mapped location",adj=1,cex=1.35,col=muted)
-  points(c(.50,.58,.66),rep(.5,3),pch=21,bg=adjustcolor(blue,alpha.f=.77),col="white",lwd=.45,cex=.85*sqrt(c(1,5,20)))
-  text(c(.516,.60,.69),rep(.5,3),c("1","5","20"),adj=0,cex=1.25,col=muted)
+  text(.37,.50,"People per mapped location",adj=1,cex=1.35,col=muted)
+  points(c(.40,.48,.56),rep(.5,3),pch=21,bg=adjustcolor(blue,alpha.f=.77),col="white",lwd=.45,cex=.85*sqrt(c(1,5,20)))
+  text(c(.416,.50,.59),rep(.5,3),c("1","5","20"),adj=0,cex=1.25,col=muted)
+  text(.97,.50,"Coordinates rounded to 0.1 degrees",adj=1,cex=1.05,col=muted)
 }
 draw2 <- function(){
   layout(matrix(1:2,ncol=1), heights=c(1.55,1))
@@ -130,7 +136,7 @@ draw2 <- function(){
   plot.window(c(.47,8.53),c(-4,106))
   ygrid(seq(0,100,25))
   axis(1, at=1:8, labels=periods, lwd=0, lwd.ticks=.5, cex.axis=.92)
-  mtext("A   Lineage frequencies by period",3,line=2.0,adj=0,font=2)
+  mtext("A   Observed lineage frequencies by period",3,line=2.0,adj=0,font=2)
   mtext("Classifiable calls (%)",2,2.65,las=0)
   abline(v=3.5,col=muted,lty=3,lwd=.85)
   text(3.5,96.5,"900 BCE",pos=4,offset=.30,cex=.75,col=muted)
@@ -155,7 +161,7 @@ draw2 <- function(){
   ticks <- seq(-60,40,20)
   abline(v=ticks,col=faint,lwd=.7)
   abline(v=0,col=muted,lty=2,lwd=.9)
-  mtext("B   Paired marker differences",3,line=1.95,at=-74,adj=0,font=2,xpd=NA)
+  mtext("B   Exploratory paired contrasts",3,line=1.95,at=-74,adj=0,font=2,xpd=NA)
   legend(x=-74,y=3.06,xpd=NA,bty="n",horiz=TRUE,
          legend=c("Y C/D/N/O/Q","Y C/D/N/O"),pch=c(21,22),pt.bg=c(ink,"white"),
          col=ink,cex=.87)
@@ -184,10 +190,10 @@ draw3 <- function(){
     plot.new();plot.window(c(.38,8.55),c(-3,103));ygrid(c(0,25,50,75,100));axis(1,at=1:8,labels=periods,lwd=0,lwd.ticks=.5,cex.axis=.78)
     mtext(paste(if(startsWith(key,"U")) "mtDNA" else "Y",key),3,line=.4,adj=0,font=2)
     mark(a,1:8-.13,blue,21);mark(b,1:8+.13,orange,24)
-    countrow(a,1.52,blue,"n");countrow(b,2.49,orange,"n")
+    countrow(a,1.52,blue,"n1");countrow(b,2.49,orange,"n2")
   }
-  mtext("Circles: Kazakhstan + Kyrgyzstan",side=3,outer=TRUE,line=.7,at=.28,cex=.94,col=blue)
-  mtext("Triangles: Tajikistan + Turkmenistan + Uzbekistan",side=3,outer=TRUE,line=.7,at=.72,cex=.94,col=orange)
+  mtext("Circles (n1): Kazakhstan + Kyrgyzstan",side=3,outer=TRUE,line=.7,at=.28,cex=.94,col=blue)
+  mtext("Triangles (n2): Tajikistan + Turkmenistan + Uzbekistan",side=3,outer=TRUE,line=.7,at=.73,cex=.86,col=orange)
   mtext("Classifiable calls (%)",2,outer=TRUE,line=-.2,las=0,cex=.95)
 }
 draw4 <- function(){
@@ -239,7 +245,7 @@ drawS1 <- function(){
 device("fig01",8.1,7.15,draw1)
 device("fig02",7.4,5.9,draw2)
 device("fig03",7.8,7.35,draw3)
-device("fig04",7.4,5.65,draw4)
+device("figS2",7.4,5.65,draw4)
 device("figS1",8.45,6.25,drawS1)
-message("Generated Figures 1-4 and S1. Plot data are in data/ and tables/.")
+message("Generated Figures 1-3, S1 and S2. Plot data are in data/ and tables/.")
 

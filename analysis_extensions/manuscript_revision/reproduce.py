@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 REFERENCE = HERE / "results"
@@ -22,6 +24,7 @@ def prepare_figures(output):
     scripts.mkdir()
     shutil.copyfile(HERE / "make_figures.R", output / "make_figures.R")
     shutil.copyfile(HERE / "figure_legends_EN.txt", output / "figure_legends_EN.txt")
+    shutil.copyfile(HERE / "Central_Asia_Figures.Rproj", output / "Central_Asia_Figures.Rproj")
     shutil.copyfile(ROOT / "analysis_extensions/review_trajectories/review.R", scripts / "review.R")
     for source in (
         HERE / "ne110m_borders.csv",
@@ -57,6 +60,8 @@ def main():
     parser.add_argument("--rscript", default="Rscript")
     parser.add_argument("--expanded-inputs", type=Path,
                         help="Optional directory of publication-derived inputs from the manuscript supplement.")
+    parser.add_argument("--legacy-figure-4", action="store_true",
+                        help="Also write Figure S2 under its former filenames, fig04.pdf and fig04.png.")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or output.exists():
@@ -103,10 +108,14 @@ def main():
     read_json = lambda path: json.loads(path.read_text(encoding="utf-8"))
     if not check_json(read_json(REFERENCE / "dispersion.json"), read_json(results / "dispersion.json")):
         raise ValueError("Dispersion diagnostics differ from their reference")
-    for fig in ("fig01", "fig02", "fig03", "fig04", "figS1"):
+    for fig in ("fig01", "fig02", "fig03", "figS1", "figS2"):
         for suffix in (".pdf", ".png"):
             if not (output / "figures" / (fig + suffix)).is_file():
                 raise ValueError(f"Missing output: {fig}{suffix}")
+    if args.legacy_figure_4:
+        figures = output / "figures"
+        for extension in ("pdf", "png"):
+            shutil.copyfile(figures / f"figS2.{extension}", figures / f"fig04.{extension}")
     print(f"Verified figures, figure data, date checks and sensitivity diagnostics in {output}")
 
 

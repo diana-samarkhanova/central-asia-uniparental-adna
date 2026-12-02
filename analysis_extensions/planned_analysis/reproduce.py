@@ -15,6 +15,34 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "analysis"))
 from reproduce import compare_csv
 
+SOCIAL_KEYS = ("catalogue", "extra", "janno", "kin_edges", "status")
+COHORT_KEYS = ("aadr", "historical_package", "ghalichi", "berel", "ulitau", "birlik_overlaps")
+
+
+def read_source_paths(source_root):
+    """Check the inputs needed by the supplementary analyses before fitting models."""
+    with (source_root / "sources.json").open(encoding="utf-8-sig") as stream:
+        values = json.load(stream)
+    if not isinstance(values, dict) or not all(isinstance(v, str) and v.strip() for v in values.values()):
+        raise ValueError("sources.json must map source names to file or directory paths.")
+    required = set(SOCIAL_KEYS + COHORT_KEYS)
+    missing = required - values.keys()
+    if missing:
+        raise ValueError(f"Missing source keys: {', '.join(sorted(missing))}")
+    paths = {key: (source_root / value).resolve() for key, value in values.items()}
+    if not paths["extra"].is_dir():
+        raise ValueError(f"Expected the additional-records directory at {paths['extra']}")
+    for key in required - {"extra"}:
+        if not paths[key].is_file():
+            raise ValueError(f"Missing source file for {key}: {paths[key]}")
+    for filename in ("additional_site_counts.csv", "additional_marker_records.csv", "berel_published_updates.csv"):
+        if not (paths["extra"] / filename).is_file():
+            raise ValueError(f"Missing source file: {paths['extra'] / filename}")
+    for key in values.keys() - required:
+        if not paths[key].exists():
+            raise ValueError(f"Missing source path for {key}: {paths[key]}")
+    return paths
+
 
 def baseline_row(row):
     return (row.get("cohort", "AADR") == "AADR"
@@ -61,18 +89,10 @@ def main():
         parser.error("Choose a new output directory outside the repository.")
     source_cfg = {}
     if args.private_data_dir:
-        source_root = args.private_data_dir.resolve()
-        config = source_root / "sources.json"
-        if not config.is_file():
-            parser.error("The supplied source directory must contain sources.json.")
-        with config.open(encoding="utf-8-sig") as stream:
-            values = json.load(stream)
-        if not isinstance(values, dict) or not values:
-            parser.error("sources.json must map source names to file or directory paths.")
-        source_cfg = {key: (source_root / value).resolve() for key, value in values.items()}
-        missing = [key for key, value in source_cfg.items() if not value.exists()]
-        if missing:
-            parser.error(f"Source paths do not exist for {', '.join(missing)}")
+        try:
+            source_cfg = read_source_paths(args.private_data_dir.resolve())
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     output.mkdir(parents=True)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", OPENBLAS_NUM_THREADS="1",
                OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUTF8="1")
@@ -101,19 +121,14 @@ def main():
         raise ValueError(f"Source correction differs: {aggregate}")
     report["ulitau_sensitivity"] = aggregate
     if source_cfg:
-        required = {"catalogue", "extra", "janno", "status", "kin_edges"}
-        cohort_keys = ("aadr", "historical_package", "ghalichi", "berel", "ulitau", "birlik_overlaps")
-        missing_keys = (required | set(cohort_keys)) - source_cfg.keys()
-        if missing_keys:
-            raise ValueError(f"Missing private source keys: {', '.join(sorted(missing_keys))}")
         run("trend_publications", [*rscript, HERE / "trend/additional_h1.R", "--data",
                                   source_cfg["extra"] / "additional_site_counts.csv"], HERE / "trend/external")
         command = social[:]
-        for key in sorted(required):
+        for key in SOCIAL_KEYS:
             command.extend(["--" + key.replace("_", "-"), source_cfg[key]])
         run("social_publications", command, HERE / "social/results")
         command = [sys.executable, HERE / "cohort/build_cohort.py", "--repo", ROOT]
-        for key in cohort_keys:
+        for key in COHORT_KEYS:
             command.extend(["--" + key.replace("_", "-"), source_cfg[key]])
         run("source_cohort", command, HERE / "cohort/results",
             extra_outputs=("S5_individuals_private.csv", "S5_source_records_private.csv",

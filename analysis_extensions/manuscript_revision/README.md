@@ -7,7 +7,21 @@ python -m pip install -r requirements.txt
 python analysis_extensions/manuscript_revision/reproduce.py --output ../manuscript-figure-run
 ```
 
-The output directory must be new. The default run rebuilds the figures and temporal checks from the repository. To additionally reproduce the three publication-enriched cohort tables, pass `--expanded-inputs PATH` pointing to the two inputs described below. The runner uses Python 3.12 and base R 4.6.1 with Cairo graphics. Use `--rscript` to provide the Rscript executable when it is outside PATH. It copies the public analytical inputs and the figure script into the output directory. To redraw in RStudio, open that directory as a project and source `make_figures.R` using UTF-8. `figures/` contains the vector PDFs and 600 dpi PNGs, `tables/` the numerical plot data and `checks/` the diagnostics. English captions are in `figure_legends_EN.txt`. The render checks verify the existence of all ten graphics. Plot data and estimates are validated numerically because typography and PDF metadata can vary by renderer.
+Use Python 3.12 and base R 4.6.1 with Cairo graphics. Choose a new output directory outside the repository. If Rscript is outside PATH, supply `--rscript /path/to/Rscript`. The default run builds all five figures for the current manuscript from public files, recalculates the temporal checks and compares the plotting tables and estimates with the archived values.
+
+To redraw in RStudio, open `Central_Asia_Figures.Rproj` **in the output directory**. Open `make_figures.R` and click **Source**. English captions are in `figure_legends_EN.txt`. Each figure is saved in `figures/` as a vector PDF and a 600 dpi PNG. The files in `tables/` give the plotted data, and `checks/` contains the diagnostics.
+
+| Figure | File stem | Content |
+| --- | --- | --- |
+| 1 | `fig01` | Locations by period. The map includes 478 of 489 people at 134 of the 136 sites. Ten people lack coordinates. DA56 is omitted from the map because the catalogue locality conflicts with the published burial identification. |
+| 2 | `fig02` | Lineage frequencies and paired marker differences in Kazakhstan and Kyrgyzstan. |
+| 3 | `fig03` | Frequencies of six named mtDNA and Y lineages. Rows n1 and n2 give the denominators for each geographic group. |
+| S1 | `figS1` | Period effects relative to the degrees-of-freedom benchmark. |
+| S2 | `figS2` | Turnover and diversity across adjacent periods. |
+
+An earlier draft labelled the turnover and diversity figure as Figure 4. For scripts that expect the old filenames, append `--legacy-figure-4` to the Python command to copy Figure S2 to `fig04.pdf` and `fig04.png`.
+
+To also reproduce the three publication-enriched cohort tables, use `--expanded-inputs PATH` with the directory containing `additional_site_counts.csv` and `berel_published_updates.csv`. See the [expanded cohort methods](expanded/README.md).
 
 | Component | Input and interpretation |
 | --- | --- |

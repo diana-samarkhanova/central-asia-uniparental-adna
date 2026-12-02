@@ -32,6 +32,6 @@
 "Kazakhstan","mt8","piecewise",-900,"before",224,99,10,8,-3446,1400,74,94,12,36,130,62,70,-8.41726738041865,-31.2747272283711,14.4401924675338,3.90490673203855e-06,0.00331672084413683,""
 "Kazakhstan","mt8","piecewise",-900,"after",224,99,10,8,-3446,1400,74,94,12,36,130,62,70,35.1624651106947,22.0165707928441,48.3083594285453,3.90490673203855e-06,0.00331672084413683,""
 "Kazakhstan","mt8","linear",-900,"after",130,70,7,5,-866,1400,62,0,0,0,130,62,70,33.3914488908748,19.7403976243633,47.0425001573864,6.57682097717312e-06,,""
-"Gnecchi_Ruscone_2021","mt8","piecewise",-900,"before",85,36,1,5,-1368,900,34,1,0,1,84,34,36,,,,,,"two segments lack distinct site/date support on both sides; see later-only fit"
-"Gnecchi_Ruscone_2021","mt8","piecewise",-900,"after",85,36,1,5,-1368,900,34,1,0,1,84,34,36,,,,,,"two segments lack distinct site/date support on both sides; see later-only fit"
+"Gnecchi_Ruscone_2021","mt8","piecewise",-900,"before",85,36,1,5,-1368,900,34,1,0,1,84,34,36,,,,,,"fewer than two sites or two distinct dates before the knot"
+"Gnecchi_Ruscone_2021","mt8","piecewise",-900,"after",85,36,1,5,-1368,900,34,1,0,1,84,34,36,,,,,,"fewer than two sites or two distinct dates before the knot"
 "Gnecchi_Ruscone_2021","mt8","linear",-900,"after",84,36,1,4,-789,900,34,0,0,0,84,34,36,26.7563028959676,3.05224388468986,50.4603619072453,0.0280662215079601,,""

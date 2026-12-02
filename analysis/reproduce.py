@@ -11,6 +11,7 @@ also runs the revised >=2/3 sensitivities and conditional calibration.
 from __future__ import annotations
 
 import argparse
+import csv
 from datetime import datetime, timezone
 import hashlib
 from importlib.metadata import PackageNotFoundError, version
@@ -83,6 +84,23 @@ def reserve_output(output: Path, repo_root: Path = ROOT) -> None:
     output.mkdir(parents=True, exist_ok=True)
 
 
+def read_comparison_table(path: Path):
+    """Keep empty fields and reject rows that do not fit the original header."""
+    import pandas as pd
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        header = next(reader, None)
+        if not header or "" in header or len(header) != len(set(header)):
+            raise ValueError(f"{path.name}: missing or duplicate column names")
+        records = []
+        for row in reader:
+            if len(row) != len(header):
+                raise ValueError(f"{path.name} line {reader.line_num}: "
+                                 f"expected {len(header)} fields, found {len(row)}")
+            records.append(row)
+    return pd.DataFrame(records, columns=header, dtype=str)
+
+
 def compare_csv(expected: Path, observed: Path, *, rtol: float = 1e-9,
                 atol: float = 1e-12, corrections=None) -> dict:
     """Compare every row/column; tolerate only floating-point roundoff."""
@@ -90,8 +108,11 @@ def compare_csv(expected: Path, observed: Path, *, rtol: float = 1e-9,
     import pandas as pd
     if not observed.is_file():
         return {"file": expected.name, "status": "missing"}
-    left = pd.read_csv(expected, dtype=str, keep_default_na=False)
-    right = pd.read_csv(observed, dtype=str, keep_default_na=False)
+    try:
+        left = read_comparison_table(expected)
+        right = read_comparison_table(observed)
+    except (csv.Error, ValueError) as error:
+        return {"file": expected.name, "status": "schema_mismatch", "detail": str(error)}
     if left.shape != right.shape or list(left) != list(right):
         return {"file": expected.name, "status": "schema_mismatch",
                 "expected_shape": list(left.shape), "observed_shape": list(right.shape)}
