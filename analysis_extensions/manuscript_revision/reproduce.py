@@ -55,6 +55,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="An unused directory outside the checkout")
     parser.add_argument("--rscript", default="Rscript")
+    parser.add_argument("--expanded-inputs", type=Path,
+                        help="Optional directory of publication-derived inputs from the manuscript supplement.")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.is_relative_to(ROOT) or output.exists():
@@ -68,6 +70,13 @@ def main():
     results.mkdir()
     subprocess.run([sys.executable, HERE / "extra_sensitivity.py", "--repo", ROOT, "--out", results],
                    env=env, check=True)
+    subprocess.run([args.rscript, HERE / "temporal_shape.R", "--repo", ROOT, "--out", results],
+                   env=env, check=True)
+    if args.expanded_inputs:
+        subprocess.run([sys.executable, HERE / "expanded/expanded_cohort.py", "--repo", ROOT,
+                        "--data", args.expanded_inputs, "--out", results], env=env, check=True)
+    else:
+        print("Publication expansion: aggregate references available; supply --expanded-inputs to refit.")
     for script, args_, filename in (
         ("calendar_check.py", [SOURCE], "calendar.txt"),
         ("raw_proportions.py", [], "raw_proportions.txt"),
@@ -77,9 +86,13 @@ def main():
             subprocess.run([sys.executable, HERE / script, *args_], env=env, check=True, stdout=handle)
     sys.path.insert(0, str(ROOT / "analysis"))
     from reproduce import compare_csv
-    for path in sorted(REFERENCE.glob("*.csv")):
+    references = sorted(REFERENCE.glob("*.csv"))
+    if not args.expanded_inputs:
+        references = [p for p in references if p.name not in {"cohort_sizes.csv", "mt_fractions.csv", "paired_contrasts.csv"}]
+    for path in references:
         observed = (output / "tables") if path.name in (
-            "figS1_df_benchmark.csv", "lineage_estimates_and_intervals.csv", "mapped_site_period_coordinates.csv"
+            "figS1_df_benchmark.csv", "lineage_estimates_and_intervals.csv", "mapped_site_period_coordinates.csv",
+            "fig02_paired_contrasts.csv"
         ) else results
         comparison = compare_csv(path, observed / path.name)
         if comparison["status"] != "match":

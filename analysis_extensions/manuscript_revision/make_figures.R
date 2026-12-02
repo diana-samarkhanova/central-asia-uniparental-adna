@@ -8,8 +8,22 @@ d <- prepare_records(read("central_asia_analysis_input_v1"), src)
 d$region <- ifelse(d$country %in% c("Kazakhstan","Kyrgyzstan"),"KZ+KG","TJ+TM+UZ")
 border <- read("ne110m_borders")
 f <- read("period_frequencies"); named_ref <- read("named_lineage_frequencies")
-pair <- subset(read("paired_male_contrasts"),region=="Kazakhstan_Kyrgyzstan" & period=="B4_8" & mt_set=="mt_set" & y_set=="y_with_q")
-stopifnot(nrow(pair)==1L, pair$n_men==107L, pair$n_sites==65L, nrow(d)==489L)
+pair <- subset(read("paired_male_contrasts"),
+               region == "Kazakhstan_Kyrgyzstan" & period %in% c("B1_3", "B4_8") &
+               mt_set == "mt_set" & y_set %in% c("y_with_q", "y_without_q"))
+stopifnot(nrow(pair) == 4L, nrow(d) == 489L,
+          all(pair$n_men == ifelse(pair$period == "B4_8", 107L, 48L)))
+# Confirm each paired point against the individual-level marker flags. The source
+# CSV also supplies the percentile limits from the original site resampling.
+for (i in seq_len(nrow(pair))) {
+  p <- pair[i, ]
+  a <- d[d$region == "KZ+KG" & if (p$period == "B1_3") d$b <= 3 else d$b >= 4, ]
+  chk <- site_pair_summary(a, "mt_set", p$y_set, B = 0L, seed = 1L)
+  stopifnot(all(chk[c("n_men", "n_sites", "both", "mt_only", "y_only", "neither")] ==
+                p[c("n_men", "n_sites", "both", "mt_only", "y_only", "neither")]),
+            isTRUE(all.equal(chk$y_minus_mt, p$y_minus_mt)))
+}
+write.csv(pair, "tables/fig02_paired_contrasts.csv", row.names = FALSE)
 null <- subset(read("adjacent_nulls"), subset=="all_calls" & design=="country_sampling_only")
 div <- subset(read("standardized_diversity"),subset=="all_calls")
 grid <- subset(read("specification_grid"),time_basis=="categorical period")
@@ -108,22 +122,60 @@ draw1 <- function(){
   text(c(.516,.60,.69),rep(.5,3),c("1","5","20"),adj=0,cex=1.25,col=muted)
 }
 draw2 <- function(){
-  layout(matrix(1:2,ncol=1),heights=c(3.1,1.5))
-  par(mar=c(4.1,4.5,2.4,1.25),xaxs="i",yaxs="i")
-  a <- subset(dat,region=="KZ+KG" & key=="mt_set"); b <- subset(dat,region=="KZ+KG" & key=="y_r1ab")
-  plot.new();plot.window(c(.45,8.55),c(-3,103));ygrid(seq(0,100,25));axis(1,at=1:8,labels=periods,lwd=0,lwd.ticks=.5,cex.axis=.88)
-  mtext("Classifiable calls (%)",2,2.8,las=0,cex=.97)
-  mark(a,1:8-.12,blue,21);mark(b,1:8+.12,orange,24)
-  mtext("A",3,line=.65,adj=0,font=2)
-  legend("topright",inset=c(0,-.14),horiz=TRUE,xpd=NA,bty="n",legend=c("mtDNA A/B/C/D/F/G/Y/Z","Y R1a or R1b"),pch=c(21,24),pt.bg=c(blue,orange),col=c(blue,orange),cex=.90)
-  countrow(a,1.55,blue,"mt n");countrow(b,2.50,orange,"Y n")
-  par(mar=c(3.1,4.5,2.5,1.25))
-  plot.new();plot.window(c(-47,5),c(-.4,.4),xaxs="i",yaxs="i");abline(v=c(-40,-30,-20,-10,0),col=faint,lwd=.8);abline(v=0,lty=2,col=muted)
-  axis(1,at=c(-40,-30,-20,-10,0),lwd=0,lwd.ticks=.6); mtext("Paired difference, Y minus mtDNA (percentage points)",1,1.8,cex=.94)
-  mtext("B   Paired marker contrast in 107 men at 65 sites",3,.65,adj=0,font=2)
-  segments(100*pair$cluster_ci_low,0,100*pair$cluster_ci_high,0,lwd=2.2,col=ink)
-  points(100*pair$y_minus_mt,0,pch=19,cex=1.1)
-  text(100*pair$y_minus_mt,.25,sprintf("%.1f pp  [%.1f, %.1f]",100*pair$y_minus_mt,100*pair$cluster_ci_low,100*pair$cluster_ci_high),cex=.94)
+  layout(matrix(1:2,ncol=1), heights=c(1.55,1))
+  par(mar=c(4.45,4.8,3.1,1.0), xaxs="i", yaxs="i")
+  a <- subset(dat,region=="KZ+KG" & key=="mt_set")
+  b <- subset(dat,region=="KZ+KG" & key=="y_r1ab")
+  plot.new()
+  plot.window(c(.47,8.53),c(-4,106))
+  ygrid(seq(0,100,25))
+  axis(1, at=1:8, labels=periods, lwd=0, lwd.ticks=.5, cex.axis=.92)
+  mtext("A   Lineage frequencies by period",3,line=2.0,adj=0,font=2)
+  mtext("Classifiable calls (%)",2,2.65,las=0)
+  abline(v=3.5,col=muted,lty=3,lwd=.85)
+  text(3.5,96.5,"900 BCE",pos=4,offset=.30,cex=.75,col=muted)
+  legend("topleft",inset=c(0,-.135),xpd=NA,bty="n",horiz=TRUE,
+         legend=c("mtDNA A/B/C/D/F/G/Y/Z","Y R1a or R1b"),pch=c(21,24),
+         pt.bg=c(blue,orange),col=c(blue,orange),lty=1,lwd=1,cex=.88)
+  x_mt <- 1:8 - .10
+  x_y <- 1:8 + .10
+  lines(x_mt,100*a$p,col=adjustcolor(blue,.65),lwd=1.1)
+  lines(x_y,100*b$p,col=adjustcolor(orange,.65),lwd=1.1)
+  mark(a,x_mt,blue,21)
+  mark(b,x_y,orange,24)
+  for (k in 1:2) {
+    z <- if (k==1) a else b
+    cc <- if (k==1) blue else orange
+    mtext(paste(z$k,z$n,sep="/"),1,line=k+.62,at=1:8,col=cc,cex=.82)
+    mtext(if (k==1) "mtDNA" else "Y",1,line=k+.62,at=.52,adj=1,col=cc,cex=.82)
+  }
+  par(mar=c(3.2,8.1,2.9,1))
+  plot.new()
+  plot.window(c(-64,40),c(.46,2.55))
+  ticks <- seq(-60,40,20)
+  abline(v=ticks,col=faint,lwd=.7)
+  abline(v=0,col=muted,lty=2,lwd=.9)
+  mtext("B   Paired marker differences",3,line=1.95,at=-74,adj=0,font=2,xpd=NA)
+  legend(x=-74,y=3.06,xpd=NA,bty="n",horiz=TRUE,
+         legend=c("Y C/D/N/O/Q","Y C/D/N/O"),pch=c(21,22),pt.bg=c(ink,"white"),
+         col=ink,cex=.87)
+  axis(1, at=ticks,lwd=0,lwd.ticks=.5,cex.axis=.88)
+  axis(2, at=c(2,1),labels=c("3500\u2013901 BCE\n48 men, 21 sites",
+                              "900 BCE\u20131500 CE\n107 men, 65 sites"),
+       lwd=0,tick=FALSE,line=-.15,cex.axis=.87)
+  mtext("Y minus mtDNA (percentage points)",1,1.85,cex=.96)
+  for (i in seq_len(nrow(pair))) {
+    p <- pair[i,]
+    incl_q <- p$y_set=="y_with_q"
+    y <- if (p$period=="B1_3") 2 else 1
+    y <- y + if (incl_q) .16 else -.16
+    lo <- 100*p$cluster_ci_low
+    hi <- 100*p$cluster_ci_high
+    segments(lo,y,hi,y,col=ink,lwd=1.45)
+    points(100*p$y_minus_mt,y,pch=if (incl_q) 21 else 22,
+           bg=if (incl_q) ink else "white",col=ink,cex=.98)
+    text(hi+1.4,y,sprintf("%+.1f",100*p$y_minus_mt),adj=0,cex=.80)
+  }
 }
 draw3 <- function(){
   par(mfrow=c(3,2),oma=c(.4,.65,2.0,.45),mar=c(4.05,3.65,1.65,.55),xaxs="i",yaxs="i")
@@ -185,7 +237,7 @@ drawS1 <- function(){
   mtext("Squares: 3+ calls",3,outer=TRUE,at=.75,cex=.94,line=.2,col="#625588")
 }
 device("fig01",8.1,7.15,draw1)
-device("fig02",7.4,5.55,draw2)
+device("fig02",7.4,5.9,draw2)
 device("fig03",7.8,7.35,draw3)
 device("fig04",7.4,5.65,draw4)
 device("figS1",8.45,6.25,drawS1)

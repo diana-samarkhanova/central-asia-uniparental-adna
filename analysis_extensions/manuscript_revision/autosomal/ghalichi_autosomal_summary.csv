@@ -1,0 +1,9 @@
+record_source,model,n,mt8,mt_called,y5,y_called_men
+Poseidon_2026,Altai_MLBA_mixed,2,0,2,1,2
+Poseidon_2026,Altai_MLBA_single,12,7,12,2,7
+Poseidon_2026,direct:Khovsgol_LBA,23,8,22,2,9
+Poseidon_2026,direct:Ulaanzuukh_SlabGrave,8,5,8,4,5
+Matched_AADR,Altai_MLBA_mixed,2,2,2,0,1
+Matched_AADR,Altai_MLBA_single,8,1,8,1,4
+Matched_AADR,direct:Khovsgol_LBA,12,7,11,1,4
+Matched_AADR,direct:Ulaanzuukh_SlabGrave,8,1,7,0,5

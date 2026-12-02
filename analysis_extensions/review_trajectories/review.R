@@ -104,7 +104,11 @@ site_pair_summary <- function(d, mt_col, y_col, B, seed) {
 
 # Participant-weighted linear probability projection. CR1 uses one score per site.
 # Separate full-rank time columns are required; nuisance aliases are removed first.
-fit_time <- function(d, marker, adjust, time_form, weighting="individual") {
+fit_time <- function(d, marker, adjust, time_form, weighting="individual",
+                     knots=c(-900,301), slope_year=NULL) {
+  stopifnot(time_form %in% c("linear","piecewise"), is.numeric(knots), length(knots)>0L,
+            all(is.finite(knots)), !is.unsorted(knots, strictly=TRUE),
+            is.null(slope_year) || (length(slope_year)==1L && is.finite(slope_year)))
   a <- d[!is.na(d[[marker]]) & is.finite(d$year), ,drop=FALSE]
   if (adjust != "none") {
     a <- a[is.finite(a$latitude_0_1deg) & is.finite(a$longitude_0_1deg),,drop=FALSE]
@@ -129,7 +133,9 @@ fit_time <- function(d, marker, adjust, time_form, weighting="individual") {
   q <- qr(nuisance)
   nuisance <- nuisance[,q$pivot[seq_len(q$rank)], drop=FALSE]
   time <- cbind(linear=t)
-  if(time_form == "piecewise") time <- cbind(time, at_900_bce=pmax(0,t), at_301_ce=pmax(0,(a$year-301)/1000))
+  if(time_form == "piecewise") {
+    for (knot in knots) time <- cbind(time, pmax(0,(a$year-knot)/1000))
+  }
   X <- cbind(nuisance, time)
   w <- if(weighting=="site_period") {
     1/as.numeric(ave(rep(1,nrow(a)),interaction(a$site,a$b,drop=TRUE),FUN=sum))
@@ -151,11 +157,14 @@ fit_time <- function(d, marker, adjust, time_form, weighting="individual") {
     pf(stat,length(j),G-1L,lower.tail=FALSE)
   }
   ans$time_df <- length(j); ans$p_any_time <- wald(j)
-  if(time_form=="linear") {
-    ans$slope_per_1000y <- fit$coefficients[j]
-    se <- sqrt(max(0,V[j,j])); w <- qt(.975,G-1)*se
-    ans$slope_ci_low <- fit$coefficients[j]-w; ans$slope_ci_high <- fit$coefficients[j]+w
-  } else ans$p_nonlinearity <- wald(j[-1])
+  if(time_form=="piecewise") ans$p_nonlinearity <- wald(j[-1])
+  if(time_form=="linear" || !is.null(slope_year)) {
+    contrast <- if(time_form=="linear") 1 else c(1,as.numeric(slope_year>=knots))
+    ans$slope_per_1000y <- sum(contrast * fit$coefficients[j])
+    se <- sqrt(max(0,drop(crossprod(contrast,V[j,j,drop=FALSE] %*% contrast))))
+    w <- qt(.975,G-1)*se
+    ans$slope_ci_low <- ans$slope_per_1000y-w; ans$slope_ci_high <- ans$slope_per_1000y+w
+  }
   if(is.na(ans$p_any_time)) ans$reason <- "cluster covariance singular"
   ans
 }
