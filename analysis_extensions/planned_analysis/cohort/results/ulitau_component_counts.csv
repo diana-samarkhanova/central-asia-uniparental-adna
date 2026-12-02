@@ -1,0 +1,16 @@
+component,period,n,mt_calls,mt8,y_calls,y_R1a_R1b,paired,paired_mt8,paired_y5,paired_y4
+baseline,B1-3,102,96,12,48,35,48,4,11,5
+baseline,B4-7,201,170,78,108,56,100,50,28,6
+baseline,B8,17,13,10,7,1,7,5,4,3
+corrected,B1-3,102,96,12,48,35,48,4,11,5
+corrected,B4-7,201,191,86,113,56,108,54,31,7
+corrected,B8,17,13,10,7,1,7,5,4,3
+new_unflagged,B1-3,21,21,2,5,4,5,0,1,0
+new_unflagged,B4-7,42,42,20,21,11,21,8,9,1
+new_unflagged,B8,0,0,0,0,0,0,0,0,0
+new_possible_overlap,B1-3,0,0,0,0,0,0,0,0,0
+new_possible_overlap,B4-7,2,2,1,1,1,1,0,0,0
+new_possible_overlap,B8,0,0,0,0,0,0,0,0,0
+ulitau,B1-3,0,0,0,0,0,0,0,0,0
+ulitau,B4-7,0,0,0,0,0,0,0,0,0
+ulitau,B8,3,3,3,2,0,2,2,2,2

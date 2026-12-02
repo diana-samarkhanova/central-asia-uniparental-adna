@@ -1,0 +1,5 @@
+publication_key,archived_study_rows,individual_rows_checked,has_matched_aadr_id,no_exact_id_hit_in_archive,verified_no_exact_id_hit,in_region_nohit,in_window_nohit,in_window_nohit_mt,in_window_nohit_y,in_window_nohit_either_marker,overlapping_existing_people_with_mt,candidate_skeletal_or_accession_hits_requiring_review,interpretation
+Askapuli2026_GoldenHorde,4,0,,4,,,,,,,,,Aggregate-only source; no individual recheck or pooled inference
+Ghalichi2026_ScythianElites,46,46,0,46,46,46,46,44,23,44,0,0,Study identifiers reviewed; an unrecognized alternate identifier could still refer to an AADR person
+Gill2025_Koken,21,21,0,21,21,21,19,19,6,19,0,0,Study identifiers reviewed; an unrecognized alternate identifier could still refer to an AADR person
+Rymbekova2026_BozBarmak,12,12,10,2,2,2,2,2,0,2,10,0,Study identifiers reviewed; an unrecognized alternate identifier could still refer to an AADR person

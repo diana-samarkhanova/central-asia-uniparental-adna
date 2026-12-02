@@ -1,0 +1,10 @@
+study_key	mt_assignment_method	y_assignment_method	evidence_locator
+STUDY002	HaploGrep; номер версии в §6.8 не уточнён.	Филогенетически информативные SNP; крупные ветви принимали при поддержке несколькими производными аллелями.	SI §6.8; таблица 14; 10.1038/nature14507
+STUDY003		Гаплоидные генотипы bcftools; EPA-ng на дереве 1244 мужчин 1000 Genomes; аннотации SNP ISOGG v15.73.	Methods, Demographic inference; 10.1038/s41586-023-06865-0
+STUDY004	Байесовский эндогенный консенсус, Q50. В опубликованную филогению BEAST 1.8.2 включали последовательности с >99% разрешённых оснований; версия отдельного классификатора не установлена.	GATK; YFitter v0.2. Проверены наборы генотипов с различной фильтрацией.	SI §8, §10, Supplementary Data Table 4; 10.1038/s41586-018-0094-2
+STUDY005	mtDNA-server и HaploGrep v2; проверка по положению в дереве RAxML.	Около 20 000 информативных SNP ISOGG 2016; ручная проверка предковых и производных аллелей.	Приложение §S2.14 и табл. S15; 10.1126/science.aar7711
+STUDY006	HaploGrep2; 12 восстановленных вызовов из авторского депозита Poseidon v1.0.1.	samtools 1.9 mpileup, pileupCaller --majorityCall и yHaplo; ISOGG v11.349. Пять восстановленных вызовов из того же депозита.	Materials and Methods, Uniparental Haplogroups; 10.1073/pnas.2418485122
+STUDY008	HaploGrep v2.4.0.		Методы, с. 4; 10.3389/fgene.2022.884612
+STUDY010	HaploGrep 2.	ISOGG v10.01; при замещениях, характерных для древних повреждений, выше последнего производного SNP требовали не менее двух производных SNP.	Methods, mtDNA and Y-chromosome haplogroup assignment; 10.1093/molbev/msab216
+STUDY011		Терминальная нотация по YFull YTree v8.09.	Methods, Y-chromosome haplogroup inference; 10.1038/s41586-024-08531-5
+STUDY014	Schmutzi, консенсусы при порогах MAPQ 10, 20 и 30; HaploGrep2.		Supplementary Information, Human aDNA data processing, с. 25–26; 10.1038/s41586-022-04800-3

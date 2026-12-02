@@ -1,0 +1,14 @@
+source,state,count
+AADR v66.p1,included,489
+AADR v66.p1,outside_date_window,12
+Askapuli2026,outside_date_window,1
+Askapuli2026,published_individual_correction,3
+Ghalichi2026,addition,42
+Ghalichi2026,missing_both_markers,2
+Ghalichi2026,possible_same_burial,2
+Gill2025,addition,19
+Gill2025,outside_date_window,2
+Gnecchi-Ruscone 2025,existing_AADR_update,12
+Rymbekova2026,addition,2
+Rymbekova2026,existing_AADR_update,10
+Unterländer et al. 2017; AmtDB v1.009,legacy_unresolved_identity_separate,19

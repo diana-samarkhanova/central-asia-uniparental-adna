@@ -1,0 +1,182 @@
+{
+  "scope": "16 saved first-replicate datasets, one per design/scenario; independent literal residual-maker algebra and 999 inner draws each; not a full calibration rerun",
+  "code_sha256": "ad057424d20379f565be49ba17e1571d8a7fea92b60eee92d167aa97159b4a90",
+  "rows": [
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 2,
+      "scenario": "hc2_rademacher",
+      "replicate": 1,
+      "inner_seed": "547138975362806898",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.168,
+      "independent_p_value": 0.168,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 2,
+      "scenario": "hc2_gaussian",
+      "replicate": 1,
+      "inner_seed": "17768960410419488145",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.702,
+      "independent_p_value": 0.702,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 2,
+      "scenario": "multinomial",
+      "replicate": 1,
+      "inner_seed": "11949414005952436850",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.316,
+      "independent_p_value": 0.316,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 2,
+      "scenario": "dirichlet_multinomial",
+      "replicate": 1,
+      "inner_seed": "18322093284492325789",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.917,
+      "independent_p_value": 0.917,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 3,
+      "scenario": "hc2_rademacher",
+      "replicate": 1,
+      "inner_seed": "8228426816403683441",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.838,
+      "independent_p_value": 0.838,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 3,
+      "scenario": "hc2_gaussian",
+      "replicate": 1,
+      "inner_seed": "2877634935988224653",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.463,
+      "independent_p_value": 0.463,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 3,
+      "scenario": "multinomial",
+      "replicate": 1,
+      "inner_seed": "10013203142624996165",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.661,
+      "independent_p_value": 0.661,
+      "passed": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 3,
+      "scenario": "dirichlet_multinomial",
+      "replicate": 1,
+      "inner_seed": "1505571276187806342",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.203,
+      "independent_p_value": 0.203,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 2,
+      "scenario": "hc2_rademacher",
+      "replicate": 1,
+      "inner_seed": "8147325311010290633",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.813,
+      "independent_p_value": 0.813,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 2,
+      "scenario": "hc2_gaussian",
+      "replicate": 1,
+      "inner_seed": "17397761402948755912",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.377,
+      "independent_p_value": 0.377,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 2,
+      "scenario": "multinomial",
+      "replicate": 1,
+      "inner_seed": "14280358709270833376",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.67,
+      "independent_p_value": 0.67,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 2,
+      "scenario": "dirichlet_multinomial",
+      "replicate": 1,
+      "inner_seed": "4876693279341123647",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.052,
+      "independent_p_value": 0.052,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 3,
+      "scenario": "hc2_rademacher",
+      "replicate": 1,
+      "inner_seed": "4174675342734875910",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.111,
+      "independent_p_value": 0.111,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 3,
+      "scenario": "hc2_gaussian",
+      "replicate": 1,
+      "inner_seed": "13507913932952676031",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.813,
+      "independent_p_value": 0.813,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 3,
+      "scenario": "multinomial",
+      "replicate": 1,
+      "inner_seed": "12296153785175550545",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.483,
+      "independent_p_value": 0.483,
+      "passed": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 3,
+      "scenario": "dirichlet_multinomial",
+      "replicate": 1,
+      "inner_seed": "8274526432567183296",
+      "literal_matrix_inner_draws": 999,
+      "saved_p_value": 0.231,
+      "independent_p_value": 0.231,
+      "passed": true
+    }
+  ]
+}

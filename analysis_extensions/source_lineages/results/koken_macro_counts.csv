@@ -1,0 +1,16 @@
+scenario,analysis_bin,country,site,marker,macro,calls
+interval_within_B3,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,D,1
+interval_within_B3,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,H,2
+interval_within_B3,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,U,3
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,Y,Basal/unresolved,1
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,Y,P,1
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,Y,Q,1
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,Y,R,3
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,D,1
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,H,4
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,HV,2
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,I,1
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,T,3
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,U,6
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,W,1
+midpoint,B3 1800-901 BCE,Kazakhstan,Koken,mtDNA,Z,1

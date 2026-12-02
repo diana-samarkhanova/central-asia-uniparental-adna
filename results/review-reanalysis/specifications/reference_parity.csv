@@ -1,0 +1,87 @@
+reference,scenario,omitted_study,marker,minimum_calls,time_basis,ref_profiles,ref_sites,ref_df,ref_resid,ref_r2,ref_raw_p,raw_p,raw_p_difference
+v4 stable/trend,baseline,,mtDNA,1,categorical period,170,132,7,158,0.0825329707269,0.0001,0.0001,0
+v4 stable/trend,baseline,,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4 stable/trend,baseline,,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4 stable/trend,baseline,,Y,1,categorical period,118,101,7,106,0.130204951667,0.0009,0.0009,0
+v4 stable/trend,baseline,,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4 stable/trend,baseline,,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4 stable/trend,baseline,,mtDNA,1,linear year,170,132,1,164,0.029012675099,0.0001,0.0001,0
+v4 stable/trend,baseline,,mtDNA,1,cubic B-spline year,170,132,5,160,0.0742621205191,0.0001,0.0001,0
+v4 stable/trend,baseline,,mtDNA,2,linear year,71,60,1,65,0.0348746458655,0.0062,0.0062,0
+v4 stable/trend,baseline,,mtDNA,2,cubic B-spline year,71,60,5,61,0.103586335933,0.0211,0.0211,0
+v4 stable/trend,baseline,,mtDNA,3,linear year,40,38,1,34,0.0409104743516,0.325,0.325,0
+v4 stable/trend,baseline,,mtDNA,3,cubic B-spline year,40,38,5,30,0.187265380196,0.2553,0.2553,0
+v4 stable/trend,baseline,,Y,1,linear year,118,101,1,112,0.0171033278587,0.1574,0.1574,0
+v4 stable/trend,baseline,,Y,1,cubic B-spline year,118,101,5,108,0.0800255703301,0.0388,0.0388,0
+v4 stable/trend,baseline,,Y,2,linear year,48,41,1,43,0.0260265111608,0.5534,0.5534,0
+v4 stable/trend,baseline,,Y,2,cubic B-spline year,48,41,5,39,0.20434346928,0.0257,0.0257,0
+v4 stable/trend,baseline,,Y,3,linear year,22,21,1,17,0.0959736748775,0.3266,0.3266,0
+v4 stable/trend,baseline,,Y,3,cubic B-spline year,22,21,5,13,0.414538145476,0.1984,0.1984,0
+v4.3 subsets,baseline,,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4.3 subsets,baseline,,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4.3 subsets,baseline,,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4.3 subsets,baseline,,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4.3 subsets,direct_dates_only,,mtDNA,2,categorical period,49,42,6,38,0.169422691144,0.0763,0.0763,0
+v4.3 subsets,direct_dates_only,,Y,2,categorical period,31,26,5,22,0.304506494222,0.0609,0.0609,0
+v4.3 subsets,direct_dates_only,,mtDNA,3,categorical period,22,21,6,12,0.445546204898,0.1145,0.1145,0
+v4.3 subsets,direct_dates_only,,Y,3,categorical period,11,11,3,5,0.825197587026,0.0326,0.0326,0
+v4.3 subsets,leave_one_publication_out,STUDY001,mtDNA,2,categorical period,70,59,7,58,0.122517323094,0.1917,0.1917,0
+v4.3 subsets,leave_one_publication_out,STUDY001,Y,2,categorical period,48,41,7,37,0.287545178873,0.0059,0.0059,0
+v4.3 subsets,leave_one_publication_out,STUDY001,mtDNA,3,categorical period,40,38,7,28,0.230680506718,0.4084,0.4084,0
+v4.3 subsets,leave_one_publication_out,STUDY001,Y,3,categorical period,22,21,6,12,0.577275253201,0.0344,0.0344,0
+v4.3 subsets,leave_one_publication_out,STUDY002,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4.3 subsets,leave_one_publication_out,STUDY002,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4.3 subsets,leave_one_publication_out,STUDY002,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4.3 subsets,leave_one_publication_out,STUDY002,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4.3 subsets,leave_one_publication_out,STUDY003,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4.3 subsets,leave_one_publication_out,STUDY003,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4.3 subsets,leave_one_publication_out,STUDY003,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4.3 subsets,leave_one_publication_out,STUDY003,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4.3 subsets,leave_one_publication_out,STUDY004,mtDNA,2,categorical period,56,49,7,44,0.15579775545,0.4156,0.4156,0
+v4.3 subsets,leave_one_publication_out,STUDY004,Y,2,categorical period,35,31,6,25,0.33301078975,0.0079,0.0079,0
+v4.3 subsets,leave_one_publication_out,STUDY004,mtDNA,3,categorical period,34,32,6,23,0.22438780713,0.5879,0.5879,0
+v4.3 subsets,leave_one_publication_out,STUDY004,Y,3,categorical period,17,16,5,8,0.607623650582,0.0727,0.0727,0
+v4.3 subsets,leave_one_publication_out,STUDY005,mtDNA,2,categorical period,70,59,7,58,0.121078299283,0.1752,0.1752,0
+v4.3 subsets,leave_one_publication_out,STUDY005,Y,2,categorical period,47,40,7,36,0.295358025807,0.0049,0.0049,0
+v4.3 subsets,leave_one_publication_out,STUDY005,mtDNA,3,categorical period,39,37,7,27,0.241201090925,0.2876,0.2876,0
+v4.3 subsets,leave_one_publication_out,STUDY005,Y,3,categorical period,22,21,6,12,0.570121088034,0.0375,0.0375,0
+v4.3 subsets,leave_one_publication_out,STUDY006,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4.3 subsets,leave_one_publication_out,STUDY006,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4.3 subsets,leave_one_publication_out,STUDY006,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4.3 subsets,leave_one_publication_out,STUDY006,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4.3 subsets,leave_one_publication_out,STUDY007,mtDNA,2,categorical period,51,45,7,39,0.180610329071,0.3587,0.3587,0
+v4.3 subsets,leave_one_publication_out,STUDY007,Y,2,categorical period,35,32,7,24,0.368705896406,0.0283,0.0283,0
+v4.3 subsets,leave_one_publication_out,STUDY007,mtDNA,3,categorical period,28,28,7,16,0.359538434232,0.6499,0.6499,0
+v4.3 subsets,leave_one_publication_out,STUDY007,Y,3,categorical period,16,16,6,6,0.919941854913,0.0194,0.0194,0
+v4.3 subsets,leave_one_publication_out,STUDY008,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4.3 subsets,leave_one_publication_out,STUDY008,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4.3 subsets,leave_one_publication_out,STUDY008,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4.3 subsets,leave_one_publication_out,STUDY008,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4.3 subsets,leave_one_publication_out,STUDY009,mtDNA,2,categorical period,70,59,7,58,0.122277149065,0.1982,0.1982,0
+v4.3 subsets,leave_one_publication_out,STUDY009,Y,2,categorical period,47,40,7,36,0.292836663068,0.0056,0.0056,0
+v4.3 subsets,leave_one_publication_out,STUDY009,mtDNA,3,categorical period,40,38,7,28,0.23542391905,0.3704,0.3704,0
+v4.3 subsets,leave_one_publication_out,STUDY009,Y,3,categorical period,22,21,6,12,0.566141752266,0.0368,0.0368,0
+v4.3 subsets,leave_one_publication_out,STUDY010,mtDNA,2,categorical period,69,58,7,57,0.118722966463,0.3355,0.3355,0
+v4.3 subsets,leave_one_publication_out,STUDY010,Y,2,categorical period,47,40,7,36,0.299684860965,0.0058,0.0058,0
+v4.3 subsets,leave_one_publication_out,STUDY010,mtDNA,3,categorical period,39,37,7,27,0.244084612195,0.3465,0.3465,0
+v4.3 subsets,leave_one_publication_out,STUDY010,Y,3,categorical period,21,20,6,11,0.664331188085,0.0034,0.0034,0
+v4.3 subsets,leave_one_publication_out,STUDY011,mtDNA,2,categorical period,71,60,7,59,0.119985469112,0.2216,0.2216,0
+v4.3 subsets,leave_one_publication_out,STUDY011,Y,2,categorical period,47,40,7,36,0.297846778855,0.0026,0.0026,0
+v4.3 subsets,leave_one_publication_out,STUDY011,mtDNA,3,categorical period,40,38,7,28,0.23589727492,0.3755,0.3755,0
+v4.3 subsets,leave_one_publication_out,STUDY011,Y,3,categorical period,21,20,6,11,0.592861221612,0.0377,0.0377,0
+v4.3 subsets,leave_one_publication_out,STUDY012,mtDNA,2,categorical period,45,36,6,36,0.131978897191,0.7739,0.7739,0
+v4.3 subsets,leave_one_publication_out,STUDY012,Y,2,categorical period,31,24,6,22,0.314085136591,0.054,0.054,0
+v4.3 subsets,leave_one_publication_out,STUDY012,mtDNA,3,categorical period,23,21,6,14,0.327450700394,0.3912,0.3912,0
+v4.3 subsets,leave_one_publication_out,STUDY012,Y,3,categorical period,14,13,5,6,0.676785545922,0.0168,0.0168,0
+v4.3 subsets,leave_one_publication_out,STUDY013,mtDNA,2,categorical period,71,60,7,59,0.120017115663,0.2224,0.2224,0
+v4.3 subsets,leave_one_publication_out,STUDY013,Y,2,categorical period,47,40,7,36,0.275894463958,0.0154,0.0154,0
+v4.3 subsets,leave_one_publication_out,STUDY013,mtDNA,3,categorical period,40,38,7,28,0.232995158066,0.4203,0.4203,0
+v4.3 subsets,leave_one_publication_out,STUDY013,Y,3,categorical period,21,20,6,11,0.554111599878,0.1109,0.1109,0
+v4.3 subsets,leave_one_publication_out,STUDY014,mtDNA,2,categorical period,70,59,7,58,0.122110876987,0.205,0.205,0
+v4.3 subsets,leave_one_publication_out,STUDY014,Y,2,categorical period,48,41,7,37,0.287233996973,0.007,0.007,0
+v4.3 subsets,leave_one_publication_out,STUDY014,mtDNA,3,categorical period,39,37,7,27,0.241528932572,0.3992,0.3992,0
+v4.3 subsets,leave_one_publication_out,STUDY014,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0
+v4.3 subsets,leave_one_publication_out,STUDY015,mtDNA,2,categorical period,71,60,7,59,0.122317291684,0.1814,0.1814,0
+v4.3 subsets,leave_one_publication_out,STUDY015,Y,2,categorical period,47,41,7,36,0.296931322307,0.0049,0.0049,0
+v4.3 subsets,leave_one_publication_out,STUDY015,mtDNA,3,categorical period,39,38,7,27,0.23804877862,0.5157,0.5157,0
+v4.3 subsets,leave_one_publication_out,STUDY015,Y,3,categorical period,22,21,6,12,0.570548365099,0.036,0.036,0

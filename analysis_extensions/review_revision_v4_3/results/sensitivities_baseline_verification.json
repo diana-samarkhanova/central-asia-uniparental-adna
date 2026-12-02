@@ -1,0 +1,38 @@
+{
+  "compared_to": "analysis_extensions/statistical_extensions_v4/results/stable_profile_cluster_tests.csv",
+  "checked_exact_columns": [
+    "n_input_profiles",
+    "n_analyzed_profiles",
+    "n_calls_in_analyzed_profiles",
+    "n_sites",
+    "df_effect",
+    "df_resid"
+  ],
+  "checked_numeric_columns": [
+    "partial_r2",
+    "pseudo_f",
+    "raw_cluster_wild_p"
+  ],
+  "rows": [
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 2,
+      "all_checked_fields_match": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 2,
+      "all_checked_fields_match": true
+    },
+    {
+      "marker": "mtDNA",
+      "minimum_calls": 3,
+      "all_checked_fields_match": true
+    },
+    {
+      "marker": "Y",
+      "minimum_calls": 3,
+      "all_checked_fields_match": true
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+"keep_duplicates","comparison","k1","n1","sites1","k2","n2","sites2","difference_pp","low_pp","high_pp","finite_draws","reason"
+TRUE,"B4_minus_B3",2,21,3,21,44,12,38.2034632034632,26.3749664969177,59.0909090909091,9688,""
+TRUE,"B6-8_minus_B3",2,21,3,0,0,0,,,,,"fewer than three informative sites in a comparison period"
+FALSE,"B4_minus_B3",2,21,3,20,42,12,38.0952380952381,25.8928571428571,59.5238095238095,9688,""
+FALSE,"B6-8_minus_B3",2,21,3,0,0,0,,,,,"fewer than three informative sites in a comparison period"

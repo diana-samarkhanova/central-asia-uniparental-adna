@@ -1,0 +1,17 @@
+scenario,region,rows,mt_called,y_called,both_called,either_called,known_males
+AADR,five_countries,489,438,229,216,451,246
+AADR,KZ_KG,320,279,166,157,288,171
+AADR_plus_Ghalichi_only,five_countries,533,482,252,239,495,273
+AADR_plus_Ghalichi_only,KZ_KG,364,323,189,180,332,198
+AADR_plus_21_mt,five_countries,489,459,229,219,469,246
+AADR_plus_21_mt,KZ_KG,320,300,166,160,306,171
+AADR_plus_21_mt_and_Berel_sex_Y,five_countries,489,459,234,224,469,251
+AADR_plus_21_mt_and_Berel_sex_Y,KZ_KG,320,300,171,165,306,176
+expanded_65,five_countries,554,524,263,253,534,284
+expanded_65,KZ_KG,385,365,200,194,371,209
+expanded_exclude_2_possible_duplicates,five_countries,552,522,262,252,532,283
+expanded_exclude_2_possible_duplicates,KZ_KG,383,363,199,193,369,208
+expanded_65_include_low_coverage_Boz_mt,five_countries,554,525,263,253,535,284
+expanded_65_include_low_coverage_Boz_mt,KZ_KG,385,366,200,194,372,209
+Ghalichi_only,five_countries,44,44,23,23,44,27
+Ghalichi_only,KZ_KG,44,44,23,23,44,27

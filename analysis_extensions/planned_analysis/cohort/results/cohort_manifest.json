@@ -1,0 +1,16 @@
+{
+  "plan_commit": "360579e2163634db28a3a23f5378f1bfa1cb4dbb",
+  "aadr_sha256": "98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c",
+  "historical_workbook_sha256": "f4ff36350d920b794f974c282425ed94b7f019af640530dd0158f7006f9becb9",
+  "ulitau_input_sha256": "8227bd9fca6d231b7c911abbbdd823640780359c99be657d8c8e0675ab61ba8e",
+  "global_annotation_rows": 23104,
+  "regional_all_representations": 549,
+  "region_positive_bp_representations": 526,
+  "region_people": 501,
+  "baseline_in_date_window": 489,
+  "study_entries_including_updates": 615,
+  "total_distinct_rows_reviewed": 574,
+  "newly_verified_previously_indexed_in_window": 3,
+  "new_prospective_validation_people": null,
+  "validation_status": "no independently eligible out-of-discovery series identified with adequate time/site support; estimate unavailable"
+}
