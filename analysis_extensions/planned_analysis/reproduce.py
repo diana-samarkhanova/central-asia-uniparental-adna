@@ -93,6 +93,12 @@ def main():
             source_cfg = read_source_paths(args.private_data_dir.resolve())
         except (OSError, ValueError) as error:
             parser.error(str(error))
+    sys.path.insert(0, str(ROOT / "analysis_extensions/source_lineages"))
+    from runtime import run_analysis
+    return run_analysis(lambda: run_models(args, output, source_cfg), __file__)
+
+
+def run_models(args, output, source_cfg):
     output.mkdir(parents=True)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", OPENBLAS_NUM_THREADS="1",
                OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", PYTHONUTF8="1")
@@ -109,6 +115,10 @@ def main():
     run("trend", [*rscript, HERE / "trend/trend.R", "--repo", ROOT], HERE / "trend/results")
     social = [sys.executable, HERE / "social/social.py", "--repo", ROOT]
     run("social_baseline", [*social, "--baseline-only"], HERE / "social/results", social_baseline=True)
+    joint = [sys.executable, HERE / "joint/joint.py", "--repo", ROOT]
+    if source_cfg:
+        joint.extend(["--private-data-dir", args.private_data_dir.resolve()])
+    run("joint", joint, HERE / "joint/results", social_baseline=not source_cfg)
     run("marker_depth", [sys.executable, HERE / "autosomal/depth_sensitivity.py", "--lineages",
                          ROOT / "analysis_extensions/source_lineages/results/source_lineages.csv"],
         HERE / "autosomal/results")

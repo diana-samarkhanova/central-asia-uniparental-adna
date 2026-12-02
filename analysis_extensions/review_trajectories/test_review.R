@@ -1,5 +1,11 @@
 # Run from repository root: Rscript analysis_extensions/review_trajectories/test_review.R
 source("analysis_extensions/review_trajectories/review.R")
+stopifnot(identical(period_for_year(c(-3500, -901, -900, 300, 301, 1500, 1501)),
+                    c(1L, 3L, 4L, 5L, 6L, 8L, NA_integer_)),
+          isTRUE(all.equal(percentile_interval(1:4), c(1.075, 3.925))))
+classified <- marker_flags(c("A", "A", "A"), c("A", "R", "R"), rep("A1", 3),
+                           c("A1", "R1", "R1B"), rep(TRUE, 3), rep(TRUE, 3), TRUE)
+stopifnot(all(classified$mt_set == 1L), identical(classified$y_r1ab, c(NA_integer_, NA_integer_, 1L)))
 base <- data.frame(project_record_id=LETTERS[1:5], country="X",site_key=c("1","1","2","2","3"),
   analysis_bin="B3 third",molecular_sex=c("M","F","M","M","M"),date_bp=3000L,
   mt_called=c(TRUE,TRUE,TRUE,TRUE,FALSE),y_called=c(TRUE,FALSE,TRUE,TRUE,TRUE),

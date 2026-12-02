@@ -14,7 +14,7 @@ pair <- subset(read("paired_male_contrasts"),
                region == "Kazakhstan_Kyrgyzstan" & period %in% c("B1_3", "B4_8") &
                mt_set == "mt_set" & y_set %in% c("y_with_q", "y_without_q"))
 stopifnot(nrow(pair) == 4L, nrow(d) == 489L,
-          all(pair$n_men == ifelse(pair$period == "B4_8", 107L, 48L)))
+          !anyDuplicated(pair[c("period", "y_set")]))
 # Confirm each paired point against the individual-level marker flags. The source
 # CSV also supplies the percentile limits from the original site resampling.
 for (i in seq_len(nrow(pair))) {
@@ -34,18 +34,9 @@ grid$excess <- 100*(grid$partial_r2-grid$df_benchmark)
 write.csv(grid,"tables/figS1_df_benchmark.csv",row.names=FALSE)
 blue <- "#17647B"; orange <- "#AA4E26"; ink <- "#202A30"; faint <- "#D8DFE2"; muted <- "#56646B"
 region_names <- c("KZ+KG","TJ+TM+UZ"); periods <- paste0("B",1:8)
-period_titles <- c("3500-2501 BCE","2500-1801 BCE","1800-901 BCE","900-201 BCE","200 BCE-300 CE","301-650 CE","651-1000 CE","1001-1500 CE")
-rx <- function(key) {
-  key_upper <- toupper(key)
-  if (startsWith(key,"U")) {
-    known <- !is.na(d$mt_set) & !(d$mt_label=="U" & !grepl("^U[0-9]",d$mt_full))
-    return(flag(grepl(paste0("^",key_upper,"([^0-9]|$)"),d$mt_full),known))
-  }
-  known <- if (key=="R2") !is.na(d$y_with_q) & !(d$y_label=="R" & !grepl("^R[0-9]",d$y_family)) else !is.na(d$y_r1ab)
-  flag(grepl(paste0("^",key_upper,"([^0-9]|$)"),d$y_family),known)
-}
+period_titles <- calendar_period_titles()
 keys <- c("mt_set","y_r1ab","U4","U5","U7","R1a","R1b","R2")
-for(k in keys[-(1:2)]) d[[k]] <- rx(k)
+for(k in keys[-(1:2)]) d[[k]] <- named_lineage_membership(d, k)
 # Percentile intervals propagate clustering while retaining participant weighting.
 # Degenerate data do not identify sampling uncertainty. Keep their points and n.
 RNGkind("Mersenne-Twister","Inversion","Rejection")
@@ -54,10 +45,7 @@ boot <- function(a,key) {
   g <- as.integer(factor(a$site[ok])); G <- length(unique(g)); int <- c(NA_real_, NA_real_)
   if(G>=3L && k>0 && k<n) {
     counts <- tabulate(g,G); hits <- tabulate(g[value[ok]==1L],G)
-    if (length(unique(hits/counts))>1) {
-      w <- rmultinom(9999L,G,rep(1,G))
-      int <- unname(quantile(drop(crossprod(hits,w)/crossprod(counts,w)),c(.025,.975)))
-    }
+    if (length(unique(hits/counts))>1L) int <- site_ratio_interval(hits, counts, draws=9999L)
   }
   data.frame(n=n,k=k,sites=G,p=if(n) k/n else NA,low=int[1],high=int[2])
 }
@@ -99,12 +87,11 @@ countrow <- function(z,axis_line,col,label){
 draw1 <- function(){
   par(mfrow=c(4,2),oma=c(2.0,.5,.6,.5),mar=c(.8,.6,1.8,.6))
   mapped <- is.finite(d$latitude_0_1deg) & is.finite(d$longitude_0_1deg)
-  stopifnot(sum(mapped)==479L)
-  # DA56: the AADR locality conflicts with the Keden burial identification. No verified replacement coordinates.
-  mapped <- mapped & d$project_record_id != "CAU000277"
-  stopifnot(sum(mapped)==478L, length(unique(d$site_key[mapped]))==134L)
+  # Geographically discordant source records retain their markers and have no analytical coordinates.
+  coord_status <- src$coordinate_status[match(d$project_record_id, src$project_record_id)]
+  stopifnot(!anyNA(coord_status), !any(mapped & coord_status == "conflicting_locality"))
   pts <- aggregate(list(individuals=rep(1,sum(mapped))),
-    d[mapped,c("b","latitude_0_1deg","longitude_0_1deg")],sum)
+    cbind(d[mapped,c("b","latitude_0_1deg","longitude_0_1deg")], coordinate_status=coord_status[mapped]),sum)
   write.csv(pts,"tables/mapped_site_period_coordinates.csv",row.names=FALSE)
   for(b in 1:8) {
     z <- pts[pts$b==b,]; n <- sum(d$b==b); miss <- n-sum(z$individuals)
@@ -116,7 +103,10 @@ draw1 <- function(){
       if(!h$country[1] %in% unique(d$country)) lines(h$lon,h$lat,col="#CAD0D1",lwd=.5)
     }
     z <- z[order(-z$individuals),]
-    points(z$longitude_0_1deg,z$latitude_0_1deg,pch=21,bg=adjustcolor(blue,alpha.f=.77),col="white",lwd=.45,cex=.85*sqrt(z$individuals))
+    approximate <- z$coordinate_status=="approximate_from_locality"
+    points(z$longitude_0_1deg,z$latitude_0_1deg,pch=ifelse(approximate,23,21),
+           bg=ifelse(approximate,"white",adjustcolor(blue,alpha.f=.77)),
+           col=ifelse(approximate,ink,"white"),lwd=ifelse(approximate,1.1,.45),cex=.85*sqrt(z$individuals))
     mtext(paste0(periods[b],"    ",period_titles[b]),3,line=.30,adj=0,font=2,cex=.89)
     mtext(sprintf("%d mapped%s",n-miss,if(miss>0) paste0(", ",miss," unmapped") else ""),3,line=.30,adj=1,cex=.74,col=muted)
   }
@@ -125,7 +115,8 @@ draw1 <- function(){
   text(.37,.50,"People per mapped location",adj=1,cex=1.35,col=muted)
   points(c(.40,.48,.56),rep(.5,3),pch=21,bg=adjustcolor(blue,alpha.f=.77),col="white",lwd=.45,cex=.85*sqrt(c(1,5,20)))
   text(c(.416,.50,.59),rep(.5,3),c("1","5","20"),adj=0,cex=1.25,col=muted)
-  text(.97,.50,"Coordinates rounded to 0.1 degrees",adj=1,cex=1.05,col=muted)
+  points(.66,.5,pch=23,bg="white",col=ink,cex=1.4)
+  text(.68,.50,"Estimated site position",adj=0,cex=1.15,col=muted)
 }
 draw2 <- function(){
   layout(matrix(1:2,ncol=1), heights=c(1.55,1))
@@ -166,8 +157,10 @@ draw2 <- function(){
          legend=c("Y C/D/N/O/Q","Y C/D/N/O"),pch=c(21,22),pt.bg=c(ink,"white"),
          col=ink,cex=.87)
   axis(1, at=ticks,lwd=0,lwd.ticks=.5,cex.axis=.88)
-  axis(2, at=c(2,1),labels=c("3500\u2013901 BCE\n48 men, 21 sites",
-                              "900 BCE\u20131500 CE\n107 men, 65 sites"),
+  totals <- pair[match(c("B1_3", "B4_8"), pair$period), ]
+  labels <- sprintf("%s\n%d men, %d sites",
+                    c("3500\u2013901 BCE", "900 BCE\u20131500 CE"), totals$n_men, totals$n_sites)
+  axis(2, at=c(2,1),labels=labels,
        lwd=0,tick=FALSE,line=-.15,cex.axis=.87)
   mtext("Y minus mtDNA (percentage points)",1,1.85,cex=.96)
   for (i in seq_len(nrow(pair))) {

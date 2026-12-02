@@ -29,10 +29,10 @@
 <line x1="143.6" y1="256.1" x2="205.1" y2="122.8" stroke="#A04B36" stroke-width="2.0" stroke-dasharray="none"/>
 <text x="266.7" y="307.0" font-size="12" fill="#172C3D" text-anchor="middle" font-weight="normal">B4</text>
 <line x1="205.1" y1="270.3" x2="266.7" y2="218.9" stroke="#167A73" stroke-width="2.0" stroke-dasharray="none"/>
-<line x1="205.1" y1="122.8" x2="266.7" y2="166.2" stroke="#A04B36" stroke-width="2.0" stroke-dasharray="none"/>
+<line x1="205.1" y1="122.8" x2="266.7" y2="163.7" stroke="#A04B36" stroke-width="2.0" stroke-dasharray="none"/>
 <text x="328.3" y="307.0" font-size="12" fill="#172C3D" text-anchor="middle" font-weight="normal">B5</text>
 <line x1="266.7" y1="218.9" x2="328.3" y2="198.4" stroke="#167A73" stroke-width="2.0" stroke-dasharray="none"/>
-<line x1="266.7" y1="166.2" x2="328.3" y2="204.4" stroke="#A04B36" stroke-width="2.0" stroke-dasharray="none"/>
+<line x1="266.7" y1="163.7" x2="328.3" y2="204.4" stroke="#A04B36" stroke-width="2.0" stroke-dasharray="none"/>
 <text x="389.9" y="307.0" font-size="12" fill="#172C3D" text-anchor="middle" font-weight="normal">B6</text>
 <line x1="328.3" y1="198.4" x2="389.9" y2="185.6" stroke="#167A73" stroke-width="2.0" stroke-dasharray="none"/>
 <line x1="328.3" y1="204.4" x2="389.9" y2="217.7" stroke="#A04B36" stroke-width="2.0" stroke-dasharray="none"/>
@@ -55,9 +55,9 @@
 <text x="205.1" y="334.0" font-size="12" fill="#167A73" text-anchor="middle" font-weight="normal">65</text>
 <text x="205.1" y="354.0" font-size="12" fill="#A04B36" text-anchor="middle" font-weight="normal">33</text>
 <circle cx="266.7" cy="218.9" r="4.4" fill="#167A73"/>
-<path d="M 266.7 161.2 l 5 8.5 h -10 z" fill="#A04B36"/>
+<path d="M 266.7 158.7 l 5 8.5 h -10 z" fill="#A04B36"/>
 <text x="266.7" y="334.0" font-size="12" fill="#167A73" text-anchor="middle" font-weight="normal">84</text>
-<text x="266.7" y="354.0" font-size="12" fill="#A04B36" text-anchor="middle" font-weight="normal">47</text>
+<text x="266.7" y="354.0" font-size="12" fill="#A04B36" text-anchor="middle" font-weight="normal">46</text>
 <circle cx="328.3" cy="198.4" r="4.4" fill="#167A73"/>
 <path d="M 328.3 199.4 l 5 8.5 h -10 z" fill="#A04B36"/>
 <text x="328.3" y="334.0" font-size="12" fill="#167A73" text-anchor="middle" font-weight="normal">40</text>
@@ -77,24 +77,24 @@
 <text x="12.0" y="334.0" font-size="12" fill="#167A73" text-anchor="start" font-weight="normal">mt n</text>
 <text x="12.0" y="354.0" font-size="12" fill="#A04B36" text-anchor="start" font-weight="normal">Y n</text>
 <line x1="548.0" y1="13.0" x2="548.0" y2="367.0" stroke="#DCE5E7" stroke-width="1.0" stroke-dasharray="none"/>
-<text x="570.0" y="61.0" font-size="14" fill="#48606A" text-anchor="start" font-weight="normal">B4&#8211;B8: 107 men, 65 sites</text>
+<text x="570.0" y="61.0" font-size="14" fill="#48606A" text-anchor="start" font-weight="normal">B4&#8211;B8: 106 men, 65 sites</text>
 <text x="570.0" y="104.0" font-size="14" fill="#167A73" text-anchor="start" font-weight="normal">mtDNA: A, B, C, D, F, G, Y, Z</text>
-<text x="919.0" y="104.0" font-size="14" fill="#172C3D" text-anchor="end" font-weight="bold">55/107  (51.4%)</text>
+<text x="919.0" y="104.0" font-size="14" fill="#172C3D" text-anchor="end" font-weight="bold">55/106  (51.9%)</text>
 <line x1="570.0" y1="116.0" x2="919.0" y2="116.0" stroke="#DCE5E7" stroke-width="5.0" stroke-dasharray="none"/>
-<line x1="570.0" y1="116.0" x2="749.4" y2="116.0" stroke="#167A73" stroke-width="5.0" stroke-dasharray="none"/>
+<line x1="570.0" y1="116.0" x2="751.1" y2="116.0" stroke="#167A73" stroke-width="5.0" stroke-dasharray="none"/>
 <text x="570.0" y="159.0" font-size="14" fill="#55547D" text-anchor="start" font-weight="normal">Y: C, D, N, O, Q</text>
-<text x="919.0" y="159.0" font-size="14" fill="#172C3D" text-anchor="end" font-weight="bold">32/107  (29.9%)</text>
+<text x="919.0" y="159.0" font-size="14" fill="#172C3D" text-anchor="end" font-weight="bold">32/106  (30.2%)</text>
 <line x1="570.0" y1="171.0" x2="919.0" y2="171.0" stroke="#DCE5E7" stroke-width="5.0" stroke-dasharray="none"/>
-<line x1="570.0" y1="171.0" x2="674.4" y2="171.0" stroke="#55547D" stroke-width="5.0" stroke-dasharray="none"/>
+<line x1="570.0" y1="171.0" x2="675.4" y2="171.0" stroke="#55547D" stroke-width="5.0" stroke-dasharray="none"/>
 <text x="570.0" y="213.0" font-size="14" fill="#172C3D" text-anchor="start" font-weight="bold">Paired difference (Y minus mtDNA)</text>
-<text x="570.0" y="242.0" font-size="17" fill="#55547D" text-anchor="start" font-weight="bold">-21.5 percentage points</text>
-<text x="570.0" y="264.0" font-size="14" fill="#48606A" text-anchor="start" font-weight="normal">Site-bootstrap 95% CI: -35.5 to -9.1</text>
+<text x="570.0" y="242.0" font-size="17" fill="#55547D" text-anchor="start" font-weight="bold">-21.7 percentage points</text>
+<text x="570.0" y="264.0" font-size="14" fill="#48606A" text-anchor="start" font-weight="normal">Site-bootstrap 95% CI: -35.8 to -9.1</text>
 <line x1="585.0" y1="298.0" x2="905.0" y2="298.0" stroke="#DCE5E7" stroke-width="1.3" stroke-dasharray="none"/>
 <line x1="851.7" y1="280.0" x2="851.7" y2="310.0" stroke="#48606A" stroke-width="1.0" stroke-dasharray="3 3"/>
-<line x1="662.2" y1="298.0" x2="803.2" y2="298.0" stroke="#55547D" stroke-width="2.6" stroke-dasharray="none"/>
-<line x1="662.2" y1="291.0" x2="662.2" y2="305.0" stroke="#55547D" stroke-width="1.8" stroke-dasharray="none"/>
+<line x1="660.5" y1="298.0" x2="803.2" y2="298.0" stroke="#55547D" stroke-width="2.6" stroke-dasharray="none"/>
+<line x1="660.5" y1="291.0" x2="660.5" y2="305.0" stroke="#55547D" stroke-width="1.8" stroke-dasharray="none"/>
 <line x1="803.2" y1="291.0" x2="803.2" y2="305.0" stroke="#55547D" stroke-width="1.8" stroke-dasharray="none"/>
-<circle cx="737.0" cy="298.0" r="4.4" fill="#55547D"/>
+<circle cx="735.9" cy="298.0" r="4.4" fill="#55547D"/>
 <text x="585.0" y="329.0" font-size="12" fill="#48606A" text-anchor="middle" font-weight="normal">-50</text>
 <text x="718.3" y="329.0" font-size="12" fill="#48606A" text-anchor="middle" font-weight="normal">-25</text>
 <text x="851.7" y="329.0" font-size="12" fill="#48606A" text-anchor="middle" font-weight="normal">0</text>

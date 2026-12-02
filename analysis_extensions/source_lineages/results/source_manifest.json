@@ -5,15 +5,19 @@
   "source_sha256": "98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c",
   "source_bytes": 13450350,
   "coded_sha256": "692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3",
-  "result_sha256": "94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5",
+  "published_snapshot_sha256": "94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5",
+  "analysis_catalogue_sha256": "b44a77b180d47c3b664105562f4bc8ffabc34f863c3fcf131eea8412787a06d6",
   "n_individuals": 489,
   "n_sites": 136,
   "n_studies": 15,
+  "spatial_people": 488,
+  "approximate_site_coordinates": 10,
+  "conflicting_locality": 1,
   "mt_called": 438,
   "y_called": 229,
   "alternative_mt_representation": 9,
   "alternative_y_representation": 0,
   "outlier_flags": 27,
   "outlier_flags_changed": 0,
-  "explicit_basal_y": 9
+  "explicit_basal_y": 10
 }

@@ -67,7 +67,8 @@ SOURCE_COLUMNS = (
     "project_record_id individual_id genetic_id mt_call_genetic_id y_call_genetic_id "
     "country site_key locality study_key publication publication_doi group_id analysis_bin "
     "molecular_sex direct_date date_bp date_sd_bp date_display latitude_0_1deg "
-    "longitude_0_1deg strict_qc kin_representative_mt kin_representative_y population_outlier "
+    "longitude_0_1deg "
+    "strict_qc kin_representative_mt kin_representative_y population_outlier "
     "mt_reported mt_macro mt_subclade mt_clade_name y_reported y_terminal_reported "
     "y_isogg_reported y_manual_reported y_macro y_subclade y_prefix y_explicit_unresolved "
     "y_placement_status"
@@ -676,6 +677,39 @@ def verify_manifests_and_counts(
         )
 
 
+def verify_lineage_catalogues(root: Path, failures: list[str]) -> None:
+    from hashlib import sha256 as sha256_bytes
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis_extensions/source_lineages"))
+    from build import ANALYSIS_SHA, SNAPSHOT_SHA, read_rows
+    from runtime import corrected_catalogue
+
+    try:
+        source = root / SOURCE_TABLE
+        manifest = json.loads((source.parent / "source_manifest.json").read_text("utf-8"))
+        if sha256_bytes(source.read_bytes()).hexdigest() != manifest["published_snapshot_sha256"] or (
+                manifest["published_snapshot_sha256"] != SNAPSHOT_SHA):
+            raise ValueError("published source snapshot checksum mismatch")
+        current = corrected_catalogue(source)
+        if sha256_bytes(current).hexdigest() != manifest["analysis_catalogue_sha256"] or (
+                manifest["analysis_catalogue_sha256"] != ANALYSIS_SHA):
+            raise ValueError("derived analysis catalogue checksum mismatch")
+        rows = read_rows(current)
+        counts = {
+            "n_individuals": len(rows),
+            "mt_called": sum(bool(r["mt_reported"]) for r in rows),
+            "y_called": sum(bool(r["y_reported"]) for r in rows),
+            "explicit_basal_y": sum(r["y_explicit_unresolved"] == "True" for r in rows),
+            "spatial_people": sum(bool(r["latitude_0_1deg"] and r["longitude_0_1deg"]) for r in rows),
+            "conflicting_locality": sum(r["coordinate_status"] == "conflicting_locality" for r in rows),
+            "approximate_site_coordinates": sum(r["coordinate_status"] == "approximate_from_locality"
+                                                for r in rows),
+        }
+        if any(manifest[k] != v for k, v in counts.items()):
+            raise ValueError("analysis catalogue counts disagree with its manifest")
+    except (OSError, KeyError, ValueError, csv.Error) as error:
+        failures.append(f"source catalogue verification failed: {error}")
+
+
 def read_catalogue_without_coordinates(
     path: Path, failures: list[str]
 ) -> list[dict[str, str]]:
@@ -706,6 +740,7 @@ def main() -> None:
     verify_forbidden_files(root, failures)
     verify_sensitive_content(root, checksum_path, failures)
     verify_aggregate_csv_headers(root, failures)
+    verify_lineage_catalogues(root, failures)
     verify_public_analysis_input(root, failures)
     verify_project_coded_extension_profiles(root, failures)
     verify_manifests_and_counts(root, results, failures)

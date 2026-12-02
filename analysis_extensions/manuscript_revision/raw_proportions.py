@@ -1,11 +1,13 @@
-import csv,sys
+import sys
 from pathlib import Path
 from collections import Counter, defaultdict
 import numpy as np
 root=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(root/"analysis"))
 from statistical_utils import cluster_wild_p
-rows=list(csv.DictReader((root/"data/derived/central_asia_analysis_input_v1.csv").open(encoding="utf-8-sig")))
+sys.path.insert(0,str(root))
+from analysis_extensions.review_reanalysis.current_broad import current_catalogue
+rows=current_catalogue().to_dict("records")
 for seed, col in enumerate(["mt_category","y_category"], 20261202):
     g=defaultdict(Counter)
     for row in rows:

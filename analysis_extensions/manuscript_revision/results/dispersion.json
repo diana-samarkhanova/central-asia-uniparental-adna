@@ -20,23 +20,23 @@
     }
   },
   "Y": {
-    "observed_Pearson": -0.20189141561244453,
+    "observed_Pearson": -0.2030862105599063,
     "observed_profiles_disp": 108,
     "country_null": {
-      "mean_pearson": -0.17152922615540628,
+      "mean_pearson": -0.17006203008175924,
       "pearson_q025_975": [
-        -0.343438447688343,
-        -0.005476656249772142
+        -0.3416951673547528,
+        -0.0021103211082936753
       ],
-      "reject_at_05": 0.4565
+      "reject_at_05": 0.4375
     },
     "mean_shift": {
-      "mean_pearson": -0.2119850995618014,
+      "mean_pearson": -0.21019718426292916,
       "pearson_q025_975": [
-        -0.36058507019975394,
-        -0.06369616387314053
+        -0.3538401654588683,
+        -0.061294405251895785
       ],
-      "reject_at_05": 0.909
+      "reject_at_05": 0.9155
     }
   },
   "design": "2000 outer samples per marker and scenario, 999 Rademacher draws per test; common signs within a block of 100 outer samples, independently redrawn across 20 blocks. Independent seeds; conditional on observed country x site x period call counts."

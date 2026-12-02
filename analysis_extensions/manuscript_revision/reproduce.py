@@ -15,6 +15,7 @@ ROOT = HERE.parents[1]
 REFERENCE = HERE / "results"
 SOURCE = ROOT / "analysis_extensions/source_lineages/results/source_lineages.csv"
 REVIEW = ROOT / "results/review-reanalysis"
+CURRENT_MODELS = ROOT / "analysis_extensions/review_reanalysis/current_results"
 
 
 def prepare_figures(output):
@@ -26,6 +27,8 @@ def prepare_figures(output):
     shutil.copyfile(HERE / "figure_legends_EN.txt", output / "figure_legends_EN.txt")
     shutil.copyfile(HERE / "Central_Asia_Figures.Rproj", output / "Central_Asia_Figures.Rproj")
     shutil.copyfile(ROOT / "analysis_extensions/review_trajectories/review.R", scripts / "review.R")
+    for filename in ("lineage_rules.R", "lineage_rules.tsv"):
+        shutil.copyfile(ROOT / "analysis" / filename, scripts / filename)
     for source in (
         HERE / "ne110m_borders.csv",
         ROOT / "data/derived/central_asia_analysis_input_v1.csv",
@@ -33,9 +36,9 @@ def prepare_figures(output):
         REVIEW / "trajectories/named_lineage_frequencies.csv",
         REVIEW / "trajectories/period_frequencies.csv",
         REVIEW / "trajectories/paired_male_contrasts.csv",
-        REVIEW / "turnover/adjacent_nulls.csv",
-        REVIEW / "turnover/standardized_diversity.csv",
-        REVIEW / "specifications/specification_grid.csv",
+        CURRENT_MODELS / "adjacent_nulls.csv",
+        CURRENT_MODELS / "standardized_diversity.csv",
+        CURRENT_MODELS / "specification_grid.csv",
     ):
         shutil.copyfile(source, data / source.name)
 
@@ -120,4 +123,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.path.insert(0, str(ROOT / "analysis_extensions/source_lineages"))
+    from runtime import run_analysis
+    run_analysis(main, __file__)

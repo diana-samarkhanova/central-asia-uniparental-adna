@@ -19,6 +19,8 @@ Rscript analysis_extensions/planned_analysis/trend/trend.R --repo . --out ../mtD
 
 Sensitivity analyses omit each of the eight lineages in turn, examine D and F separately and together, and expand the set to include M10, M11 and N9. Individuals carrying an omitted lineage still count in the denominator. These overlapping comparisons report nominal intervals and tests.
 
+The rows labelled `KZ_KG_without_Berel_Eleke_Sazy` repeat the eight-lineage model at 900 BCE after omitting Berel (SITE0011) and Eleke-Sazy-2 (SITE0024), where the reported coordinates differ between sources.
+
 ## Additional published individuals
 
 The [period contrasts](results/trend_validation_contrasts.csv) compare B4 and pooled B6–B8 with B3. To recover the contribution of the additional series, the script subtracts counts for the AADR individuals with supplemented marker calls from counts for the expanded sample. It repeats the calculation after excluding two possible Birlik duplicates. The additional series had already been examined before the analysis plan was written.

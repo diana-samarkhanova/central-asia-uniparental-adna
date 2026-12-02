@@ -2,6 +2,17 @@
 
 [The individual table](results/source_lineages.csv) includes the 489 people in the frozen five-country analysis for 3500 BCE–1500 CE. It contains published AADR individual and genetic IDs, locality, country, publication label, DOI where recorded, source group, date and uncertainty, rounded coordinates, source-specific marker assignments, and the project keys used in the original code. Coordinates are rounded to 0.1°. [The study index](results/study_sources.csv) links all 15 study codes to the AADR publication field. A missing DOI remains empty. The original calls, the interpretations derived from them and the supplementary literature have separate columns or files.
 
+The linked CSV is the published snapshot. The analysis commands derive a second table locally to apply the following lineage and location corrections. The checked-in table and the analytical table have separate SHA-256 entries in the [source manifest](results/source_manifest.json).
+
+## Lineage and location corrections
+
+The source string `A1` for the Y chromosome of AIG001 is retained in `y_reported`. The corresponding broad assignment is `Basal/unresolved` because BT descends from A1 and the call does not establish membership in the Y sets studied here. This rule applies to the Y chromosome. Mitochondrial assignments such as A1a retain their maternal classification. [ISOGG Y tree, haplogroup A](https://isogg.org/tree/ISOGG_HapgrpA.html)
+
+`aadr_latitude_0_1deg` and `aadr_longitude_0_1deg` preserve the rounded AADR coordinates, including missing values. The geographic analyses use `latitude_0_1deg` and `longitude_0_1deg`. The column `coordinate_status` identifies the following two exceptions to direct use of the rounded AADR point.
+
+- **Boz-Barmak, Kyrgyzstan** (`approximate_from_locality`). AADR has no coordinates for the ten people at this site. Rymbekova et al. describe the cemetery as about 4 km southeast of Balykchy. Projecting this distance on bearing 135° from the GeoNames town point (42.46017° N, 76.18709° E) and rounding to the analysis grid gives **42.4° N, 76.2° E**. All ten records share this single estimated site location. Its precision is limited by the reference town point and the approximate direction and distance in the publication. [Rymbekova et al., study area](https://pmc.ncbi.nlm.nih.gov/articles/PMC13683032/) · [GeoNames, Balykchy, record 1527004](https://www.geonames.org/1527004/balykchy.html)
+- **DA56** (`conflicting_locality`). AADR's locality field places this burial at Utrabat (43.1° N, 68.2° E), but its skeletal code identifies CGG_2_015982, Kyr 24, Keden K63. The published crosswalk also assigns that code to Keden K63. The analytical coordinates are empty. The date and reported marker calls are retained. [de Barros Damgaard et al., Supplementary Information §4](https://doi.org/10.1038/s41586-018-0094-2) · [Motuzaite Matuzeviciute et al., supplementary material, p. 14](https://static.cambridge.org/content/id/urn%3Acambridge.org%3Aid%3Aarticle%3AS0003598X22000230/resource/name/S0003598X22000230sup001.pdf#page=14)
+
 ## Sources and rights
 
 * **AADR.** Mallick and Reich, *The Allen Ancient DNA Resource (AADR): A curated compendium of ancient human genomes*, Harvard Dataverse, version 14.0; v66.p1 2M annotation, released 8 June 2026. DOI [10.7910/DVN/FFIDCW](https://doi.org/10.7910/DVN/FFIDCW). File 13994518 is the unmodified public input, 13,450,350 bytes, SHA-256 `98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c`. This version declares CC0 1.0. The catalogue contains previously published human archaeological metadata, openly attributable to the source individuals and component studies. Its public identifiers and coarse geography are intentional. Cite AADR, its data descriptor (Mallick et al., 2024 [10.1038/s41597-024-03031-7](https://doi.org/10.1038/s41597-024-03031-7)), and the relevant component studies. AADR's CC0 does not extend to third-party supplements.
@@ -13,7 +24,7 @@
 
 The author pipeline deduplicates alternative representations at `Individual ID`. For each person, the highest number of hit autosomal targets determines the metadata representation. Among representations with a published mitochondrial call, the highest available mtDNA coverage takes priority, with autosomal target count as a tie-break. For eligible molecularly male representations with a reported Y assignment, the pipeline selects the representation with the most hit autosomal targets. Within each representation manual Y takes precedence over automatic terminal Y. Every selected call is checked against its **own** genetic representation in the exact .anno. Nine mtDNA calls and no Y calls came from a representation other than the selected metadata record.
 
-The three ID types (`project_record_id`, `individual_id`, `genetic_id`) are distinct. The public project code is regenerated after stable sorting by country, descending date and source individual ID. Every code is checked against the frozen input's site, publication, chronology, marker availability and broad pooled categories. Five-country inclusion, canonical representations, Bestamak spelling consolidation and kinship selection follow the original analysis. All released coordinates come from the original rounded public input. The paper's 438 mt calls, 229 Y calls and 216 paired men are unchanged.
+The project code (`project_record_id`) is assigned after sorting by country, descending date and AADR individual ID (`individual_id`). Each marker retains the genetic ID of its selected representation. The code checks site, publication, date, marker availability and broad pooled category against the frozen input. The catalogue contains 438 reported mtDNA calls, 229 reported Y calls and 216 men with both reported calls. Of these men, 204 have assignments classifiable for both markers in the five-country social analysis. The analytical table carries the original rounded coordinates alongside the positions used for spatial analysis.
 
 | Field | Definition |
 |---|---|
@@ -47,6 +58,13 @@ The largest Y change in the midpoint scenario is the R share, 79.79% to 78.37%. 
 
 ## Reproduce
 
+The public planned-analysis, joint H2/H3, manuscript-figure and review-analysis runners prepare a temporary analysis copy automatically. Each reads the published snapshot (`94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5`) and checks its corrected local derivative (`b44a77b180d47c3b664105562f4bc8ffabc34f863c3fcf131eea8412787a06d6`) against the independent AADR rebuild. For a single R script or for interactive work, create a persistent analysis copy and run the script from that directory:
+
+```sh
+python analysis_extensions/source_lineages/runtime.py --workspace ../aadr-analysis-work
+cd ../aadr-analysis-work
+```
+
 Run from the repository root using the pinned requirements. Acquire the exact public annotation from [Harvard Dataverse, file 13994518](https://dataverse.harvard.edu/api/access/datafile/13994518). Save vendor files outside the repository. The raw-only route does not need a private supplement.
 
 ```sh
@@ -56,7 +74,7 @@ python analysis_extensions/source_lineages/koken_sensitivity.py --source /tmp/so
 python -m unittest discover -s analysis_extensions/source_lineages -p 'test_source_lineages.py'
 ```
 
-The raw-only calculation and an independent archived-catalogue route produced byte-identical `source_lineages.csv`, SHA-256 `94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5`. [Manifest](results/source_manifest.json). The optional `--historical-package` route reads the authenticated historical regional catalogue and still verifies all selected calls against original AADR genetic IDs. Its source catalogue hash is `59e5bb369046cc59f9ab10502d36c56b42b0e5c66070b785261da4f0fbe394a5`.
+The raw-only calculation produces the current source catalogue (SHA-256 `b44a77b180d47c3b664105562f4bc8ffabc34f863c3fcf131eea8412787a06d6`). [Manifest](results/source_manifest.json). The optional `--historical-package` route reads the authenticated historical regional catalogue and still verifies all selected calls against original AADR genetic IDs. Its source catalogue hash is `59e5bb369046cc59f9ab10502d36c56b42b0e5c66070b785261da4f0fbe394a5`.
 
 The optional four-study audit uses the earlier author evidence ledger (v4.3 workbook inside the v4.4 review archive) and independently compares its Boz-Barmak assignments to Table 2 and its Ghalichi records to the public Janno. Unlike the primary AADR reconstruction and the 22-call analysis, this historical inventory route requires the archived author ledger; the ledger contains additional source material and is not redistributed here. Its verified workbook SHA-256 is `f4ff36350d920b794f974c282425ed94b7f019af640530dd0158f7006f9becb9`.
 

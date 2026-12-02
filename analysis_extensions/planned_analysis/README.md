@@ -2,6 +2,8 @@
 
 The [analysis plan](../../ANALYSIS_PLAN.md) records the methods for H1–H3. The regional patterns and the 65 additional individuals from published studies were known when the plan was written. Estimates for these 65 people show how the results vary by source.
 
+The [matched H2 and H3 analysis](joint/README.md) compares both outcomes in the same men from Kazakhstan and Kyrgyzstan. Its [results table](joint/results/h2_h3_joint.csv) contains all marker definitions, sample sizes, intervals and permutation tests. To reproduce the public rows alone, run `python analysis_extensions/planned_analysis/joint/joint.py --out ../joint-results --check` from the repository root.
+
 ## Reproduce from public files
 
 From the repository root, use Python 3.12 with [requirements.txt](../../requirements.txt) and base R 4.6.1. Choose a new output directory outside the checkout.

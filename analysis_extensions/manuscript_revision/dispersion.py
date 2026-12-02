@@ -1,5 +1,4 @@
 """Independent fixed-design checks using grouped multinomial counts and QR projections."""
-import csv
 import sys
 import json
 from collections import Counter, defaultdict
@@ -7,8 +6,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-source = ROOT / "data/derived/central_asia_analysis_input_v1.csv"
-rows = list(csv.DictReader(source.open(encoding="utf-8-sig")))
+sys.path.insert(0, str(ROOT))
+from analysis_extensions.review_reanalysis.current_broad import current_catalogue
+rows = current_catalogue().to_dict("records")
 def design(groups):
     labels, code = np.unique(groups, return_inverse=True)
     return np.eye(len(labels))[code]

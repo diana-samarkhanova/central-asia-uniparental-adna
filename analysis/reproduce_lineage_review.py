@@ -75,4 +75,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.path.insert(0, str(ROOT / "analysis_extensions/source_lineages"))
+    from runtime import run_analysis
+    run_analysis(main, __file__)

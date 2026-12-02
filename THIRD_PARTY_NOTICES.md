@@ -31,6 +31,12 @@ the 2026-08-03 audit. The raw workbook is therefore not redistributed.
 
 ## Post-freeze studies
 
+The Boz-Barmak map location is an estimate derived from the site description
+in Rymbekova et al. (2026), DOI 10.1038/s41598-026-62891-8, and the town
+coordinates of Balykchy in [GeoNames](https://www.geonames.org/1527004/balykchy.html)
+(CC BY 4.0). The estimate was rounded to 0.1 degree. See the [catalogue
+documentation](analysis_extensions/source_lineages/README.md#lineage-and-location-corrections).
+
 Koken individual-level supplementary data are archived in Dryad under DOI
 10.5061/dryad.4xgxd25nx and marked CC0. Boz-Barmak is cited from the final
 Scientific Reports article under DOI 10.1038/s41598-026-62891-8.

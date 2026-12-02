@@ -3,13 +3,14 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 from pathlib import Path
-import re
 import sys
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-MT8 = set('ABCDFGYZ')
-Y5 = set('CDNOQ')
+sys.path.insert(0, str(HERE.parents[2]))
+from analysis.lineage_rules import (
+    MT8, Y4, Y5, NORTH, WINDOWS, eligible_y, named_mt, period_for_year, site_ratio_interval,
+)
 # Treat likely labels for the same cemetery/complex as one resampling block.
 # The identifiers establish cluster membership only, not individual identity.
 SITE = {'Koken': 'Koken', 'Boz-Barmak': 'SITE0103', 'Berel': 'SITE0011',
@@ -28,15 +29,18 @@ def write(path, rows):
 
 
 def bin_number(year):
-    return 1 + sum(year >= lower for lower in (-2500, -1800, -900, -200, 301, 651, 1001))
+    period = period_for_year(year)
+    if period is None:
+        raise ValueError(f"Date outside the study interval: {year}")
+    return period
 
 
 def known_mt(value):
-    return bool(re.fullmatch(r'HV|[A-Z]', value)) or value in {'group_MT8','group_other_mt'}
+    return named_mt(value) or value in {'group_MT8','group_other_mt'}
 
 
 def known_y(value):
-    return value in {'group_CDNO','group_other_y'} or (bool(re.fullmatch(r'[A-Z]', value)) and value not in {'F','K','P'})
+    return value in {'group_CDNO','group_other_y'} or eligible_y(value)
 
 
 def summarize_additions(records, mt_levels, y_levels):
@@ -59,8 +63,8 @@ def site_interval(site_totals, draws, rng):
     if len(site_totals) < 2:
         return '', ''
     values = np.array([site_totals[k] for k in sorted(site_totals)])
-    samples = rng.multinomial(len(values), np.full(len(values), 1/len(values)), size=draws)
-    ratios = (samples @ values[:,0]) / (samples @ values[:,1]); lo, hi = np.quantile(ratios,[.025,.975]); return round(float(lo),8), round(float(hi),8)
+    lo, hi = site_ratio_interval(values[:, 0], values[:, 1], draws, rng)
+    return round(float(lo), 8), round(float(hi), 8)
 
 
 def run(args):
@@ -106,12 +110,12 @@ def run(args):
         'Ghalichi_only':gh_rows}
     pair_rows=[]; frequency_rows=[]; cohort_rows=[]
     for name, rows in scenarios.items():
-        for region, group in [('five_countries',rows),('KZ_KG',[r for r in rows if r['country'] in {'Kazakhstan','Kyrgyzstan'}])]:
+        for region, group in [('five_countries',rows),('KZ_KG',[r for r in rows if r['country'] in NORTH])]:
             cohort_rows.append(dict(scenario=name,region=region,rows=len(group),mt_called=sum(bool(r['mt']) for r in group),
                 y_called=sum(bool(r['y']) for r in group),both_called=sum(bool(r['mt'] and r['y']) for r in group),
                 either_called=sum(bool(r['mt'] or r['y']) for r in group),known_males=sum(r['sex']=='M' for r in group)))
             if region!='KZ_KG': continue
-            period_groups = [(f'B{b}',{b}) for b in range(1,9)] + [('B1-3',{1,2,3}),('B4-8',{4,5,6,7,8}),('B6-8',{6,7,8})]
+            period_groups = [(name, periods) for name, periods in WINDOWS.items() if name != 'all']
             for p, periods in period_groups:
                 eligible = [r for r in group if r['b'] in periods]; mt_rows = [r for r in eligible if known_mt(r['mt'])]
                 mt_set=MT8|{'group_MT8'}
@@ -119,7 +123,7 @@ def run(args):
                 frequency_rows.append(dict(scenario=name,period=p,rows=len(eligible),mt_sites=len({r['site'] for r in mt_rows}),mt_members=hits,
                         mt_classifiable=len(mt_rows),fraction=round(hits/len(mt_rows),8) if mt_rows else ''))
                 paired=[r for r in mt_rows if r['sex']=='M' and known_y(r['y'])]
-                for y_name, y_set in [('CDNOQ',Y5),('CDNO',Y5-{'Q'})]:
+                for y_name, y_set in [('CDNOQ',Y5),('CDNO',Y4)]:
                     y_set=y_set|{'group_CDNO'}
                     a,b,c,d = (sum((r['mt'] in mt_set)==m and (r['y'] in y_set)==y for r in paired) for m,y in [(True,True),(True,False),(False,True),(False,False)])
                     nt=len(paired); sites=defaultdict(lambda:[0,0])

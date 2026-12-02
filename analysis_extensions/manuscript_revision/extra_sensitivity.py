@@ -2,6 +2,10 @@
 import argparse
 import importlib.util
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from analysis.lineage_rules import MT8, named_mt, r1ab_membership
 
 
 def load_grid(repo):
@@ -73,11 +77,11 @@ def geographic_comparison(source):
     d["epoch"] = d.analysis_bin.str[:2].map({"B3":"B3","B6":"B6-B8","B7":"B6-B8","B8":"B6-B8"})
     site_coords = d[["site_key","latitude_0_1deg","longitude_0_1deg"]].replace("",np.nan).dropna().drop_duplicates()
     assert site_coords.site_key.is_unique
-    d["mt8"] = d.mt_macro.isin(list("ABCDFGYZ")).astype(float).where(d.mt_macro.str.match(r"^(HV|[A-Z])$"))
-    y_known = d.y_macro.str.match(r"^[A-Z]$") & ~d.y_macro.isin(["P","F","K"])
-    r_ambiguous = (d.y_macro == "R") & ~d.y_prefix.str.match(r"^R[0-9]")
-    r_ambiguous |= (d.y_macro == "R") & d.y_prefix.isin(["R","R1"])
-    d["Y_R1a_R1b"] = d.y_prefix.str.upper().str.match(r"^R1[AB]").astype(float).where(y_known & ~r_ambiguous)
+    d["mt8"] = d.mt_macro.isin(MT8).astype(float).where(d.mt_macro.map(named_mt))
+    d["Y_R1a_R1b"] = pd.Series(
+        (r1ab_membership(macro, branch) for macro, branch in zip(d.y_macro, d.y_subclade)),
+        index=d.index, dtype=float,
+    )
     outputs, matched_sites = [], []
     for marker in ("mt8","Y_R1a_R1b"):
         use = d.dropna(subset=["epoch",marker])
@@ -119,9 +123,9 @@ def context_examples(source):
     for context, mask in matches.items():
         for period, group in d[mask].groupby(d.analysis_bin.str[:2]):
             mt = group.mt_macro
-            identified = mt.str.match(r"^(HV|[A-Z])$")
+            identified = mt.map(named_mt)
             result.append(dict(context=context,period=period,sites=group.site_key.nunique(),people=len(group),
-                               mt_called=int(identified.sum()),mt8=int(mt.isin(list("ABCDFGYZ")).sum()),
+                               mt_called=int(identified.sum()),mt8=int(mt.isin(MT8).sum()),
                                y_reported=int((group.y_reported!="").sum()),
                                y_R1a=int(group.y_prefix.str.upper().str.startswith("R1A").sum()),
                                y_R1b=int(group.y_prefix.str.upper().str.startswith("R1B").sum()),

@@ -15,3 +15,11 @@
 "AADR_plus_eligible_mt","B6 301-650 CE",17,31,0.548387096774194,15,2
 "AADR_plus_eligible_mt","B7 651-1000 CE",12,15,0.8,10,3
 "AADR_plus_eligible_mt","B8 1001-1500 CE",10,13,0.769230769230769,7,2
+"AADR_plus_eligible_mt_omit_estimated_location","B1 3500-2501 BCE",6,18,0.333333333333333,7,4
+"AADR_plus_eligible_mt_omit_estimated_location","B2 2500-1801 BCE",2,13,0.153846153846154,11,4
+"AADR_plus_eligible_mt_omit_estimated_location","B3 1800-901 BCE",4,65,0.0615384615384615,24,4
+"AADR_plus_eligible_mt_omit_estimated_location","B4 900-201 BCE",30,84,0.357142857142857,50,7
+"AADR_plus_eligible_mt_omit_estimated_location","B5 200 BCE-300 CE",26,52,0.5,19,4
+"AADR_plus_eligible_mt_omit_estimated_location","B6 301-650 CE",17,31,0.548387096774194,15,2
+"AADR_plus_eligible_mt_omit_estimated_location","B7 651-1000 CE",12,15,0.8,10,3
+"AADR_plus_eligible_mt_omit_estimated_location","B8 1001-1500 CE",10,13,0.769230769230769,7,2

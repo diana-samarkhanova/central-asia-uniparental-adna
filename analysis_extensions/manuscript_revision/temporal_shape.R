@@ -15,7 +15,10 @@ lineages <- read.csv(file.path(source_dir, "source_lineages.csv"), stringsAsFact
 overlay <- read.csv(file.path(source_dir, "mt_publication_crosswalk.csv"), stringsAsFactors=FALSE)
 augmented <- add_publication_mt(coded, lineages, overlay)
 base <- prepare_records(coded, lineages)
-cohorts <- list(AADR=base, AADR_plus_eligible_mt=prepare_records(augmented$coded, augmented$source))
+restored <- prepare_records(augmented$coded, augmented$source)
+approximate_ids <- lineages$project_record_id[lineages$coordinate_status=="approximate_from_locality"]
+cohorts <- list(AADR=base, AADR_plus_eligible_mt=restored,
+                AADR_plus_eligible_mt_omit_estimated_location=restored[!restored$project_record_id %in% approximate_ids, ])
 write_table <- function(x, name) write.csv(x, file.path(out, name), row.names=FALSE, na="")
 
 profiles <- list()

@@ -22,11 +22,11 @@ get_data <- function() {
                         ignore.case=TRUE,fixed=FALSE)
   if (!any(d$gnecchi2021))
     stop("Gnecchi-Ruscone 2021 DOI not present in source table")
-  d[d$country %in% c("Kazakhstan","Kyrgyzstan"),]
+  d[d$country %in% rule_set("north"),]
 }
 
 marker_sets <- function(d) {
-  labels <- c("A","B","C","D","F","G","Y","Z")
+  labels <- rule_set("mt_set")
   sets <- data.frame(mt8=d$mt_set, mt11=d$mt_expanded)
   known <- !is.na(d$mt_set)
   for (m in c("D","F","D_F")) {
@@ -50,9 +50,7 @@ period_estimates <- function(u, set_name, population) {
       site <- rowsum(cbind(k=a[[set_name]],n=rep(1,n)),droplevels(a$site),reorder=TRUE)
       if (length(unique(site[,"k"]/site[,"n"]))>1L) {
         set.seed(20261202)
-        w <- rmultinom(9999L,sites,rep(1,sites))
-        sampled <- drop(crossprod(site[,"k"],w)/crossprod(site[,"n"],w))
-        ci <- unname(quantile(sampled,c(.025,.975)))
+        ci <- site_ratio_interval(site[,"k"], site[,"n"], draws=9999L)
       }
     }
     data.frame(population,set=set_name,period=paste0("B",b),count=k,n=n,sites=sites,
@@ -168,7 +166,7 @@ logistic_estimates <- function(d, marker, knot) {
   slopes <- drop(contrasts %*% beta)
   se <- sqrt(diag(contrasts %*% time_cov %*% t(contrasts)))
   if (any(!is.finite(se))) return(fail("unestimable cluster variance"))
-  critical <- qt(.975, n_sites - 1)
+  critical <- qt(ci_probs[2], n_sites - 1)
   result$odds_ratio <- exp(slopes)
   result$or_low <- exp(slopes - critical * se)
   result$or_high <- exp(slopes + critical * se)
@@ -231,6 +229,9 @@ run_trend <- function() {
       }
     }
   }
+  # These two sites have conflicting published coordinates.
+  omit_sites <- d[!d$site_key %in% c("SITE0011", "SITE0024"), ]
+  slopes <- c(slopes, linear_estimates(omit_sites, "mt8", "KZ_KG_without_Berel_Eleke_Sazy", -900))
   for (k in c(-1200,-900,-600)) logistic[[length(logistic)+1L]] <- logistic_estimates(d,"mt8",k)
   two_knots <- fit_time(d,"mt8","geo_study","piecewise",knots=c(-900,301))
   tab(list(data.frame(knots="-900,301",two_knots[c("n","sites","publications","time_df",

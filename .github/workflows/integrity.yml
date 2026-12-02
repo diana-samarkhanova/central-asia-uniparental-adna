@@ -78,6 +78,8 @@ jobs:
         run: python analysis_extensions/manuscript_revision/reproduce.py --output "$RUNNER_TEMP/manuscript-figures"
       - name: Refit the dated H1–H3 analyses against their public reference rows
         run: python analysis_extensions/planned_analysis/reproduce.py --output "$RUNNER_TEMP/planned-analysis"
+      - name: Refit the broad-category models with the revised basal Y assignments
+        run: python analysis_extensions/review_reanalysis/current_broad.py --output "$RUNNER_TEMP/broad-lineages" --check
       - name: Reproduce the historical models and September calibration
         run: python analysis/reproduce.py --mode derived --include-review-revision --output "$RUNNER_TEMP/historical"
       - name: Save comparison reports and diagnostic logs

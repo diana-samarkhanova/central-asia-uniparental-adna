@@ -1,4 +1,5 @@
 import csv
+import hashlib
 from pathlib import Path
 import sys
 import unittest
@@ -6,17 +7,21 @@ import unittest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from build import mt_levels, outlier, y_levels
+from build import ANALYSIS_SHA, SNAPSHOT_SHA, read_rows
+from runtime import corrected_catalogue
 
 
 class SourceLineageTests(unittest.TestCase):
     def test_basal_snp_labels(self):
-        for call in ("CT", "CT*", "CT-M168", "CF-P143", "IJK-M522", "K2-M526"):
+        for call in ("A1", "A1-V161", "CT", "CT*", "CT-M168", "CF-P143", "IJK-M522", "K2-M526"):
             self.assertTrue(y_levels(call, "C2a1")[3], call)
             self.assertEqual(y_levels(call, "C2a1")[0], "Basal/unresolved")
         self.assertEqual(y_levels("C-M217", "C2a1a")[:2], ("C", "C2a"))
         self.assertEqual(y_levels("R-Z93", "")[:2], ("R", "R"))
         self.assertEqual(y_levels("R-M269", "Q1b")[:2], ("R", "R"))
         self.assertEqual(y_levels("", "C2a"), ("", "", "", False))
+        self.assertEqual(y_levels("A1a", "A1a")[:2], ("A", "A1a"))
+        self.assertEqual(mt_levels("A1a")[:2], ("A", "A1"))
 
     def test_source_qualifications(self):
         self.assertEqual(mt_levels("C4 (C4a1/C4b8/C4+152+16093)"), ("C", "C4", "C4"))
@@ -33,15 +38,31 @@ class SourceLineageTests(unittest.TestCase):
             self.assertFalse(outlier(g), g)
 
     def test_frozen_output(self):
-        with (HERE/"results/source_lineages.csv").open(encoding="utf-8",newline="") as f:
-            rows=list(csv.DictReader(f))
+        snapshot = HERE/"results/source_lineages.csv"
+        before = snapshot.read_bytes()
+        analytical = corrected_catalogue(snapshot)
+        self.assertIn(hashlib.sha256(before).hexdigest(), (SNAPSHOT_SHA, ANALYSIS_SHA))
+        self.assertEqual(hashlib.sha256(analytical).hexdigest(), ANALYSIS_SHA)
+        self.assertEqual(snapshot.read_bytes(), before)
+        rows = read_rows(analytical)
         self.assertEqual(len({r["individual_id"] for r in rows}), 489)
         self.assertEqual(len({r["project_record_id"] for r in rows}), 489)
         self.assertEqual(sum(bool(r["mt_reported"]) for r in rows), 438)
         self.assertEqual(sum(bool(r["y_reported"]) for r in rows), 229)
         self.assertEqual(sum(bool(r["mt_reported"] and r["y_reported"]) for r in rows), 216)
         self.assertEqual(sum(r["population_outlier"]=="True" for r in rows), 27)
-        self.assertEqual(sum(r["y_explicit_unresolved"]=="True" for r in rows), 9)
+        self.assertEqual(sum(r["y_explicit_unresolved"]=="True" for r in rows), 10)
+        aig = next(r for r in rows if r["individual_id"] == "AIG001")
+        self.assertEqual((aig["y_reported"], aig["y_macro"]), ("A1", "Basal/unresolved"))
+        boz = [r for r in rows if r["coordinate_status"] == "approximate_from_locality"]
+        self.assertEqual(len(boz), 10)
+        self.assertEqual({(r["site_key"], r["aadr_latitude_0_1deg"], r["aadr_longitude_0_1deg"],
+                           r["latitude_0_1deg"], r["longitude_0_1deg"]) for r in boz},
+                         {("SITE0103", "", "", "42.4", "76.2")})
+        conflicting = [r for r in rows if r["coordinate_status"] == "conflicting_locality"]
+        self.assertEqual([(r["individual_id"], r["aadr_latitude_0_1deg"], r["aadr_longitude_0_1deg"],
+                           r["latitude_0_1deg"], r["longitude_0_1deg"]) for r in conflicting],
+                         [("DA56", "43.1", "68.2", "", "")])
         self.assertEqual(sum(bool(r["mt_reported"]) and r["mt_call_genetic_id"]!=r["genetic_id"] for r in rows),9)
         self.assertEqual(sum(r["molecular_sex"]!="M" and bool(r["y_reported"]) for r in rows),0)
 

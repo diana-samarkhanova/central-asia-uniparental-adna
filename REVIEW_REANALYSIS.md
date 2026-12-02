@@ -13,6 +13,15 @@ python analysis/reproduce_lineage_review.py --output ../lineage-review-run
 
 The runner constructs the specification grid, paired power simulations, lineage frequencies, time and paired-marker models, publication-call sensitivity, turnover reference distributions, site structure, diversity standardization and neutral continuity sensitivity. It writes a log for each step and compares the regenerated CSVs against the checked-in references. The R version in the provenance table is recorded for the current run. `--rscript` accepts the full path to Rscript when it is outside PATH. The static figure is drawn from the regenerated trajectory tables.
 
+The review runner keeps the original broad-category input for the September design comparisons. To rebuild the current broad-category estimates after classifying Y A1 as basal, and to recompute the regional models and the matched H2/H3 table, use the following commands from the same checkout:
+
+```sh
+python analysis_extensions/review_reanalysis/current_broad.py --output ../broad-lineages --check
+python analysis_extensions/planned_analysis/reproduce.py --output ../regional-models
+```
+
+The [matched analysis](analysis_extensions/planned_analysis/joint/README.md) uses identical sets of men from Kazakhstan and Kyrgyzstan for the paired frequency difference and within-site sharing. The [deviation log](ANALYSIS_DEVIATIONS.md) gives the eligibility criteria and permutation tests.
+
 | Analysis | Data and definition |
 |---|---|
 | [Source-level clades and publications](analysis_extensions/source_lineages/README.md) | Raw marker labels, alternative genetic representations, source ID and QC checks. |
@@ -34,7 +43,7 @@ python analysis/fetch_sources.py --resource aadr --output-root ../review-sources
 python analysis_extensions/source_lineages/build.py --aadr ../review-sources/data/raw/aadr_v66p1/v66.p1_2M.aadr.PUB.anno --out ../review-rebuilt-source
 ```
 
-The expected source-labelled table SHA-256 is `94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5`. The project includes all 15 contributing study labels. Nine mtDNA calls came from an alternative genetic representation of the same individual. See the [manifest](analysis_extensions/source_lineages/results/source_manifest.json) for the checksummed source and derived inputs.
+The source-labelled table used in the calculations has SHA-256 `b44a77b180d47c3b664105562f4bc8ffabc34f863c3fcf131eea8412787a06d6`. The public snapshot retained at the tracked CSV path has SHA-256 `94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5`. The Python reproduction commands derive the analytical table in a local working copy. The direct AADR rebuild above produces the same analytical table. The project includes all 15 contributing study labels. Nine mtDNA calls came from an alternative genetic representation of the same individual. See the [manifest](analysis_extensions/source_lineages/results/source_manifest.json) for the input versions.
 
 ## Reproduce the September models
 

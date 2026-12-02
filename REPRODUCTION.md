@@ -23,6 +23,16 @@ python analysis/reproduce_lineage_review.py --output ../lineage-review
 python analysis_extensions/manuscript_revision/reproduce.py --output ../manuscript-figures
 ```
 
+## Corrected broad-category analyses
+
+The current composition, turnover, diversity and continuity tables use the source catalogue to assign basal Y calls. The December data correction moves one call, A1, from the original pooled category to the basal category. The command also checks every current CSV against its reference.
+
+```sh
+python analysis_extensions/review_reanalysis/current_broad.py --output ../broad-categories --check
+```
+
+The main H1–H3 command above includes the paired-marker and site-sharing comparisons in the same men. The [deviations log](ANALYSIS_DEVIATIONS.md) gives the sampling, weighting and permutation decisions for this analysis.
+
 ## September site-by-period models
 
 The `derived` route starts with the included 489-person input and regenerates 20 main and 12 extension CSVs. It reads category definitions and source metadata from `results_summary.json` and `analysis_manifest.json` and carries forward the historical country-level database coverage table. The result report identifies these three inputs by hash.

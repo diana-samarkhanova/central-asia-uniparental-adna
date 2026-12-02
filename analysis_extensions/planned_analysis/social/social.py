@@ -9,18 +9,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
-from scipy.stats import t
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from analysis.lineage_rules import (
+    MT8, NORTH, WINDOWS, Y4, Y5, classify_lineages, jackknife_interval,
+    period_for_year, site_ratio_interval,
+)
 
-NORTH = {"Kazakhstan", "Kyrgyzstan"}
-MT8 = set("ABCDFGYZ")
-Y5 = set("CDNOQ")
-WINDOWS = {
-    **{f"B{i}": {i} for i in range(1, 9)},
-    "B1-3": {1, 2, 3},
-    "B4-8": set(range(4, 9)),
-    "B6-8": {6, 7, 8},
-    "all": set(range(1, 9)),
-}
 MISSING = {"", "..", "n/a", "na", "low.cov"}
 
 
@@ -57,10 +51,7 @@ class Families:
 
 def details(r, mt, y, msub, ysub):
     """Record a lineage at each depth for which the call is classifiable."""
-    r["m"] = mt if re.fullmatch(r"HV|[A-Z]", mt) else ""
-    r["y"] = y if re.fullmatch(r"[A-T]", y) and y not in {"F", "K", "P"} else ""
-    r["ms"] = msub if r["m"] and re.fullmatch(r"(?:HV|[A-Z])[0-9]+", msub) else ""
-    r["ys"] = ysub if r["y"] and re.fullmatch(r"[A-T][0-9]+[a-z]", ysub) else ""
+    r["m"], r["y"], r["ms"], r["ys"] = classify_lineages(mt, y, msub, ysub)
     return r
 
 
@@ -99,10 +90,12 @@ def load_cohorts(args):
     for row in lineages:
         person_id = row["individual_id"]
         person = dict(
-            id=person_id, country=row["country"], p=int(row["analysis_bin"][1]),
+            id=person_id, country=row["country"], p=period_for_year(1950 - float(row["date_bp"])),
             site=row["site_key"], sex=row["molecular_sex"], study=row["publication"],
             status=panels.get(person_id, ""), dup="", family=families.root(person_id),
         )
+        if person["p"] != int(row["analysis_bin"][1]):
+            raise ValueError(f"Calendar year and archived period disagree for {person_id}")
         base.append(details(person, row["mt_macro"], row["y_macro"], row["mt_subclade"], row["y_subclade"]))
     if args.baseline_only:
         return {"AADR": base}
@@ -135,7 +128,9 @@ def load_cohorts(args):
     for row in read(args.extra / "additional_marker_records.csv"):
         person_id = row["source_id"]
         date = float(row["year_center"])
-        period = 1 + sum(date >= bound for bound in (-2500, -1800, -900, -200, 301, 651, 1001))
+        period = period_for_year(date)
+        if period is None:
+            raise ValueError(f"Date outside the study interval for {person_id}")
         mt, mt_sub, _ = mt_levels(row["mt_call"])
         y, y_sub = yparse(row["y_call"])
         person = dict(
@@ -179,7 +174,7 @@ def paired(dictionary, cohorts, draws):
                         y_hit = person[y] not in dictionary[y]
                     else:
                         mt_hit = person[mt] in MT8
-                        y_hit = person[y] in set(comparison)
+                        y_hit = person[y] in (Y5 if comparison == "CDNOQ" else Y4)
                     counts[mt_hit, y_hit] += 1
                     site = person["country"], person["site"]
                     site_totals[site] += (int(y_hit) - int(mt_hit), 1)
@@ -189,12 +184,8 @@ def paired(dictionary, cohorts, draws):
                 if n_sites >= 2:
                     # Draw whole sites so each man's two calls stay paired and site sizes are retained.
                     values = np.asarray([site_totals[site] for site in sorted(site_totals)])
-                    weights = rng(cohort, window).multinomial(
-                        n_sites, np.full(n_sites, 1 / n_sites), size=draws
-                    )
-                    totals = weights @ values
-                    ci_low, ci_high = np.quantile(
-                        totals[:, 0] / totals[:, 1], [0.025, 0.975], method="linear"
+                    ci_low, ci_high = site_ratio_interval(
+                        values[:, 0], values[:, 1], draws, rng(cohort, window)
                     )
                 elif n_sites == 1:
                     reason = "one site; interval unavailable"
@@ -327,10 +318,7 @@ def structure(cohorts, baseline_only):
                         # Starting with three sites per cell keeps each stratum estimable after deletion.
                         ci_low = ci_high = ""
                         if min_sites == 3 and len(removed) == n_sites >= 3:
-                            estimates = np.array(removed)
-                            se = np.sqrt((n_sites - 1) / n_sites * np.sum((estimates - estimates.mean()) ** 2))
-                            margin = t.ppf(0.975, n_sites - 1) * se
-                            ci_low, ci_high = delta - margin, delta + margin
+                            ci_low, ci_high = jackknife_interval(delta, removed)
                         reason = ""
                         if not groups:
                             reason = "no cell with sufficient sites each containing two paired men"
@@ -365,7 +353,7 @@ def main():
     args.out.mkdir(exist_ok=True, parents=True)
     cohorts = load_cohorts(args)
 
-    # Use the same B1–B3 AADR reference for all comparisons, including the external series.
+    # Use the same B1вЂ“B3 AADR reference for all comparisons, including the external series.
     early = [r for r in cohorts["AADR"] if r["p"] <= 3 and r["country"] in NORTH]
     reference = {}
     reference_rows = []

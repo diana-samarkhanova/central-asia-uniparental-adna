@@ -2,17 +2,19 @@
 args <- commandArgs(trailingOnly=TRUE)
 if(length(args)!=4L || args[1]!="--data" || args[3]!="--out")
   stop("Usage: Rscript additional_h1.R --data additional_site_counts.csv --out OUTPUT")
+script <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value=TRUE))
+lineage_rule_dir <- file.path(dirname(normalizePath(script)), "..", "..", "..", "analysis")
+source(file.path(lineage_rule_dir, "lineage_rules.R"))
 path <- args[2]
 output <- args[4]
 if(!dir.exists(output)) dir.create(output,recursive=TRUE)
 d <- read.csv(path,stringsAsFactors=FALSE,check.names=FALSE)
 stopifnot(all(c("publication","country","bin_number","site_block","mt_class",
                 "possible_duplicate","count") %in% names(d)))
-d <- d[d$country %in% c("Kazakhstan","Kyrgyzstan") &
+d <- d[d$country %in% rule_set("north") &
        d$mt_class %in% c("MT8","other"),]
 d$hit <- d$count*(d$mt_class=="MT8")
 d$site <- paste(d$country,d$site_block,sep="|")
-interval <- function(x) unname(quantile(x,c(.025,.975),names=FALSE))
 sources <- list()
 contrasts <- list()
 for (keep_duplicates in c(TRUE,FALSE)) {
@@ -49,13 +51,13 @@ for (keep_duplicates in c(TRUE,FALSE)) {
       # One weight per site, shared by its records in both periods.
       n_sites <- nrow(counts)
       set.seed(20261202)
-      weights <- rmultinom(9999L, n_sites, rep(1, n_sites))
+      weights <- site_bootstrap_weights(n_sites, 9999L)
       draws <- crossprod(counts, weights)
       has_both_periods <- draws["n1", ] > 0 & draws["n2", ] > 0
       if (any(has_both_periods)) {
         baseline_draws <- draws["k1", has_both_periods] / draws["n1", has_both_periods]
         later_draws <- draws["k2", has_both_periods] / draws["n2", has_both_periods]
-        ci <- interval(100 * (later_draws - baseline_draws))
+        ci <- percentile_interval(100 * (later_draws - baseline_draws))
         record$low_pp <- ci[1]
         record$high_pp <- ci[2]
       }

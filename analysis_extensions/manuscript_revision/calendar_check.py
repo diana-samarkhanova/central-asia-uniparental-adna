@@ -4,7 +4,8 @@ import re
 import sys
 from pathlib import Path
 
-CUTS = (-2500, -1800, -900, -200, 301, 651, 1001)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from analysis.lineage_rules import PERIOD_CUTS
 PATTERN = re.compile(r"^(\d+)\s*(BCE|CE)?\s*-\s*(\d+)\s*(BCE|CE)$")
 
 
@@ -21,7 +22,7 @@ def bounds(value, historical_offset):
 
 
 def crosses(interval):
-    return any(interval[0] < cut <= interval[1] for cut in CUTS)
+    return any(interval[0] < cut <= interval[1] for cut in PERIOD_CUTS)
 
 
 def main():

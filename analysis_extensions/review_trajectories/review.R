@@ -1,16 +1,25 @@
 # Individual-level review analyses. No individual records are written.
 # Run from the repository root; see README.md in this directory.
+review_files <- as.character(unlist(lapply(sys.frames(), function(f) f$ofile), use.names=FALSE))
+review_files <- review_files[basename(review_files) == "review.R"]
+if (!length(review_files))
+  review_files <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value=TRUE))
+review_dir <- dirname(normalizePath(tail(review_files, 1), mustWork=TRUE))
+lineage_rule_dir <- if (file.exists(file.path(review_dir, "lineage_rules.tsv"))) review_dir else
+  file.path(review_dir, "..", "..", "analysis")
+source(file.path(lineage_rule_dir, "lineage_rules.R"), local=TRUE)
+
 is_true <- function(x) tolower(as.character(x)) %in% c("true", "1")
 clean <- function(x) { x <- trimws(as.character(x)); x[is.na(x)] <- ""; x }
-flag <- function(hit, known) ifelse(known, as.integer(hit), NA_integer_)
 fraction <- function(k, n) ifelse(n > 0L, k/n, NA_real_)
 
 prepare_records <- function(coded, source = NULL) {
   d <- coded
   stopifnot(!anyDuplicated(d$project_record_id),
             all(grepl("^B[1-8] ", d$analysis_bin)))
-  d$b <- as.integer(substr(d$analysis_bin, 2, 2))
   d$year <- 1950 - d$date_bp
+  d$b <- period_for_year(d$year)
+  stopifnot(!anyNA(d$b), all(as.integer(substr(d$analysis_bin, 2, 2)) == d$b))
   d$site <- interaction(d$country, d$site_key, drop = TRUE)
   if (!is.null(source)) {
     fields <- c("project_record_id","mt_reported","mt_macro","y_macro","y_prefix")
@@ -26,6 +35,9 @@ prepare_records <- function(coded, source = NULL) {
     mt_full <- toupper(clean(s$mt_reported))
     d$date_display <- if ("date_display" %in% names(s)) clean(s$date_display) else ""
     d$y_qualified <- if ("y_placement_status" %in% names(s)) clean(s$y_placement_status) == "source_qualifier" else NA
+    # The curated source table retains uncertain localities with missing analysis coordinates.
+    for (field in intersect(c("latitude_0_1deg", "longitude_0_1deg"), names(s)))
+      d[[field]] <- as.numeric(as.character(s[[field]]))
     d$mode <- "source_recovered"
   } else {
     mt <- toupper(clean(d$mt_category))
@@ -36,21 +48,9 @@ prepare_records <- function(coded, source = NULL) {
     d$y_qualified <- NA
     d$mode <- "pooled_only"
   }
-  # Explicit label sets, not geographical assignments of individual people.
-  mt_labels <- c("A","B","C","D","F","G","Y","Z")
-  mt_known <- is_true(d$mt_called) & grepl("^(HV|[A-Z])$", mt)
-  y_known <- is_true(d$y_called) & grepl("^[A-Z]$", y) & !y %in% c("P","F","K")
-  d$mt_set <- flag(mt %in% mt_labels, mt_known)
-  # M10, M11 and N9 are explicit named mt subclades visible in this catalogue.
-  d$mt_expanded <- if (is.null(source)) rep(NA_integer_, nrow(d)) else
-    flag(mt %in% mt_labels | grepl("^(M10|M11|N9)([^0-9]|$)", mt_full), mt_known)
-  d$y_with_q <- flag(y %in% c("C","D","N","O","Q"), y_known)
-  d$y_without_q <- flag(y %in% c("C","D","N","O"), y_known)
-  # C/D/N/O sensitivity treats Q as outside the specified set, not as western.
-  r_hit <- grepl("^R1[AB]", yp)
-  r_ambiguous <- y == "R" & (yp %in% c("","OTHER","R","R1") |
-                             !grepl("^R[0-9]", yp))
-  d$y_r1ab <- flag(r_hit, y_known & !r_ambiguous)
+  flags <- marker_flags(mt, y, mt_full, yp, is_true(d$mt_called), is_true(d$y_called),
+                        !is.null(source))
+  d[names(flags)] <- flags
   d$mt_label <- mt; d$y_label <- y
   d$mt_full <- mt_full; d$y_family <- yp
   d
@@ -93,11 +93,10 @@ site_pair_summary <- function(d, mt_col, y_col, B, seed) {
   shares <- agg[,"delta"]/agg[,"n"]; out$equal_site_y_minus_mt <- mean(shares)
   if (nrow(agg) < 2L || B < 2L) return(out)
   set.seed(seed)
-  weights <- rmultinom(B, size = nrow(agg), prob = rep(1,nrow(agg)))
-  theta <- drop(crossprod(agg[,"delta"], weights)/crossprod(agg[,"n"], weights))
-  ci <- unname(quantile(theta,c(.025,.975)))
+  weights <- site_bootstrap_weights(nrow(agg), B)
+  ci <- site_ratio_interval(agg[,"delta"], agg[,"n"], weights=weights)
   out$cluster_ci_low <- ci[1]; out$cluster_ci_high <- ci[2]
-  ci <- unname(quantile(drop(crossprod(shares,weights))/nrow(agg),c(.025,.975)))
+  ci <- percentile_interval(drop(crossprod(shares, weights)) / nrow(agg))
   out$equal_site_ci_low <- ci[1]; out$equal_site_ci_high <- ci[2]
   out
 }
@@ -162,7 +161,7 @@ fit_time <- function(d, marker, adjust, time_form, weighting="individual",
     contrast <- if(time_form=="linear") 1 else c(1,as.numeric(slope_year>=knots))
     ans$slope_per_1000y <- sum(contrast * fit$coefficients[j])
     se <- sqrt(max(0,drop(crossprod(contrast,V[j,j,drop=FALSE] %*% contrast))))
-    w <- qt(.975,G-1)*se
+    w <- qt(ci_probs[2],G-1)*se
     ans$slope_ci_low <- ans$slope_per_1000y-w; ans$slope_ci_high <- ans$slope_per_1000y+w
   }
   if(is.na(ans$p_any_time)) ans$reason <- "cluster covariance singular"
@@ -191,19 +190,10 @@ named_lineages <- function(d,cohorts) {
   for(region in names(cohorts)) for(k in 1:8) {
     u <- d[cohorts[[region]],,drop=FALSE]; u <- u[u$b==k,,drop=FALSE]
     for(key in c("U4","U5","U7","R1a","R1b","R2")) {
-      if(startsWith(key,"U")) {
-        called <- is_true(u$mt_called)
-        fam <- u$mt_full
-        hit <- grepl(paste0("^",key,"([^0-9]|$)"),fam)
-        # An unresolved U call cannot decide membership of U4/U5/U7.
-        known <- !is.na(u$mt_set) & !(u$mt_label=="U" & !grepl("^U[0-9]",fam))
-      } else {
-        called <- is_true(u$y_called)
-        fam <- u$y_family
-        hit <- grepl(paste0("^",toupper(key),"([^0-9]|$)"),fam)
-        known <- if(key=="R2") !is.na(u$y_with_q) &
-          !(u$y_label=="R" & !grepl("^R[0-9]",fam)) else !is.na(u$y_r1ab)
-      }
+      called <- is_true(if (startsWith(key, "U")) u$mt_called else u$y_called)
+      values <- named_lineage_membership(u, key)
+      known <- !is.na(values)
+      hit <- known & values == 1L
       rows[[length(rows)+1L]] <- data.frame(region,period=paste0("B",k),lineage=key,
         records=nrow(u),calls=sum(called),classifiable=sum(known),count=sum(hit & known),
         fraction=fraction(sum(hit & known),sum(known)),sites=length(unique(u$site[known])),
@@ -223,7 +213,7 @@ run_review <- function(input, out, source=NULL, B=9999L, seed=20261201L, enrichm
   d <- prepare_records(coded,s)
   if (!is.null(enrichment)) d$mode <- "source_plus_eligible_published_mt"
   cohorts <- list(five_countries=seq_len(nrow(d)),
-                  Kazakhstan_Kyrgyzstan=which(d$country %in% c("Kazakhstan","Kyrgyzstan")))
+                  Kazakhstan_Kyrgyzstan=which(d$country %in% rule_set("north")))
   periods <- list(B1_3=1:3,B3=3L,B4_8=4:8,B4_5=4:5,B6_8=6:8,B8=8L)
   bins <- c(setNames(as.list(1:8),paste0("B",1:8)),periods[c("B1_3","B4_8","B4_5","B6_8")])
   markers <- c("mt_set",if (!is.null(s)) "mt_expanded","y_with_q","y_without_q","y_r1ab")
@@ -273,9 +263,9 @@ run_review <- function(input, out, source=NULL, B=9999L, seed=20261201L, enrichm
     }
     for(subset in c("all","direct","context_or_other")) {
       u <- if(subset=="all") g else if(subset=="direct") g[is_true(g$direct_date),] else g[!is_true(g$direct_date),]
-      inner <- c(-2500,-1800,-900,-200,301,651,1001)
+      inner <- period_starts[-1L]
       if (!is.null(s)) for(edge in c("internal","plus_window_edges")) {
-        cuts <- if(edge=="internal") inner else c(-3500,inner,1501)
+        cuts <- if(edge=="internal") inner else c(period_starts, period_last_year + 1L)
         bounds <- display_bounds(u$date_display)
         good <- complete.cases(bounds)
         cross <- apply(bounds[good,,drop=FALSE],1L,function(x) any(x[1]<cuts & x[2]>=cuts))
@@ -284,7 +274,7 @@ run_review <- function(input, out, source=NULL, B=9999L, seed=20261201L, enrichm
                 intervals_crossing=sum(cross),fraction=fraction(sum(cross),sum(good))))
       }
       for(mult in c(1,1.96,2)) for(edge in c("internal","plus_window_edges")) {
-        cuts <- if(edge=="internal") inner else c(-3500,inner,1501)
+        cuts <- if(edge=="internal") inner else c(period_starts, period_last_year + 1L)
         lo <- u$year-mult*u$date_sd_bp; hi <- u$year+mult*u$date_sd_bp
         ok <- is.finite(lo)&is.finite(hi)&u$date_sd_bp>=0
         cross <- vapply(seq_along(lo),function(i) if(!ok[i]) NA else any(lo[i]<cuts & hi[i]>=cuts),logical(1))

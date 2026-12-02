@@ -18,12 +18,14 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SHA = "98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c"
+SNAPSHOT_SHA = "94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5"
+ANALYSIS_SHA = "b44a77b180d47c3b664105562f4bc8ffabc34f863c3fcf131eea8412787a06d6"
 CODED_SHA = "692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3"
 CATALOGUE_SHA = "59e5bb369046cc59f9ab10502d36c56b42b0e5c66070b785261da4f0fbe394a5"
 CATALOGUE_MEMBER = "03_Historical_Diagnostics/inputs/aadr_primary_analysis_catalogue.csv"
 MISSING = {"", "..", "na", "n/a", "unknown", "unassigned", "nan", "-"}
 COUNTRIES = {"Kazakhstan", "Kyrgyzstan", "Tajikistan", "Turkmenistan", "Uzbekistan"}
-BASAL = {"BT", "CT", "CF", "F", "GHIJK", "HIJK", "IJK", "IJ", "K", "K2", "K2B"}
+BASAL = {"A1", "BT", "CT", "CF", "F", "GHIJK", "HIJK", "IJK", "IJ", "K", "K2", "K2B"}
 
 
 def valid(s):
@@ -98,6 +100,30 @@ def y_placement_status(call, isogg):
     if "*" in str(isogg) or "*" in call:
         return "source_star"
     return "as_reported"
+
+
+def location_fields(iid, site, latitude, longitude):
+    """Retain the rounded catalogue point alongside its spatial-analysis decision."""
+    status = "aadr_rounded" if latitude and longitude else "missing"
+    note = ""
+    analytic_lat, analytic_lon = latitude, longitude
+    if site == "SITE0103":
+        if latitude or longitude:
+            raise ValueError("Recheck the Boz-Barmak proxy against the new source coordinates")
+        # Four kilometres southeast of Balykchy, rounded to the catalogue grid.
+        # Source and derivation are documented in README.md.
+        analytic_lat, analytic_lon = "42.4", "76.2"
+        status = "approximate_from_locality"
+        note = "Site estimate from the published distance and direction from Balykchy; no burial GPS."
+    elif iid == "DA56":
+        if (latitude, longitude) != ("43.1", "68.2"):
+            raise ValueError("Recheck the DA56 locality discrepancy against the new source coordinates")
+        analytic_lat, analytic_lon = "", ""
+        status = "conflicting_locality"
+        note = "AADR: Utrabat; the burial is identified as Keden K63 in the published-data crosswalk. Excluded from spatial analyses."
+    return dict(latitude_0_1deg=analytic_lat, longitude_0_1deg=analytic_lon,
+                aadr_latitude_0_1deg=latitude, aadr_longitude_0_1deg=longitude,
+                coordinate_status=status, locality_note=note)
 
 
 def outlier(group):
@@ -190,7 +216,7 @@ def build(aadr_path, archive, dest):
           "group_id":meta["Group ID"],"analysis_bin":f["analysis_bin"],"molecular_sex":f["molecular_sex"],
           "direct_date":f["direct_date"],"date_bp":f["date_bp"],"date_sd_bp":f["date_sd_bp"],
           "date_display":valid(meta[pick_column(fields,"Full Date")]),
-          "latitude_0_1deg":f["latitude_0_1deg"],"longitude_0_1deg":f["longitude_0_1deg"],
+          **location_fields(iid, site, f["latitude_0_1deg"], f["longitude_0_1deg"]),
           "strict_qc":f["strict_qc"],"kin_representative_mt":f["kin_representative_mt"],
           "kin_representative_y":f["kin_representative_y"],
           "population_outlier":flag,"mt_reported":mt,"mt_macro":mt_macro,"mt_subclade":mt_sub,
@@ -209,6 +235,9 @@ def build(aadr_path, archive, dest):
                            "n_individuals":len(selected)})
     write_rows(dest/"study_sources.csv",study_rows)
     stats = {"n_individuals":len(rows),"n_sites":len(sites),"n_studies":len(studies),
+             "spatial_people":sum(bool(r["latitude_0_1deg"]) for r in rows),
+             "approximate_site_coordinates":sum(r["coordinate_status"]=="approximate_from_locality" for r in rows),
+             "conflicting_locality":sum(r["coordinate_status"]=="conflicting_locality" for r in rows),
              "mt_called":sum(bool(r["mt_reported"]) for r in rows),
              "y_called":sum(bool(r["y_reported"]) for r in rows),
              "alternative_mt_representation":sum(bool(r["mt_reported"]) and r["mt_call_genetic_id"]!=r["genetic_id"] for r in rows),
@@ -221,8 +250,11 @@ def build(aadr_path, archive, dest):
     manifest={"source":"AADR v66.p1 2M annotation, Harvard Dataverse v14.0; CC0 1.0",
               "source_doi":"10.7910/DVN/FFIDCW","datafile":13994518,
               "source_sha256":SOURCE_SHA,"source_bytes":len(raw_bytes),"coded_sha256":CODED_SHA,
-              "result_sha256":hashlib.sha256((dest/"source_lineages.csv").read_bytes()).hexdigest(),
+              "published_snapshot_sha256":SNAPSHOT_SHA,
+              "analysis_catalogue_sha256":hashlib.sha256((dest/"source_lineages.csv").read_bytes()).hexdigest(),
               **stats}
+    if manifest["analysis_catalogue_sha256"] != ANALYSIS_SHA:
+        raise ValueError("Exact AADR rebuild differs from the analytical catalogue")
     (dest/"source_manifest.json").write_bytes((json.dumps(manifest,indent=2)+"\n").encode())
     print(json.dumps(manifest,indent=2))
 

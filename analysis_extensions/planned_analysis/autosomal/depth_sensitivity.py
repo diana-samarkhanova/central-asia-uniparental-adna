@@ -1,16 +1,15 @@
 """Compare lineage frequencies before and after requiring a named haplogroup stem."""
 import argparse
 import csv
-import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
-MATERNAL = set("ABCDFGYZ")
-PATERNAL = set("CDNOQ")
-REGION = {"Kazakhstan", "Kyrgyzstan"}
-ANCESTRAL_Y = {"F", "K", "P"}
-EARLY = ("B1", "B2", "B3")
-LATE = ("B4", "B5", "B6", "B7", "B8")
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from analysis.lineage_rules import (
+    EARLY, LATE, MT8 as MATERNAL, Y5 as PATERNAL, NORTH as REGION,
+    eligible_y, named_mt, named_y, r1ab_membership, standardized_stems,
+)
 
 
 def read(path, delimiter=","):
@@ -28,22 +27,7 @@ def write(path, rows):
 
 
 def standardized_depth(row):
-    # The catalogue reconciles the reported call and the ISOGG label. A
-    # conflicting Y label or a terminal SNP alone cannot establish this stem.
-    mt = row["mt_subclade"]
-    y = row["y_subclade"]
-    mt_match = re.fullmatch(r"(HV|[A-Z])[0-9]+", mt)
-    y_match = re.fullmatch(r"([A-T])[0-9]+[a-z]", y)
-    return (mt if mt_match and mt_match[1] == row["mt_macro"] else "",
-            y if y_match and y_match[1] == row["y_macro"] else "")
-
-
-def named_mt(row):
-    return re.fullmatch(r"HV|[A-Z]", row["mt_macro"]) is not None
-
-
-def named_y(row):
-    return re.fullmatch(r"[A-T]", row["y_macro"]) is not None
+    return standardized_stems(row["mt_macro"], row["y_macro"], row["mt_subclade"], row["y_subclade"])
 
 
 def pct(count, total):
@@ -58,17 +42,17 @@ def depth_by_study(rows):
     for (study_key, publication), people in sorted(by_study.items()):
         source_depth.append(dict(
             study_key=study_key, study=publication, people=len(people),
-            mt_named=sum(named_mt(row) for row in people),
+            mt_named=sum(named_mt(row["mt_macro"]) for row in people),
             mt_stem_resolved=sum(bool(row["mt_stem"]) for row in people),
-            y_named=sum(named_y(row) for row in people),
+            y_named=sum(named_y(row["y_macro"]) for row in people),
             y_stem_resolved=sum(bool(row["y_stem"]) for row in people),
         ))
     return source_depth
 
 
 def frequencies(people, period, rule):
-    mt_calls = [row for row in people if named_mt(row)]
-    y_calls = [row for row in people if named_y(row) and row["y_macro"] not in ANCESTRAL_Y]
+    mt_calls = [row for row in people if named_mt(row["mt_macro"])]
+    y_calls = [row for row in people if eligible_y(row["y_macro"], row["y_subclade"])]
     if rule == "explicit_stem":
         mt_calls = [row for row in mt_calls if row["mt_stem"]]
         y_calls = [row for row in y_calls if row["y_stem"]]
@@ -79,9 +63,9 @@ def frequencies(people, period, rule):
                   if row["molecular_sex"] == "M" and row["individual_id"] in mt_ids]
     mt8 = sum(row["mt_macro"] in MATERNAL for row in mt_calls)
     # R and R1 resolve the macrogroup for H2, but cannot distinguish R1a/b from other R.
-    r1ab_calls = [row for row in y_calls if row["y_macro"] != "R" or
-                  (row["y_subclade"] != "R1" and re.fullmatch(r"R[0-9]+[a-z]?", row["y_subclade"]))]
-    r1ab = sum(row["y_macro"] == "R" and row["y_subclade"] in {"R1a", "R1b"} for row in r1ab_calls)
+    classified_r = [r1ab_membership(row["y_macro"], row["y_subclade"]) for row in y_calls]
+    r1ab_calls = [member for member in classified_r if member is not None]
+    r1ab = sum(r1ab_calls)
     paired_mt8 = sum(row["mt_macro"] in MATERNAL for row in paired_men)
     paired_y = sum(row["y_macro"] in PATERNAL for row in paired_men)
     return dict(
