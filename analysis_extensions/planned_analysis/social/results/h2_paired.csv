@@ -1,0 +1,289 @@
+cohort,window,comparison,eligible_male_records,paired_men,sites,both,mt_only,y_only,neither,mt_hits,y_hits,delta,ci_low,ci_high,reason
+AADR,B1,CDNOQ,8,8,3,1,0,3,4,1,4,0.375,0.0,0.5,
+AADR,B1,CDNO,8,8,3,0,1,1,6,1,1,0.0,-0.2,0.5,
+AADR,B1,not_seen_macro,8,8,3,0,0,0,8,0,0,0.0,0.0,0.0,
+AADR,B1,not_seen_subclade,8,6,3,0,0,0,6,0,0,0.0,0.0,0.0,
+AADR,B2,CDNOQ,7,7,5,0,0,5,2,0,5,0.7142857142857143,0.4,1.0,
+AADR,B2,CDNO,7,7,5,0,0,4,3,0,4,0.5714285714285714,0.125,1.0,
+AADR,B2,not_seen_macro,7,7,5,0,0,0,7,0,0,0.0,0.0,0.0,
+AADR,B2,not_seen_subclade,7,3,2,0,0,0,3,0,0,0.0,0.0,0.0,
+AADR,B3,CDNOQ,36,33,14,1,2,1,29,3,2,-0.030303030303030304,-0.10526315789473684,0.0,
+AADR,B3,CDNO,36,33,14,0,3,0,30,3,0,-0.09090909090909091,-0.1935483870967742,0.0,
+AADR,B3,not_seen_macro,36,33,14,0,0,0,33,0,0,0.0,0.0,0.0,
+AADR,B3,not_seen_subclade,36,33,14,0,0,0,33,0,0,0.0,0.0,0.0,
+AADR,B4,CDNOQ,51,43,33,4,12,6,21,16,10,-0.13953488372093023,-0.3181818181818182,0.04449494949494876,
+AADR,B4,CDNO,51,43,33,0,16,2,25,16,2,-0.32558139534883723,-0.5121951219512195,-0.16279069767441862,
+AADR,B4,not_seen_macro,51,43,33,0,4,2,37,4,2,-0.046511627906976744,-0.1388888888888889,0.045454545454545456,
+AADR,B4,not_seen_subclade,51,38,31,3,8,1,26,11,4,-0.18421052631578946,-0.3157894736842105,-0.05263157894736842,
+AADR,B5,CDNOQ,25,22,15,3,7,3,9,10,6,-0.18181818181818182,-0.47368421052631576,0.08,
+AADR,B5,CDNO,25,22,15,0,10,1,11,10,1,-0.4090909090909091,-0.65,-0.14788359788360173,
+AADR,B5,not_seen_macro,25,22,15,1,4,3,14,5,4,-0.045454545454545456,-0.3030961791831357,0.21739130434782608,
+AADR,B5,not_seen_subclade,25,22,15,3,7,2,10,10,5,-0.22727272727272727,-0.45454545454545453,0.05,
+AADR,B6,CDNOQ,23,22,13,8,5,3,6,13,11,-0.09090909090909091,-0.35,0.10714285714285714,
+AADR,B6,CDNO,23,22,13,2,11,0,9,13,2,-0.5,-0.75,-0.2777777777777778,
+AADR,B6,not_seen_macro,23,22,13,0,4,4,14,4,4,0.0,-0.3157894736842105,0.2727272727272727,
+AADR,B6,not_seen_subclade,23,20,13,5,3,6,6,8,11,0.15,-0.125,0.45,
+AADR,B7,CDNOQ,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-1.0,-0.5,
+AADR,B7,CDNO,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-1.0,-0.5,
+AADR,B7,not_seen_macro,13,13,9,0,4,0,9,4,0,-0.3076923076923077,-0.6363636363636364,-0.07142857142857142,
+AADR,B7,not_seen_subclade,13,10,8,0,6,0,4,6,0,-0.6,-0.8888888888888888,-0.3,
+AADR,B8,CDNOQ,8,7,6,3,2,1,1,5,4,-0.14285714285714285,-0.6666666666666666,0.3333333333333333,
+AADR,B8,CDNO,8,7,6,3,2,0,2,5,3,-0.2857142857142857,-0.6666666666666666,0.0,
+AADR,B8,not_seen_macro,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+AADR,B8,not_seen_subclade,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+AADR,B1-3,CDNOQ,51,48,21,2,2,9,35,4,11,0.14583333333333334,0.02127659574468085,0.3023255813953488,
+AADR,B1-3,CDNO,51,48,21,0,4,5,39,4,5,0.020833333333333332,-0.1,0.18421052631578946,
+AADR,B1-3,not_seen_macro,51,48,21,0,0,0,48,0,0,0.0,0.0,0.0,
+AADR,B1-3,not_seen_subclade,51,42,18,0,0,0,42,0,0,0.0,0.0,0.0,
+AADR,B4-8,CDNOQ,120,107,65,19,36,13,39,55,32,-0.21495327102803738,-0.35353535353535354,-0.088,
+AADR,B4-8,CDNO,120,107,65,6,49,3,49,55,9,-0.42990654205607476,-0.5480769230769231,-0.30906846240179603,
+AADR,B4-8,not_seen_macro,120,107,65,2,19,9,77,21,11,-0.09345794392523364,-0.2,0.01755162241887894,
+AADR,B4-8,not_seen_subclade,120,97,62,12,27,9,49,39,21,-0.18556701030927836,-0.29671961701664673,-0.08163265306122448,
+AADR,B6-8,CDNOQ,44,42,25,12,17,4,9,29,16,-0.30952380952380953,-0.5294717887154862,-0.09090909090909091,
+AADR,B6-8,CDNO,44,42,25,6,23,0,13,29,6,-0.5476190476190477,-0.7105263157894737,-0.375,
+AADR,B6-8,not_seen_macro,44,42,25,1,11,4,26,12,5,-0.16666666666666666,-0.37142857142857144,0.019230769230769232,
+AADR,B6-8,not_seen_subclade,44,37,24,6,12,6,13,18,12,-0.16216216216216217,-0.3939393939393939,0.05714285714285714,
+AADR,all,CDNOQ,171,155,84,21,38,22,74,59,43,-0.1032258064516129,-0.21519426863572433,0.0,
+AADR,all,CDNO,171,155,84,6,53,8,88,59,14,-0.2903225806451613,-0.3970688960515713,-0.18181818181818182,
+AADR,all,not_seen_macro,171,155,84,2,19,9,125,21,11,-0.06451612903225806,-0.1411764705882353,0.012426242236024787,
+AADR,all,not_seen_subclade,171,139,79,12,27,9,91,39,21,-0.12949640287769784,-0.2109375,-0.05660377358490566,
+same_people_recovered,B1,CDNOQ,8,8,3,1,0,3,4,1,4,0.375,0.0,0.5,
+same_people_recovered,B1,CDNO,8,8,3,0,1,1,6,1,1,0.0,-0.2,0.5,
+same_people_recovered,B1,not_seen_macro,8,8,3,0,0,0,8,0,0,0.0,0.0,0.0,
+same_people_recovered,B1,not_seen_subclade,8,6,3,0,0,0,6,0,0,0.0,0.0,0.0,
+same_people_recovered,B2,CDNOQ,7,7,5,0,0,5,2,0,5,0.7142857142857143,0.4,1.0,
+same_people_recovered,B2,CDNO,7,7,5,0,0,4,3,0,4,0.5714285714285714,0.125,1.0,
+same_people_recovered,B2,not_seen_macro,7,7,5,0,0,0,7,0,0,0.0,0.0,0.0,
+same_people_recovered,B2,not_seen_subclade,7,3,2,0,0,0,3,0,0,0.0,0.0,0.0,
+same_people_recovered,B3,CDNOQ,36,33,14,1,2,1,29,3,2,-0.030303030303030304,-0.10714285714285714,0.0,
+same_people_recovered,B3,CDNO,36,33,14,0,3,0,30,3,0,-0.09090909090909091,-0.2,0.0,
+same_people_recovered,B3,not_seen_macro,36,33,14,0,0,0,33,0,0,0.0,0.0,0.0,
+same_people_recovered,B3,not_seen_subclade,36,33,14,0,0,0,33,0,0,0.0,0.0,0.0,
+same_people_recovered,B4,CDNOQ,51,46,34,4,12,6,24,16,10,-0.13043478260869565,-0.3023255813953488,0.0392156862745098,
+same_people_recovered,B4,CDNO,51,46,34,0,16,2,28,16,2,-0.30434782608695654,-0.4762445887445887,-0.1509433962264151,
+same_people_recovered,B4,not_seen_macro,51,46,34,0,4,2,40,4,2,-0.043478260869565216,-0.13043478260869565,0.0425531914893617,
+same_people_recovered,B4,not_seen_subclade,51,41,32,3,8,1,29,11,4,-0.17073170731707318,-0.3,-0.047619047619047616,
+same_people_recovered,B5,CDNOQ,30,27,15,6,8,3,10,14,9,-0.18518518518518517,-0.45,0.0,
+same_people_recovered,B5,CDNO,30,27,15,1,13,1,12,14,2,-0.4444444444444444,-0.6363636363636364,-0.17857142857142858,
+same_people_recovered,B5,not_seen_macro,30,27,15,1,6,4,16,7,5,-0.07407407407407407,-0.2777777777777778,0.20833333333333334,
+same_people_recovered,B5,not_seen_subclade,30,26,15,4,7,4,11,11,8,-0.11538461538461539,-0.38113553113553106,0.11434065934065854,
+same_people_recovered,B6,CDNOQ,23,22,13,8,5,3,6,13,11,-0.09090909090909091,-0.3333333333333333,0.10344827586206896,
+same_people_recovered,B6,CDNO,23,22,13,2,11,0,9,13,2,-0.5,-0.75,-0.2777777777777778,
+same_people_recovered,B6,not_seen_macro,23,22,13,0,4,4,14,4,4,0.0,-0.3125,0.2727272727272727,
+same_people_recovered,B6,not_seen_subclade,23,20,13,5,3,6,6,8,11,0.15,-0.125,0.45,
+same_people_recovered,B7,CDNOQ,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-0.9473684210526315,-0.5,
+same_people_recovered,B7,CDNO,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-0.9473684210526315,-0.5,
+same_people_recovered,B7,not_seen_macro,13,13,9,0,4,0,9,4,0,-0.3076923076923077,-0.6153846153846154,-0.07692307692307693,
+same_people_recovered,B7,not_seen_subclade,13,10,8,0,6,0,4,6,0,-0.6,-0.8888888888888888,-0.3076923076923077,
+same_people_recovered,B8,CDNOQ,8,7,6,3,2,1,1,5,4,-0.14285714285714285,-0.6666666666666666,0.3333333333333333,
+same_people_recovered,B8,CDNO,8,7,6,3,2,0,2,5,3,-0.2857142857142857,-0.6666666666666666,0.0,
+same_people_recovered,B8,not_seen_macro,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+same_people_recovered,B8,not_seen_subclade,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+same_people_recovered,B1-3,CDNOQ,51,48,21,2,2,9,35,4,11,0.14583333333333334,0.02127659574468085,0.3,
+same_people_recovered,B1-3,CDNO,51,48,21,0,4,5,39,4,5,0.020833333333333332,-0.1,0.18181818181818182,
+same_people_recovered,B1-3,not_seen_macro,51,48,21,0,0,0,48,0,0,0.0,0.0,0.0,
+same_people_recovered,B1-3,not_seen_subclade,51,42,18,0,0,0,42,0,0,0.0,0.0,0.0,
+same_people_recovered,B4-8,CDNOQ,125,115,66,22,37,13,43,59,35,-0.20869565217391303,-0.33980582524271846,-0.09209183673469407,
+same_people_recovered,B4-8,CDNO,125,115,66,7,52,3,53,59,10,-0.4260869565217391,-0.540016129032258,-0.3076620230163542,
+same_people_recovered,B4-8,not_seen_macro,125,115,66,2,21,10,82,23,12,-0.09565217391304348,-0.1958762886597938,0.008853508217446213,
+same_people_recovered,B4-8,not_seen_subclade,125,104,63,13,27,11,53,40,24,-0.15384615384615385,-0.27452057746175396,-0.05042016806722689,
+same_people_recovered,B6-8,CDNOQ,44,42,25,12,17,4,9,29,16,-0.30952380952380953,-0.5365853658536586,-0.0851063829787234,
+same_people_recovered,B6-8,CDNO,44,42,25,6,23,0,13,29,6,-0.5476190476190477,-0.7105263157894737,-0.38,
+same_people_recovered,B6-8,not_seen_macro,44,42,25,1,11,4,26,12,5,-0.16666666666666666,-0.3684210526315789,0.0,
+same_people_recovered,B6-8,not_seen_subclade,44,37,24,6,12,6,13,18,12,-0.16216216216216217,-0.3888888888888889,0.05714285714285714,
+same_people_recovered,all,CDNOQ,176,163,85,24,39,22,78,63,46,-0.10429447852760736,-0.20980794567751088,-0.005423460144927701,
+same_people_recovered,all,CDNO,176,163,85,7,56,8,92,63,15,-0.294478527607362,-0.401411020869744,-0.18181818181818182,
+same_people_recovered,all,not_seen_macro,176,163,85,2,21,10,130,23,12,-0.06748466257668712,-0.1388888888888889,0.011428571428571429,
+same_people_recovered,all,not_seen_subclade,176,146,80,13,27,11,95,40,24,-0.1095890410958904,-0.19083969465648856,-0.03622751877073518,
+external_only,B1,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B1,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B1,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B1,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B2,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B2,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B2,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B2,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B3,CDNOQ,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_only,B3,CDNO,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_only,B3,not_seen_macro,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_only,B3,not_seen_subclade,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_only,B4,CDNOQ,26,22,7,6,2,3,11,8,9,0.045454545454545456,-0.18518518518518517,0.25,
+external_only,B4,CDNO,26,22,7,0,8,1,13,8,1,-0.3181818181818182,-0.5789473684210527,-0.14814814814814814,
+external_only,B4,not_seen_macro,26,22,7,0,4,0,18,4,0,-0.18181818181818182,-0.4117647058823529,-0.045454545454545456,
+external_only,B4,not_seen_subclade,26,21,7,2,7,1,11,9,3,-0.2857142857142857,-0.5,-0.09090909090909091,
+external_only,B5,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B5,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B5,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B5,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B7,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B7,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B7,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B7,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B8,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B8,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B8,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B8,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B1-3,CDNOQ,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_only,B1-3,CDNO,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_only,B1-3,not_seen_macro,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_only,B1-3,not_seen_subclade,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_only,B4-8,CDNOQ,26,22,7,6,2,3,11,8,9,0.045454545454545456,-0.18518518518518517,0.25,
+external_only,B4-8,CDNO,26,22,7,0,8,1,13,8,1,-0.3181818181818182,-0.5714285714285714,-0.15,
+external_only,B4-8,not_seen_macro,26,22,7,0,4,0,18,4,0,-0.18181818181818182,-0.4,-0.045454545454545456,
+external_only,B4-8,not_seen_subclade,26,21,7,2,7,1,11,9,3,-0.2857142857142857,-0.5,-0.09090909090909091,
+external_only,B6-8,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6-8,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6-8,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,B6-8,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_only,all,CDNOQ,33,27,8,6,2,4,15,8,10,0.07407407407407407,-0.13043478260869565,0.23809523809523808,
+external_only,all,CDNO,33,27,8,0,8,1,18,8,1,-0.25925925925925924,-0.4815453384418901,-0.10344827586206896,
+external_only,all,not_seen_macro,33,27,8,0,4,0,23,4,0,-0.14814814814814814,-0.3333333333333333,-0.03333333333333333,
+external_only,all,not_seen_subclade,33,26,8,2,7,2,15,9,4,-0.19230769230769232,-0.42857142857142855,0.043478260869565216,
+external_minus_overlap,B1,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B1,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B1,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B1,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B2,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B2,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B2,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B2,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B3,CDNOQ,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_minus_overlap,B3,CDNO,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_minus_overlap,B3,not_seen_macro,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_minus_overlap,B3,not_seen_subclade,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_minus_overlap,B4,CDNOQ,25,21,7,6,2,3,10,8,9,0.047619047619047616,-0.18518518518518517,0.2727272727272727,
+external_minus_overlap,B4,CDNO,25,21,7,0,8,1,12,8,1,-0.3333333333333333,-0.5789473684210527,-0.16666666666666666,
+external_minus_overlap,B4,not_seen_macro,25,21,7,0,4,0,17,4,0,-0.19047619047619047,-0.4117647058823529,-0.05,
+external_minus_overlap,B4,not_seen_subclade,25,20,7,2,6,1,11,8,3,-0.25,-0.5,0.0625,
+external_minus_overlap,B5,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B5,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B5,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B5,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B7,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B7,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B7,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B7,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B8,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B8,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B8,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B8,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B1-3,CDNOQ,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_minus_overlap,B1-3,CDNO,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_minus_overlap,B1-3,not_seen_macro,7,5,2,0,0,0,5,0,0,0.0,0.0,0.0,
+external_minus_overlap,B1-3,not_seen_subclade,7,5,2,0,0,1,4,0,1,0.2,0.0,0.25,
+external_minus_overlap,B4-8,CDNOQ,25,21,7,6,2,3,10,8,9,0.047619047619047616,-0.1875,0.2777777777777778,
+external_minus_overlap,B4-8,CDNO,25,21,7,0,8,1,12,8,1,-0.3333333333333333,-0.5789473684210527,-0.16666666666666666,
+external_minus_overlap,B4-8,not_seen_macro,25,21,7,0,4,0,17,4,0,-0.19047619047619047,-0.4117647058823529,-0.05,
+external_minus_overlap,B4-8,not_seen_subclade,25,20,7,2,6,1,11,8,3,-0.25,-0.5,0.06666666666666667,
+external_minus_overlap,B6-8,CDNOQ,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6-8,CDNO,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6-8,not_seen_macro,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,B6-8,not_seen_subclade,0,0,0,0,0,0,0,0,0,,,,no classifiable pairs
+external_minus_overlap,all,CDNOQ,32,26,8,6,2,4,14,8,10,0.07692307692307693,-0.13043478260869565,0.25,
+external_minus_overlap,all,CDNO,32,26,8,0,8,1,17,8,1,-0.2692307692307692,-0.5,-0.1111111111111111,
+external_minus_overlap,all,not_seen_macro,32,26,8,0,4,0,22,4,0,-0.15384615384615385,-0.34615384615384615,-0.03571428571428571,
+external_minus_overlap,all,not_seen_subclade,32,25,8,2,6,2,15,8,4,-0.16,-0.4090909090909091,0.125,
+combined,B1,CDNOQ,8,8,3,1,0,3,4,1,4,0.375,0.0,0.5,
+combined,B1,CDNO,8,8,3,0,1,1,6,1,1,0.0,-0.2,0.5,
+combined,B1,not_seen_macro,8,8,3,0,0,0,8,0,0,0.0,0.0,0.0,
+combined,B1,not_seen_subclade,8,6,3,0,0,0,6,0,0,0.0,0.0,0.0,
+combined,B2,CDNOQ,7,7,5,0,0,5,2,0,5,0.7142857142857143,0.3729166666666674,1.0,
+combined,B2,CDNO,7,7,5,0,0,4,3,0,4,0.5714285714285714,0.14285714285714285,1.0,
+combined,B2,not_seen_macro,7,7,5,0,0,0,7,0,0,0.0,0.0,0.0,
+combined,B2,not_seen_subclade,7,3,2,0,0,0,3,0,0,0.0,0.0,0.0,
+combined,B3,CDNOQ,43,38,16,1,2,2,33,3,3,0.0,-0.08163265306122448,0.06976744186046512,
+combined,B3,CDNO,43,38,16,0,3,0,35,3,0,-0.07894736842105263,-0.17142857142857143,0.0,
+combined,B3,not_seen_macro,43,38,16,0,0,0,38,0,0,0.0,0.0,0.0,
+combined,B3,not_seen_subclade,43,38,16,0,0,1,37,0,1,0.02631578947368421,0.0,0.08163265306122448,
+combined,B4,CDNOQ,77,68,38,10,14,9,35,24,19,-0.07352941176470588,-0.22727272727272727,0.060259218692953365,
+combined,B4,CDNO,77,68,38,0,24,3,41,24,3,-0.3088235294117647,-0.4603174603174603,-0.18309859154929578,
+combined,B4,not_seen_macro,77,68,38,0,8,2,58,8,2,-0.08823529411764706,-0.18518518518518517,0.0,
+combined,B4,not_seen_subclade,77,62,36,5,15,2,40,20,7,-0.20967741935483872,-0.3225806451612903,-0.08928571428571429,
+combined,B5,CDNOQ,30,27,15,6,8,3,10,14,9,-0.18518518518518517,-0.4644047619047619,0.0,
+combined,B5,CDNO,30,27,15,1,13,1,12,14,2,-0.4444444444444444,-0.6428571428571429,-0.19047619047619047,
+combined,B5,not_seen_macro,30,27,15,1,6,4,16,7,5,-0.07407407407407407,-0.28,0.21052631578947367,
+combined,B5,not_seen_subclade,30,26,15,4,7,4,11,11,8,-0.11538461538461539,-0.39285714285714285,0.125,
+combined,B6,CDNOQ,23,22,13,8,5,3,6,13,11,-0.09090909090909091,-0.35,0.10344827586206896,
+combined,B6,CDNO,23,22,13,2,11,0,9,13,2,-0.5,-0.75,-0.2777777777777778,
+combined,B6,not_seen_macro,23,22,13,0,4,4,14,4,4,0.0,-0.3157894736842105,0.2727272727272727,
+combined,B6,not_seen_subclade,23,20,13,5,3,6,6,8,11,0.15,-0.125,0.4444444444444444,
+combined,B7,CDNOQ,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-1.0,-0.5,
+combined,B7,CDNO,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-1.0,-0.5,
+combined,B7,not_seen_macro,13,13,9,0,4,0,9,4,0,-0.3076923076923077,-0.6363636363636364,-0.07142857142857142,
+combined,B7,not_seen_subclade,13,10,8,0,6,0,4,6,0,-0.6,-0.8888888888888888,-0.3,
+combined,B8,CDNOQ,8,7,6,3,2,1,1,5,4,-0.14285714285714285,-0.6666666666666666,0.3333333333333333,
+combined,B8,CDNO,8,7,6,3,2,0,2,5,3,-0.2857142857142857,-0.6666666666666666,0.0,
+combined,B8,not_seen_macro,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+combined,B8,not_seen_subclade,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+combined,B1-3,CDNOQ,58,53,23,2,2,10,39,4,12,0.1509433962264151,0.03445353594389247,0.28846153846153844,
+combined,B1-3,CDNO,58,53,23,0,4,5,44,4,5,0.018867924528301886,-0.09375,0.1702127659574468,
+combined,B1-3,not_seen_macro,58,53,23,0,0,0,53,0,0,0.0,0.0,0.0,
+combined,B1-3,not_seen_subclade,58,47,20,0,0,1,46,0,1,0.02127659574468085,0.0,0.06818181818181818,
+combined,B4-8,CDNOQ,151,137,70,28,39,16,54,67,44,-0.1678832116788321,-0.294140446876425,-0.06134343307875306,
+combined,B4-8,CDNO,151,137,70,7,60,4,66,67,11,-0.40875912408759124,-0.5221371021001189,-0.29309795739073147,
+combined,B4-8,not_seen_macro,151,137,70,2,25,10,100,27,12,-0.10948905109489052,-0.2014388489208633,-0.007462686567164179,
+combined,B4-8,not_seen_subclade,151,125,67,15,34,12,64,49,27,-0.176,-0.2698528559842428,-0.08943089430894309,
+combined,B6-8,CDNOQ,44,42,25,12,17,4,9,29,16,-0.30952380952380953,-0.5365853658536586,-0.08333333333333333,
+combined,B6-8,CDNO,44,42,25,6,23,0,13,29,6,-0.5476190476190477,-0.7105263157894737,-0.375,
+combined,B6-8,not_seen_macro,44,42,25,1,11,4,26,12,5,-0.16666666666666666,-0.37142857142857144,0.0,
+combined,B6-8,not_seen_subclade,44,37,24,6,12,6,13,18,12,-0.16216216216216217,-0.3871863799283154,0.06128826530612152,
+combined,all,CDNOQ,209,190,90,30,41,26,93,71,56,-0.07894736842105263,-0.17647058823529413,0.011179496891077141,
+combined,all,CDNO,209,190,90,7,64,9,110,71,16,-0.2894736842105263,-0.39063689720812184,-0.18626929495202343,
+combined,all,not_seen_macro,209,190,90,2,25,10,153,27,12,-0.07894736842105263,-0.14948453608247422,-0.0053461713505518465,
+combined,all,not_seen_subclade,209,172,85,15,34,13,110,49,28,-0.12209302325581395,-0.19161676646706588,-0.055248618784530384,
+combined_minus_overlap,B1,CDNOQ,8,8,3,1,0,3,4,1,4,0.375,0.0,0.5,
+combined_minus_overlap,B1,CDNO,8,8,3,0,1,1,6,1,1,0.0,-0.2,0.5,
+combined_minus_overlap,B1,not_seen_macro,8,8,3,0,0,0,8,0,0,0.0,0.0,0.0,
+combined_minus_overlap,B1,not_seen_subclade,8,6,3,0,0,0,6,0,0,0.0,0.0,0.0,
+combined_minus_overlap,B2,CDNOQ,7,7,5,0,0,5,2,0,5,0.7142857142857143,0.375,1.0,
+combined_minus_overlap,B2,CDNO,7,7,5,0,0,4,3,0,4,0.5714285714285714,0.125,1.0,
+combined_minus_overlap,B2,not_seen_macro,7,7,5,0,0,0,7,0,0,0.0,0.0,0.0,
+combined_minus_overlap,B2,not_seen_subclade,7,3,2,0,0,0,3,0,0,0.0,0.0,0.0,
+combined_minus_overlap,B3,CDNOQ,43,38,16,1,2,2,33,3,3,0.0,-0.08333333333333333,0.07142857142857142,
+combined_minus_overlap,B3,CDNO,43,38,16,0,3,0,35,3,0,-0.07894736842105263,-0.17142857142857143,0.0,
+combined_minus_overlap,B3,not_seen_macro,43,38,16,0,0,0,38,0,0,0.0,0.0,0.0,
+combined_minus_overlap,B3,not_seen_subclade,43,38,16,0,0,1,37,0,1,0.02631578947368421,0.0,0.08163265306122448,
+combined_minus_overlap,B4,CDNOQ,76,67,38,10,14,9,34,24,19,-0.07462686567164178,-0.22580645161290322,0.06153846153846154,
+combined_minus_overlap,B4,CDNO,76,67,38,0,24,3,40,24,3,-0.31343283582089554,-0.4647887323943662,-0.18333333333333332,
+combined_minus_overlap,B4,not_seen_macro,76,67,38,0,8,2,57,8,2,-0.08955223880597014,-0.18842995169082125,0.0,
+combined_minus_overlap,B4,not_seen_subclade,76,61,36,5,14,2,40,19,7,-0.19672131147540983,-0.31666666666666665,-0.07271409749670638,
+combined_minus_overlap,B5,CDNOQ,30,27,15,6,8,3,10,14,9,-0.18518518518518517,-0.45,0.0,
+combined_minus_overlap,B5,CDNO,30,27,15,1,13,1,12,14,2,-0.4444444444444444,-0.6363636363636364,-0.1875,
+combined_minus_overlap,B5,not_seen_macro,30,27,15,1,6,4,16,7,5,-0.07407407407407407,-0.2727272727272727,0.20833333333333334,
+combined_minus_overlap,B5,not_seen_subclade,30,26,15,4,7,4,11,11,8,-0.11538461538461539,-0.38461538461538464,0.13043478260869565,
+combined_minus_overlap,B6,CDNOQ,23,22,13,8,5,3,6,13,11,-0.09090909090909091,-0.3333333333333333,0.10526315789473684,
+combined_minus_overlap,B6,CDNO,23,22,13,2,11,0,9,13,2,-0.5,-0.75,-0.2727272727272727,
+combined_minus_overlap,B6,not_seen_macro,23,22,13,0,4,4,14,4,4,0.0,-0.3157894736842105,0.2777777777777778,
+combined_minus_overlap,B6,not_seen_subclade,23,20,13,5,3,6,6,8,11,0.15,-0.13043478260869565,0.45454545454545453,
+combined_minus_overlap,B7,CDNOQ,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-0.95,-0.5,
+combined_minus_overlap,B7,CDNO,13,13,9,1,10,0,2,11,1,-0.7692307692307693,-0.95,-0.5,
+combined_minus_overlap,B7,not_seen_macro,13,13,9,0,4,0,9,4,0,-0.3076923076923077,-0.6363636363636364,-0.07142857142857142,
+combined_minus_overlap,B7,not_seen_subclade,13,10,8,0,6,0,4,6,0,-0.6,-0.8888888888888888,-0.3,
+combined_minus_overlap,B8,CDNOQ,8,7,6,3,2,1,1,5,4,-0.14285714285714285,-0.6666666666666666,0.3333333333333333,
+combined_minus_overlap,B8,CDNO,8,7,6,3,2,0,2,5,3,-0.2857142857142857,-0.6666666666666666,0.0,
+combined_minus_overlap,B8,not_seen_macro,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+combined_minus_overlap,B8,not_seen_subclade,8,7,6,1,3,0,3,4,1,-0.42857142857142855,-0.7142857142857143,-0.14285714285714285,
+combined_minus_overlap,B1-3,CDNOQ,58,53,23,2,2,10,39,4,12,0.1509433962264151,0.03389830508474576,0.2857142857142857,
+combined_minus_overlap,B1-3,CDNO,58,53,23,0,4,5,44,4,5,0.018867924528301886,-0.08928571428571429,0.16666666666666666,
+combined_minus_overlap,B1-3,not_seen_macro,58,53,23,0,0,0,53,0,0,0.0,0.0,0.0,
+combined_minus_overlap,B1-3,not_seen_subclade,58,47,20,0,0,1,46,0,1,0.02127659574468085,0.0,0.06666666666666667,
+combined_minus_overlap,B4-8,CDNOQ,150,136,70,28,39,16,53,67,44,-0.16911764705882354,-0.29814209436635064,-0.058823529411764705,
+combined_minus_overlap,B4-8,CDNO,150,136,70,7,60,4,65,67,11,-0.4117647058823529,-0.5230820173204279,-0.2962962962962963,
+combined_minus_overlap,B4-8,not_seen_macro,150,136,70,2,25,10,99,27,12,-0.11029411764705882,-0.203394757587702,-0.008264462809917356,
+combined_minus_overlap,B4-8,not_seen_subclade,150,124,67,15,33,12,64,48,27,-0.1693548387096774,-0.2644628099173554,-0.08333333333333333,
+combined_minus_overlap,B6-8,CDNOQ,44,42,25,12,17,4,9,29,16,-0.30952380952380953,-0.5348837209302325,-0.0851063829787234,
+combined_minus_overlap,B6-8,CDNO,44,42,25,6,23,0,13,29,6,-0.5476190476190477,-0.7084429824561403,-0.37777777777777777,
+combined_minus_overlap,B6-8,not_seen_macro,44,42,25,1,11,4,26,12,5,-0.16666666666666666,-0.37142857142857144,0.0,
+combined_minus_overlap,B6-8,not_seen_subclade,44,37,24,6,12,6,13,18,12,-0.16216216216216217,-0.3939393939393939,0.05405405405405406,
+combined_minus_overlap,all,CDNOQ,208,189,90,30,41,26,92,71,56,-0.07936507936507936,-0.1753262140702899,0.011504335551522337,
+combined_minus_overlap,all,CDNO,208,189,90,7,64,9,109,71,16,-0.291005291005291,-0.3948782051282051,-0.1875,
+combined_minus_overlap,all,not_seen_macro,208,189,90,2,25,10,152,27,12,-0.07936507936507936,-0.15169040930979133,-0.005493004263496089,
+combined_minus_overlap,all,not_seen_subclade,208,171,85,15,33,13,110,48,28,-0.11695906432748537,-0.18787878787878787,-0.05084745762711865,

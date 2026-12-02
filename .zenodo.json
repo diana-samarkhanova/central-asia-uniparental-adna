@@ -1,0 +1,9 @@
+{
+  "title": "Central Asian ancient mitochondrial and Y-chromosomal lineages: reproducible analysis software",
+  "upload_type": "software",
+  "creators": [
+    {"name": "Samarkhanova, Diana"}
+  ],
+  "license": "mit",
+  "description": "R and Python software for analysing published ancient maternal and paternal lineages in Central Asia. Includes a dated analysis plan, reproducible analyses and reference results. The MIT license applies to the original analysis software and tests. Data, figures and documentation have separate terms in LICENSES/README.md and THIRD_PARTY_NOTICES.md."
+}

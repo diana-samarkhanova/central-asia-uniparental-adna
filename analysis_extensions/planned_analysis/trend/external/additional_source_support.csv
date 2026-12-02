@@ -1,0 +1,9 @@
+"keep_duplicates","period","publication","sites","mt8","classifiable"
+TRUE,"B3","Ghalichi2026",2,0,2
+TRUE,"B3","Gill2025",1,2,19
+TRUE,"B4","Ghalichi2026",11,20,42
+TRUE,"B4","Rymbekova2026",1,1,2
+FALSE,"B3","Ghalichi2026",2,0,2
+FALSE,"B3","Gill2025",1,2,19
+FALSE,"B4","Ghalichi2026",11,19,40
+FALSE,"B4","Rymbekova2026",1,1,2

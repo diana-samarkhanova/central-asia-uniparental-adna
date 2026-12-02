@@ -53,7 +53,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python analysis/verify_release.py
   reproduce:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     env:
       PYTHONDONTWRITEBYTECODE: "1"
@@ -76,6 +76,8 @@ jobs:
         run: python analysis/reproduce_lineage_review.py --output "$RUNNER_TEMP/lineage-review"
       - name: Rebuild manuscript figures and check their data and sensitivity results
         run: python analysis_extensions/manuscript_revision/reproduce.py --output "$RUNNER_TEMP/manuscript-figures"
+      - name: Refit the dated H1–H3 analyses against their public reference rows
+        run: python analysis_extensions/planned_analysis/reproduce.py --output "$RUNNER_TEMP/planned-analysis"
       - name: Reproduce the historical models and September calibration
         run: python analysis/reproduce.py --mode derived --include-review-revision --output "$RUNNER_TEMP/historical"
       - name: Save comparison reports and diagnostic logs
@@ -88,3 +90,4 @@ jobs:
             ${{ runner.temp }}/historical/logs/*.log
             ${{ runner.temp }}/lineage-review/comparison.json
             ${{ runner.temp }}/lineage-review/*.log
+            ${{ runner.temp }}/planned-analysis/comparison.json
