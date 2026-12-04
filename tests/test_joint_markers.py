@@ -3,7 +3,9 @@ import unittest
 
 import numpy as np
 
-from analysis_extensions.planned_analysis.joint.joint import cell_structure, select_cells, sign_test, structure_stats
+from analysis_extensions.planned_analysis.joint.joint import (
+    cell_structure, plan_rows, select_cells, sign_test, structure_stats, window_change,
+)
 
 
 def men():
@@ -16,6 +18,29 @@ def men():
 
 
 class JointMarkersTests(unittest.TestCase):
+    def test_plan_retains_singletons_for_h2_and_other_countries_for_h3(self):
+        people = men()
+        people.append(dict(people[0], id="single", site="c"))
+        people.extend(dict(r, country="Uzbekistan", id="u" + r["id"]) for r in men())
+        rows = plan_rows({"AADR": people}, draws=99)
+        late = {r["definition"]: r for r in rows if r["window"] == "B4-8"}
+        self.assertEqual(late["CDNOQ"]["paired_men"], 5)
+        self.assertEqual(late["CDNO"]["paired_men"], 5)
+        self.assertEqual((late["CDNOQ"]["y_hits"], late["CDNO"]["y_hits"]), (3, 0))
+        self.assertEqual((late["macro_match"]["paired_men"], late["macro_match"]["cells"]), (8, 2))
+        self.assertEqual(sum(bool(r["omitted_cell"]) for r in rows), 2)
+
+    def test_same_site_has_the_same_weight_in_both_windows(self):
+        early = {i: (i % 2, i + 1) for i in range(6)}
+        late = {i: (2 * a, 2 * n) for i, (a, n) in early.items()}
+        row = window_change(early, late, 199, np.random.default_rng(7))
+        self.assertEqual((row["estimate"], row["ci_low"], row["ci_high"]), (0, 0, 0))
+        self.assertEqual((row["shared_sites"], row["valid_draws"]), (6, 199))
+        sparse = window_change({0: (1, 1)}, late, 199, np.random.default_rng(7))
+        self.assertAlmostEqual(sparse["estimate"], 3 / 21 - 1)
+        self.assertIn("ci_reason", sparse)
+        self.assertNotIn("ci_low", sparse)
+
     def test_selection_recomputes_site_eligibility_after_depth_and_family_filters(self):
         people = men()
         people[0]["ys"] = ""

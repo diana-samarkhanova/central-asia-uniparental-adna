@@ -36,6 +36,7 @@ def prepare_figures(output):
         REVIEW / "trajectories/named_lineage_frequencies.csv",
         REVIEW / "trajectories/period_frequencies.csv",
         REVIEW / "trajectories/paired_male_contrasts.csv",
+        ROOT / "analysis_extensions/planned_analysis/joint/results/plan_tests.csv",
         CURRENT_MODELS / "adjacent_nulls.csv",
         CURRENT_MODELS / "standardized_diversity.csv",
         CURRENT_MODELS / "specification_grid.csv",

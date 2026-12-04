@@ -14,10 +14,12 @@ To redraw in RStudio, open `Central_Asia_Figures.Rproj` **in the output director
 | Figure | File stem | Content |
 | --- | --- | --- |
 | 1 | `fig01` | Locations by period. The map includes 488 of 489 people at 135 of the 136 sites. The open diamond marks the estimated position of Boz-Barmak near Balykchy (ten people). DA56 is omitted from the map because the catalogue locality conflicts with the published burial identification. |
-| 2 | `fig02` | Lineage frequencies and paired marker differences in Kazakhstan and Kyrgyzstan. |
+| 2 | `fig02` | Lineage frequencies in Kazakhstan and Kyrgyzstan and paired differences in all 48 early and 106 late men with both markers. The lower panel compares both definitions of the Y set across time. |
 | 3 | `fig03` | Frequencies of six named mtDNA and Y lineages. Rows n1 and n2 give the denominators for each geographic group. |
 | S1 | `figS1` | Period effects relative to the degrees-of-freedom benchmark. |
 | S2 | `figS2` | Turnover and diversity across adjacent periods. |
+
+Figure 2B uses the [H2 estimates and intervals](../planned_analysis/joint/results/plan_tests.csv) from the AADR sample. The R script checks all four window estimates against the marker calls and the original counts in `paired_male_contrasts.csv`. For each definition of the Y set, the two windows share one set of site resampling weights in each draw of the late-minus-early difference. In `tables/fig02_paired_contrasts.csv`, the two rows labelled `change` give this difference and its interval. Their person counts and site counts are blank because each window has its own denominator.
 
 An earlier draft labelled the turnover and diversity figure as Figure 4. For scripts that expect the old filenames, append `--legacy-figure-4` to the Python command to copy Figure S2 to `fig04.pdf` and `fig04.png`.
 

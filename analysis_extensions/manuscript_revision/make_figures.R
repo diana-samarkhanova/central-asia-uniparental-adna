@@ -15,17 +15,43 @@ pair <- subset(read("paired_male_contrasts"),
                mt_set == "mt_set" & y_set %in% c("y_with_q", "y_without_q"))
 stopifnot(nrow(pair) == 4L, nrow(d) == 489L,
           !anyDuplicated(pair[c("period", "y_set")]))
-# Confirm each paired point against the individual-level marker flags. The source
-# CSV also supplies the percentile limits from the original site resampling.
+# Verify the four point estimates against the marker calls. Use the same
+# site-bootstrap intervals as Table 4, including the joint draw for the change.
+planned <- subset(read("plan_tests"), cohort == "AADR" & kin == "all_pairs" & hypothesis == "H2" &
+                    window %in% c("B1-3", "B4-8", "change") & definition %in% c("CDNOQ", "CDNO"))
+stopifnot(nrow(planned) == 6L, !anyDuplicated(planned[c("window", "definition")]))
+definition <- c(y_with_q = "CDNOQ", y_without_q = "CDNO")
 for (i in seq_len(nrow(pair))) {
   p <- pair[i, ]
   a <- d[d$region == "KZ+KG" & if (p$period == "B1_3") d$b <= 3 else d$b >= 4, ]
   chk <- site_pair_summary(a, "mt_set", p$y_set, B = 0L, seed = 1L)
+  ref <- planned[planned$window == sub("_", "-", p$period) &
+                 planned$definition == definition[p$y_set], ]
   stopifnot(all(chk[c("n_men", "n_sites", "both", "mt_only", "y_only", "neither")] ==
                 p[c("n_men", "n_sites", "both", "mt_only", "y_only", "neither")]),
-            isTRUE(all.equal(chk$y_minus_mt, p$y_minus_mt)))
+            nrow(ref) == 1L, chk$n_men == ref$paired_men, chk$n_sites == ref$sites,
+            isTRUE(all.equal(chk$y_minus_mt, p$y_minus_mt)),
+            isTRUE(all.equal(chk$y_minus_mt, ref$estimate)))
+  pair$cluster_ci_low[i] <- ref$ci_low
+  pair$cluster_ci_high[i] <- ref$ci_high
 }
-write.csv(pair, "tables/fig02_paired_contrasts.csv", row.names = FALSE)
+for (key in names(definition)) {
+  ref <- planned[planned$window == "change" & planned$definition == definition[key], ]
+  early <- pair[pair$y_set == key & pair$period == "B1_3", ]
+  late <- pair[pair$y_set == key & pair$period == "B4_8", ]
+  stopifnot(nrow(ref) == 1L, early$n_men == ref$early_n, late$n_men == ref$late_n,
+            isTRUE(all.equal(late$y_minus_mt - early$y_minus_mt, ref$estimate)))
+  # A difference between windows has no single 2 x 2 table or denominator.
+  change <- early
+  change[vapply(change, is.numeric, logical(1))] <- NA_real_
+  change$period <- "change"
+  change$y_minus_mt <- ref$estimate
+  change$cluster_ci_low <- ref$ci_low
+  change$cluster_ci_high <- ref$ci_high
+  pair <- rbind(pair, change)
+}
+stopifnot(all(is.finite(pair$cluster_ci_low)), all(is.finite(pair$cluster_ci_high)))
+write.csv(pair, "tables/fig02_paired_contrasts.csv", row.names = FALSE, na = "")
 null <- subset(read("adjacent_nulls"), subset=="all_calls" & design=="country_sampling_only")
 div <- subset(read("standardized_diversity"),subset=="all_calls")
 grid <- subset(read("specification_grid"),time_basis=="categorical period")
@@ -119,7 +145,7 @@ draw1 <- function(){
   text(.68,.50,"Estimated site position",adj=0,cex=1.15,col=muted)
 }
 draw2 <- function(){
-  layout(matrix(1:2,ncol=1), heights=c(1.55,1))
+  layout(matrix(1:2,ncol=1), heights=c(1.23,1))
   par(mar=c(4.45,4.8,3.1,1.0), xaxs="i", yaxs="i")
   a <- subset(dat,region=="KZ+KG" & key=="mt_set")
   b <- subset(dat,region=="KZ+KG" & key=="y_r1ab")
@@ -148,26 +174,27 @@ draw2 <- function(){
   }
   par(mar=c(3.2,8.1,2.9,1))
   plot.new()
-  plot.window(c(-64,40),c(.46,2.55))
+  plot.window(c(-70,40),c(.46,3.55))
   ticks <- seq(-60,40,20)
   abline(v=ticks,col=faint,lwd=.7)
   abline(v=0,col=muted,lty=2,lwd=.9)
-  mtext("B   Exploratory paired contrasts",3,line=1.95,at=-74,adj=0,font=2,xpd=NA)
-  legend(x=-74,y=3.06,xpd=NA,bty="n",horiz=TRUE,
+  abline(h=1.5,col=faint,lwd=.75)
+  mtext("B   Paired differences and change over time",3,line=1.95,at=-80.5,adj=0,font=2,xpd=NA)
+  legend(x=-80.5,y=4.1,xpd=NA,bty="n",horiz=TRUE,
          legend=c("Y C/D/N/O/Q","Y C/D/N/O"),pch=c(21,22),pt.bg=c(ink,"white"),
          col=ink,cex=.87)
   axis(1, at=ticks,lwd=0,lwd.ticks=.5,cex.axis=.88)
   totals <- pair[match(c("B1_3", "B4_8"), pair$period), ]
   labels <- sprintf("%s\n%d men, %d sites",
                     c("3500\u2013901 BCE", "900 BCE\u20131500 CE"), totals$n_men, totals$n_sites)
-  axis(2, at=c(2,1),labels=labels,
+  axis(2, at=c(3,2,1),labels=c(labels,"Change\nB4\u2013B8 minus B1\u2013B3"),
        lwd=0,tick=FALSE,line=-.15,cex.axis=.87)
   mtext("Y minus mtDNA (percentage points)",1,1.85,cex=.96)
   for (i in seq_len(nrow(pair))) {
     p <- pair[i,]
     incl_q <- p$y_set=="y_with_q"
-    y <- if (p$period=="B1_3") 2 else 1
-    y <- y + if (incl_q) .16 else -.16
+    y <- match(p$period,c("change", "B4_8", "B1_3"))
+    y <- y + if (incl_q) .17 else -.17
     lo <- 100*p$cluster_ci_low
     hi <- 100*p$cluster_ci_high
     segments(lo,y,hi,y,col=ink,lwd=1.45)
@@ -236,7 +263,7 @@ drawS1 <- function(){
   mtext("Squares: 3+ calls",3,outer=TRUE,at=.75,cex=.94,line=.2,col="#625588")
 }
 device("fig01",8.1,7.15,draw1)
-device("fig02",7.4,5.9,draw2)
+device("fig02",7.4,6.5,draw2)
 device("fig03",7.8,7.35,draw3)
 device("figS2",7.4,5.65,draw4)
 device("figS1",8.45,6.25,drawS1)

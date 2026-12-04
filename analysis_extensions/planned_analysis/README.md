@@ -2,7 +2,7 @@
 
 The [analysis plan](../../ANALYSIS_PLAN.md) records the methods for H1–H3. The regional patterns and the 65 additional individuals from published studies were known when the plan was written. Estimates for these 65 people show how the results vary by source.
 
-The [matched H2 and H3 analysis](joint/README.md) compares both outcomes in the same men from Kazakhstan and Kyrgyzstan. Its [results table](joint/results/h2_h3_joint.csv) contains all marker definitions, sample sizes, intervals and permutation tests. To reproduce the public rows alone, run `python analysis_extensions/planned_analysis/joint/joint.py --out ../joint-results --check` from the repository root.
+The [contrasts and permutation tests](joint/results/plan_tests.csv) use all paired men in Kazakhstan and Kyrgyzstan for H2. H3 covers the five study countries and requires two or more sites with at least two eligible men in each country–period cell. The [matched-sample sensitivity](joint/results/h2_h3_joint.csv) retains the original two-test Holm adjustment. See the [resampling methods](joint/README.md). To reproduce both tables from public data, run `python analysis_extensions/planned_analysis/joint/joint.py --out ../joint-results --check` from the repository root.
 
 ## Reproduce from public files
 

@@ -156,6 +156,25 @@ def rng(*args):
     return np.random.default_rng(seed)
 
 
+def pair_counts(pairs, comparison, dictionary):
+    """Return the paired 2 x 2 table and signed totals for whole-site resampling."""
+    counts = Counter()
+    site_totals = defaultdict(lambda: [0, 0])
+    mt, y = ("ms", "ys") if comparison == "not_seen_subclade" else ("m", "y")
+    for person in pairs:
+        if comparison.startswith("not_seen"):
+            mt_hit = person[mt] not in dictionary[mt]
+            y_hit = person[y] not in dictionary[y]
+        else:
+            mt_hit = person[mt] in MT8
+            y_hit = person[y] in (Y5 if comparison == "CDNOQ" else Y4)
+        counts[mt_hit, y_hit] += 1
+        site = person["country"], person["site"]
+        site_totals[site][0] += int(y_hit) - int(mt_hit)
+        site_totals[site][1] += 1
+    return counts, site_totals
+
+
 def paired(dictionary, cohorts, draws):
     """Estimate the difference in marker frequencies (Y minus mtDNA) among paired men."""
     output = []
@@ -166,18 +185,7 @@ def paired(dictionary, cohorts, draws):
             for comparison in ("CDNOQ", "CDNO", "not_seen_macro", "not_seen_subclade"):
                 mt, y = ("ms", "ys") if comparison == "not_seen_subclade" else ("m", "y")
                 pairs = [r for r in subset if r[mt] and r[y]]
-                counts = Counter()
-                site_totals = defaultdict(lambda: np.zeros(2, dtype=int))
-                for person in pairs:
-                    if comparison.startswith("not_seen"):
-                        mt_hit = person[mt] not in dictionary[mt]
-                        y_hit = person[y] not in dictionary[y]
-                    else:
-                        mt_hit = person[mt] in MT8
-                        y_hit = person[y] in (Y5 if comparison == "CDNOQ" else Y4)
-                    counts[mt_hit, y_hit] += 1
-                    site = person["country"], person["site"]
-                    site_totals[site] += (int(y_hit) - int(mt_hit), 1)
+                counts, site_totals = pair_counts(pairs, comparison, dictionary)
 
                 n_sites = len(site_totals)
                 ci_low = ci_high = reason = ""
