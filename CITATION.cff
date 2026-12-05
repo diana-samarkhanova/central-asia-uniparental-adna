@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this software and the source studies used in your analysis. Include the Git commit or release used."
+type: software
+title: "Ancient mitochondrial and Y-chromosomal lineages in Central Asia"
+authors:
+  - family-names: Samarkhanova
+    given-names: Diana
+repository-code: "https://github.com/diana-samarkhanova/central-asia-uniparental-adna"
+license: MIT
+keywords:
+  - ancient DNA
+  - Central Asia
+  - mitochondrial DNA
+  - Y chromosome
+  - biological anthropology

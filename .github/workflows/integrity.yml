@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -21,9 +24,9 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Run all discovered tests (upstream fixture optional)
         run: python -m unittest discover -s tests -v
-      - name: Check frozen aggregate outputs
+      - name: Check archived aggregate outputs
         run: python analysis/test_aggregate_release.py results/aadr-v66p1_2026-07-25
-      - name: Check frozen extension outputs
+      - name: Check archived extension outputs
         run: python analysis_extensions/statistical_extensions_v4/test_results.py
       - name: Check review-revision results and calibration summaries
         run: python analysis/test_review_revision_outputs.py
@@ -76,7 +79,7 @@ jobs:
         run: python analysis/reproduce_lineage_review.py --output "$RUNNER_TEMP/lineage-review"
       - name: Rebuild manuscript figures and check their data and sensitivity results
         run: python analysis_extensions/manuscript_revision/reproduce.py --output "$RUNNER_TEMP/manuscript-figures"
-      - name: Refit the dated H1–H3 analyses against their public reference rows
+      - name: Refit the dated H1�H3 analyses against their public reference rows
         run: python analysis_extensions/planned_analysis/reproduce.py --output "$RUNNER_TEMP/planned-analysis"
       - name: Refit the broad-category models with the revised basal Y assignments
         run: python analysis_extensions/review_reanalysis/current_broad.py --output "$RUNNER_TEMP/broad-lineages" --check
