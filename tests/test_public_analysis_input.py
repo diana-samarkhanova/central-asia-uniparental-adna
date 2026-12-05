@@ -1,10 +1,15 @@
 import csv
 import re
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "analysis"))
+from catalogue_counts import EXPECTED
+
 INPUT = ROOT / "data" / "derived" / "central_asia_analysis_input_v1.csv"
 EXPECTED_COLUMNS = [
     "project_record_id",
@@ -40,17 +45,31 @@ class PublicAnalysisInputTests(unittest.TestCase):
 
     def test_schema_and_fixed_counts(self):
         self.assertEqual(self.header, EXPECTED_COLUMNS)
-        self.assertEqual(len(self.rows), 489)
+        self.assertEqual(len(self.rows), EXPECTED["n_individuals"])
         self.assertEqual(
             len({(row["country"], row["site_key"]) for row in self.rows}),
-            136,
+            EXPECTED["n_sites"],
         )
         self.assertEqual(
-            sum(row["mt_called"] == "True" for row in self.rows), 438
+            sum(row["mt_called"] == "True" for row in self.rows), EXPECTED["mt_called"]
         )
         self.assertEqual(
-            sum(row["y_called"] == "True" for row in self.rows), 229
+            sum(row["y_called"] == "True" for row in self.rows), EXPECTED["y_called"]
         )
+
+    def test_public_tree_excludes_manuscripts_raw_files_and_archives(self):
+        from verify_release import verify_forbidden_files
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for suffix in ("pdf", "xlsx", "docx", "anno", "zip"):
+                with self.subTest(suffix=suffix):
+                    source = root / f"private.{suffix}"
+                    source.touch()
+                    failures = []
+                    verify_forbidden_files(root, failures)
+                    self.assertTrue(any(source.name in error for error in failures))
+                    source.unlink()
 
     def test_only_project_codes_are_exposed(self):
         record_ids = [row["project_record_id"] for row in self.rows]

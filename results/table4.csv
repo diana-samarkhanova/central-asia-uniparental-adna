@@ -1,0 +1,25 @@
+hypothesis,window,definition,cohort,sample,estimate_pp,ci_low_pp,ci_high_pp,p_perm,expected_exact_pp,expected_mc_pp,note
+H1,post_900_BCE_per_1000_y,MT8,AADR,"278 people, 112 sites",36.1258164207047,23.4265387024198,48.8250941389896,,,,Site-clustered interval.
+H1,post_900_BCE_per_1000_y,MT8,external_only,,,,,,,,No later time series.
+H1,post_900_BCE_per_1000_y,MT8,combined,,,,,,,,No pooled model fitted.
+H1,B4-B3,MT8,AADR,"B3 4/65, B4 30/84",29.560439560439562,17.109348031522,42.2038647342995,,,,
+H1,B4-B3,MT8,external_only,"B3 2/21, B4 21/44",38.20346320346321,,,,,,Three B3 sites. Koken provides 19 of 21 records.
+H1,B4-B3,MT8,combined,"B3 6/86, B4 52/137",30.97946019351553,20.63457131678963,42.052557684973294,,,,
+H2,B4-8,CDNOQ,AADR,"Y 32/106, mtDNA 55/106",-21.69811320754717,-35.64399483426604,-8.909790979097926,0.0023,,,
+H2,B4-8,CDNOQ,external_only,"Y 9/22, mtDNA 8/22",4.545454545454546,-18.51851851851852,25.0,1.0,,,Ghalichi series in B4 only.
+H2,B4-8,CDNOQ,combined,"Y 44/136, mtDNA 67/136",-16.911764705882355,-29.66101694915254,-6.153846153846154,0.0053,,,Includes revised calls for participants already in AADR.
+H2,B4-8,CDNO,AADR,"Y 9/106, mtDNA 55/106",-43.39622641509434,-55.14179825974862,-31.192167307882023,0.0001,,,Q carriers remain in the denominator.
+H2,B4-8,CDNO,external_only,"Y 1/22, mtDNA 8/22",-31.818181818181817,-57.14285714285714,-15.0,0.0625,,,Q carriers remain in the denominator.
+H2,B4-8,CDNO,combined,"Y 11/136, mtDNA 67/136",-41.17647058823529,-52.50089928057554,-29.545454545454547,0.0001,,,Q carriers remain in the denominator.
+H2,change,CDNOQ,AADR,"B1-3 48 men, B4-8 106 men",-36.2814465408805,-56.81835601802388,-18.721674876847292,,,,Sites resampled jointly across windows.
+H2,change,CDNOQ,external_only,"B1-3 5 men, B4-8 22 men",-15.454545454545453,,,,,,Only two sites in B1-B3.
+H2,change,CDNOQ,combined,"B1-3 53 men, B4-8 136 men",-32.00610432852387,-50.50532630581108,-15.596863615445859,,,,Sites resampled jointly across windows.
+H3,all,macro_match,AADR,"102 men, 10 cells",14.915839947089948,,,0.0144,-3.693452380952381,-3.718207998048485,See the Turkmenistan B1 omission in the sensitivity analysis.
+H3,all,macro_match,external_only,"21 men, 1 cell",10.185185185185187,,,0.5262,0.0,0.19726417086153272,Only B4 contributes.
+H3,all,macro_match,combined,"139 men, 11 cells",7.257305194805198,,,0.0148,-8.057305491864732,-8.020304052611452,
+H3,B1-3,macro_match,AADR,"56 men, 4 cells",26.942377645502635,,,0.0094,-3.75,-3.7630882797274494,
+H3,B1-3,macro_match,external_only,"0 men, 0 cells",,,,,,,No eligible country-period cells.
+H3,B1-3,macro_match,combined,"60 men, 4 cells",26.231150793650787,,,0.0088,-4.18971589110478,-4.182157655800859,
+H3,B4-8,macro_match,AADR,"46 men, 6 cells",6.898148148148145,,,0.3104,-3.6557539682539684,-3.6882878102625085,
+H3,B4-8,macro_match,external_only,"21 men, 1 cell",10.185185185185187,,,0.5262,0.0,0.19726417086153272,Only B4 contributes.
+H3,B4-8,macro_match,combined,"79 men, 7 cells",-3.5848922902494333,,,0.4008,-10.267356692298991,-10.213530565074647,

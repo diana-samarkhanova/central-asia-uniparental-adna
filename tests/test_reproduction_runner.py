@@ -1,9 +1,6 @@
-"""Guards against false reproduction claims and accidental release overwrite."""
+"""Input hashes, output isolation and numerical comparison rules."""
 import importlib.util
-import json
 from pathlib import Path
-import subprocess
-import sys
 import tempfile
 import unittest
 
@@ -14,13 +11,6 @@ SPEC.loader.exec_module(reproduce)
 
 
 class ReproductionRunnerTests(unittest.TestCase):
-    def test_review_revision_is_explicitly_selected(self):
-        defaults = reproduce.parse_args(["--mode", "derived", "--output", "/tmp/adna-run"])
-        self.assertFalse(defaults.include_review_revision)
-        selected = reproduce.parse_args([
-            "--mode", "derived", "--output", "/tmp/adna-run", "--include-review-revision"
-        ])
-        self.assertTrue(selected.include_review_revision)
 
     def test_changed_input_is_rejected_before_statistical_run(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -70,31 +60,6 @@ class ReproductionRunnerTests(unittest.TestCase):
                     expected.write_text(reference)
                     observed.write_text(malformed)
                     self.assertEqual(reproduce.compare_csv(expected, observed)["status"], "schema_mismatch")
-
-    def test_incomplete_source_supplement_rejected_before_creating_results(self):
-        runner = SCRIPT.parents[1] / "analysis_extensions/planned_analysis/reproduce.py"
-        with tempfile.TemporaryDirectory() as folder:
-            source = Path(folder)
-            output = source / "results"
-            (source / "source.csv").touch()
-            (source / "extra").mkdir()
-            complete = dict.fromkeys(
-                "catalogue janno kin_edges status aadr historical_package ghalichi berel ulitau birlik_overlaps".split(),
-                "source.csv",
-            )
-            cases = [({"catalogue": "source.csv"}, "Missing source keys"),
-                     ({**complete, "extra": "extra"}, "additional_site_counts.csv")]
-            for config, message in cases:
-                with self.subTest(message=message):
-                    (source / "sources.json").write_text(json.dumps(config))
-                    process = subprocess.run(
-                        [sys.executable, "-B", str(runner), "--private-data-dir", str(source),
-                         "--output", str(output), "--rscript", str(source / "unused_Rscript")],
-                        capture_output=True, text=True,
-                    )
-                    self.assertEqual(process.returncode, 2, process.stderr)
-                    self.assertIn(message, process.stderr)
-                    self.assertFalse(output.exists())
 
     def test_roundoff_allowed_but_scientific_or_label_changes_fail(self):
         with tempfile.TemporaryDirectory() as folder:

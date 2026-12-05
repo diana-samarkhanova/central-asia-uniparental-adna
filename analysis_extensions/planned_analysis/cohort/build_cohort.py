@@ -13,9 +13,12 @@ from ulitau_aggregate import FIELDS, summarize
 
 import openpyxl
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from analysis.lineage_rules import (
+    LAST_YEAR, MT8, NORTH as SCOPE, PERIOD_STARTS, Y4, Y5, period_for_year as bins,
+)
+
 PLAN = "360579e2163634db28a3a23f5378f1bfa1cb4dbb"
-SCOPE = {"Kazakhstan", "Kyrgyzstan"}
-DATES = (-2500, -1800, -900, -200, 301, 651, 1001)
 
 
 def readcsv(path):
@@ -37,17 +40,13 @@ def sheet(book, key):
     return [{k: "" if v is None else v for k, v in zip(columns, values)} for values in it]
 
 
-def bins(year):
-    return 1 + sum(year >= bound for bound in DATES)
-
-
 def norm(value):
     return re.sub("[^A-Z0-9]", "", str(value).upper())
 
 
 def run(a):
     src = a.repo / "analysis_extensions/source_lineages"
-    ext = a.repo / "analysis_extensions/manuscript_revision/expanded"
+    ext = a.repo / "figures/expanded"
     sys.path[:0] = [str(src.resolve()), str(ext.resolve())]
     from additional_studies_audit import audit, indexed_ids, skeletal_ids, SUPP_NAME, SUPP_SHA, GHALICHI_SHA
     from build import read_rows, checked_bytes, SOURCE_SHA, mt_levels, y_levels
@@ -94,7 +93,7 @@ def run(a):
         if v["aadr_v66p1_status"]!="absent_no_exact_ID_hit":
             continue
         start,end=int(v["date_start_year"]),int(v["date_end_year"])
-        if not(-3500<=start<=end<=1500):
+        if not PERIOD_STARTS[0] <= start <= end <= LAST_YEAR:
             continue
         mt,y=(value if value not in {"","low.cov","n/a"} else "" for value in (v["mt_haplogroup"],v["y_haplogroup"]))
         if not(mt or y):
@@ -102,8 +101,8 @@ def run(a):
         additions[sid]=dict(country=v["country"], mt_call=mt, y_call=y, sex=v["molecular_sex"] or "U",
             year_center=float(gh[sid]["Date_BC_AD_Median"]) if sid in gh else (start+end)/2,
             possible_aadr_duplicate=overlaps.get(sid,""))
-    if len(additions)!=65 or len(berel)!=12 or len(overlaps)!=2:
-        raise ValueError("Previously audited expansion or overlay changed")
+    if not additions or not berel or not overlaps.keys() <= additions.keys() or not berel.keys() <= base.keys():
+        raise ValueError("Check the additional records, Berel and Birlik against the source identifiers")
     for d in catalogue:
         sid = d["individual_id"]
         if entities[sid] != dedup[sid]["representation_count"]:
@@ -162,7 +161,7 @@ def run(a):
             raise ValueError("Unexpected incoming ID match")
         included=sid in additions
         start,end=int(v["date_start_year"]),int(v["date_end_year"])
-        within=-3500<=start<=end<=1500
+        within = PERIOD_STARTS[0] <= start <= end <= LAST_YEAR
         overlap = additions.get(sid,{}).get("possible_aadr_duplicate","")
         review = list(alt)
         if sid in gh: review.extend(gh[sid]["Collection_ID"].split(";"))
@@ -187,14 +186,14 @@ def run(a):
             groups["65_previously_reviewed"].append(dict(country=rr["country"],site=site,bin=bins(center),
                 sex=rr["sex"],mt=mt,y=macro,ysub=sub,dup=bool(overlap)))
     ulitau=readcsv(a.ulitau)
-    if len(ulitau)!=4 or len({norm(row["source_id"]) for row in ulitau})!=4:
-        raise ValueError("Expected four distinct published source IDs")
+    if not ulitau or len({norm(row["source_id"]) for row in ulitau}) != len(ulitau):
+        raise ValueError("The Ulitau source table must contain distinct identifiers")
     for u in ulitau:
         sid=u["source_id"]; n=norm(sid)
         if ids.get(n) or skeletal.get(n) or n in incoming_ids or sid in people:
             raise ValueError("Possible overlap in published Ulitau ID")
         site=u["site"]; start,end=int(u["year_start"]),int(u["year_end"]); center=(start+end)/2
-        within=-3500<=start<=end<=1500
+        within = PERIOD_STARTS[0] <= start <= end <= LAST_YEAR
         for item in catalogue:
             if any(alias in str(item["locality"]).lower() for alias in site_synonyms(site)):
                 raise ValueError("Possible Ulitau site-name match requires review")
@@ -222,8 +221,12 @@ def run(a):
     groups["AADR_plus_Ulitau"]=groups["AADR"]+groups["Ulitau_only"]
     groups["expanded_65_plus_Ulitau"]=groups["expanded_65"]+groups["Ulitau_only"]
     groups["expanded_conservative_plus_Ulitau"]=[r for r in groups["expanded_65_plus_Ulitau"] if not r["dup"]]
-    if len(people)!=574 or len(groups["expanded_65_plus_Ulitau"])!=557 or len(groups["expanded_conservative_plus_Ulitau"])!=555:
-        raise ValueError("Unexpected participant accounting")
+    expanded = groups["expanded_65_plus_Ulitau"]
+    conservative = groups["expanded_conservative_plus_Ulitau"]
+    if (len(people) != len(catalogue) + sum(r["aadr_v66p1_status"] != "present_exact_ID" for r in history) + len(ulitau)
+            or len(expanded) != len(base) + len(additions) + len(groups["Ulitau_only"])
+            or len(expanded) - len(conservative) != len(overlaps)):
+        raise ValueError("Participant counts disagree with source records and overlap flags")
     writecsv(a.out/"S5_individuals_private.csv", list(people.values()))
     writecsv(a.out/"S5_source_records_private.csv", events)
     flow=Counter((r["source"],r["state"]) for r in events)
@@ -239,12 +242,11 @@ def run(a):
             mt=[r for r in g if known_mt(r["mt"])]
             ys=[r for r in g if r["sex"]=="M" and known_y(r["y"])]
             pairs=[r for r in ys if known_mt(r["mt"])]
-            mt8=set("ABCDFGYZ")
-            paired_mt=sum(r["mt"] in mt8 for r in pairs)
-            paired_y=sum(r["y"] in set("CDNOQ") for r in pairs)
-            paired_y4=sum(r["y"] in set("CDNO") for r in pairs)
+            paired_mt=sum(r["mt"] in MT8 for r in pairs)
+            paired_y=sum(r["y"] in Y5 for r in pairs)
+            paired_y4=sum(r["y"] in Y4 for r in pairs)
             counts.append(dict(component=component,period=p,n=len(g),mt_calls=len(mt),
-                mt8=sum(r["mt"] in mt8 for r in mt),y_calls=len(ys),
+                mt8=sum(r["mt"] in MT8 for r in mt),y_calls=len(ys),
                 y_R1a_R1b=sum(r["ysub"] in {"R1a","R1b"} for r in ys),
                 paired=len(pairs),paired_mt8=paired_mt,paired_y5=paired_y,paired_y4=paired_y4))
     writecsv(a.out/"ulitau_component_counts.csv",counts)

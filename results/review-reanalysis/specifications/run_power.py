@@ -62,7 +62,7 @@ def synthetic_batch(table, marker, categories, label, blocks, draws, batchsize):
     pools={c:(counts[ctry==c].sum(axis=0)+0.5) for c in countries}
     pools={c:p/p.sum() for c,p in pools.items()}
     site_country=table.drop_duplicates("site").set_index("site").country
-    cal=pd.read_csv(REV/"calibration_results/calibration_fixed_design_summary.csv")
+    cal=pd.read_csv(REV/"calibration_fixed_design_summary.csv")
     kappa=float(cal.loc[(cal.marker==marker)&(cal.minimum_calls==2),"dirichlet_multinomial_kappa_hat"].iloc[0])
     sites_by_country={c:np.array([i for i,s in enumerate(sites) if site_country[s]==c]) for c in countries}
     layouts={t:fit_layout(table,t,sites) for t in (1,2)}

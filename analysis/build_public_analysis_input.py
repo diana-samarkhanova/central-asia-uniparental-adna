@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from catalogue_counts import check_counts
 from run_analysis import (
     add_y_resolution_sensitivity_encoding,
     apply_site_locality_aliases,
@@ -140,14 +141,14 @@ def main() -> None:
         }
     )[OUTPUT_COLUMNS]
 
-    if len(output) != 489 or not output["project_record_id"].is_unique:
-        raise AssertionError("Public input must contain 489 uniquely coded rows")
-    if output[["country", "site_key"]].drop_duplicates().shape[0] != 136:
-        raise AssertionError("Public input must contain 136 normalized sites")
-    if int(output["mt_called"].sum()) != 438:
-        raise AssertionError("Public input must contain 438 mtDNA calls")
-    if int(output["y_called"].sum()) != 229:
-        raise AssertionError("Public input must contain 229 Y calls")
+    if not output["project_record_id"].is_unique:
+        raise ValueError("Duplicate project record ID in coded input")
+    check_counts(
+        n_individuals=len(output),
+        n_sites=len(output[["country", "site_key"]].drop_duplicates()),
+        mt_called=int(output["mt_called"].sum()),
+        y_called=int(output["y_called"].sum()),
+    )
     if set(output["molecular_sex"]) - {"M", "F", "U"}:
         raise AssertionError("Unexpected molecular-sex code")
     if not output.loc[output["y_called"], "molecular_sex"].eq("M").all():

@@ -51,20 +51,23 @@ def make_workspace(repo, target):
     if target.exists() or target.resolve().is_relative_to(repo):
         raise ValueError("Choose a new directory outside the repository")
     analytical = corrected_catalogue(repo / TABLE)
+    # Use the same file selection as the repository integrity check. This also
+    # lets a new script run locally before the next set of checksums is written.
+    sys.path.insert(0, str(repo / "analysis"))
+    from generate_checksums import release_files
     manifest = repo / "SHA256SUMS.txt"
     target.mkdir(parents=True)
-    for line in manifest.read_text(encoding="utf-8").splitlines():
-        _, name = line.split("  ", 1)
-        source = (repo / name).resolve()
-        if not source.is_relative_to(repo) or source == repo:
-            raise ValueError(f"Path outside the released inventory: {name}")
+    for source in release_files(repo, manifest):
+        if source.name.endswith("_private.csv") or source.suffix.lower() not in {".csv", ".tsv", ".py", ".r", ".json", ".txt", ".rproj", ".md", ".sha256"}:
+            continue
         destination = target / source.relative_to(repo)
         destination.parent.mkdir(parents=True, exist_ok=True)
         if source == repo / TABLE:
             destination.write_bytes(analytical)
         else:
             shutil.copyfile(source, destination)
-    shutil.copyfile(manifest, target / manifest.name)
+    if manifest.exists():
+        shutil.copyfile(manifest, target / manifest.name)
 
 
 def run_analysis(main, entry, repo=ROOT):

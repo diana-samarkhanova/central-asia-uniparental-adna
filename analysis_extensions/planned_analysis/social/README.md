@@ -1,67 +1,57 @@
-# Парное сравнение мтДНК и Y-хромосомы и сходство линий внутри памятников
+# Paired frequencies and lineage sharing at burial sites
 
-H2 сравнивает материнские и отцовские линии у одних и тех же мужчин из Казахстана и Кыргызстана. H3 сравнивает частоту совпадения гаплогрупп внутри и между памятниками одной страны и периода. В H3 входят все пять стран. Наборы линий, регион для H2 и дополнительные публикации были известны при составлении [плана от 2 декабря 2026 г.](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/blob/360579e2163634db28a3a23f5378f1bfa1cb4dbb/ANALYSIS_PLAN.md). Дополнительные серии показывают, как меняются оценки при расширении выборки.
+H2 compares maternal and paternal lineage frequencies in the same men in Kazakhstan and Kyrgyzstan. H3 asks whether Y lineages show more within-site clustering than mtDNA. Five countries were considered for H3. Four have eligible AADR cells, with none in Tajikistan. The lineage sets, region and 65 additional records were known when the [plan](../../../ANALYSIS_PLAN.md) was written.
 
-## Запуск
-
-Из корня репозитория выполните расчёт для [каталога AADR v66.p1](../../source_lineages/results/source_lineages.csv).
+Use the [main runner](../README.md) from the repository root to apply catalogue corrections and check all six tables.
 
 ```sh
-python -m pip install -r requirements.txt
-python analysis_extensions/planned_analysis/social/social.py --baseline-only --repo . --out ../paired-and-site-results
+python analysis_extensions/planned_analysis/reproduce.py --output ../paired-and-site-results
 ```
 
-Команда записывает шесть таблиц. H2 включает четыре сравнения, H3 — всех мужчин с двумя определениями без отбора по родству и погребальному контексту. [Общий скрипт](../README.md) также сверяет результаты с репозиторием. С авторским приложением он рассчитывает дополнительные когорты и варианты H3 по родству и контексту.
+Add `--private-data-dir SOURCE_DIRECTORY` to include published updates to existing records, the additional series, family links and burial contexts. Separate analyses exclude two possible Birlik duplicates. The [source crosswalk](../../../figures/expanded/README.md) describes site matches and updates. Grouping two records under a single site code affects both resampling in H2 and pair formation in H3. See also the [Eleke Sazy comparison](../sensitivity/README.md#eleke-sazy-site-codes).
 
-```sh
-python analysis_extensions/planned_analysis/reproduce.py --output ../planned-source-results --private-data-dir SOURCE_DIRECTORY
-```
+## H2. Paired frequencies
 
-Вместо `SOURCE_DIRECTORY` укажите каталог приложения с `sources.json`. Для H2 и H3 используются региональный каталог AADR с семейными группами, сведения о родстве и погребальном контексте, 65 дополнительных записей и опубликованные уточнения по Берелу. Отдельные варианты исключают два возможных повторных включения из Бирлика. В объединённой выборке уточнены также определения у ранее учтённых людей.
+Men must have classifiable calls for both markers at the depth being compared. Broad Y assignments F, K and P, including P1 and P1~, count as reported calls but are excluded from the paired analyses.
 
-В H2 и H3 широкие Y-категории F, K и P исключены из парного анализа. В каталоге встречаются, например, определения P1 и P1~, которым присвоена макрогруппа P. Они учитываются в числе опубликованных определений, но для этих сравнений требуется более детальное отнесение. [Правила отбора опубликованных определений](../../manuscript_revision/expanded/README.md).
+The frequency difference is `(y_only − mt_only) / paired_men`. Multiply by 100 for percentage points. The first comparison uses mtDNA A/B/C/D/F/G/Y/Z and Y C/D/N/O/Q. The second removes Q from the Y set while retaining its carriers in the denominator. Sites with one eligible man contribute to both comparisons.
 
-## H2. Какие линии представлены у одних и тех же мужчин?
+The 95% percentile interval resamples whole sites 9,999 times, keeping each man's two calls together. The random seed depends on cohort and window. A single site gives no interval. With two sites or little variation, the limits reflect very few distinct bootstrap outcomes.
 
-В каждом периоде у мужчины должны быть классифицируемые определения обоих маркеров на выбранном уровне. Первое сравнение использует мтДНК A/B/C/D/F/G/Y/Z и Y C/D/N/O/Q. Во втором из набора Y исключена Q, но её носители остаются в знаменателе. Если `mt_only` и `y_only` — числа мужчин, попавших в набор только по одному из маркеров, то разность частот равна `(y_only − mt_only) / paired_men`. Умножение на 100 даёт процентные пункты.
+Two further comparisons count labels absent from the early AADR sample in the region. The B1–B3 reference lists include all classifiable calls for each marker, even when the other marker is missing.
 
-Для 95%-го перцентильного интервала скрипт 9 999 раз выбирает памятники с возвращением. Оба определения каждого мужчины всегда попадают в одну повторную выборку. Начальное значение генератора зависит от когорты и периода. Для одного памятника интервал оставлен пустым. При двух памятниках или малой вариации между ними границы отражают лишь несколько возможных результатов повторной выборки.
+| Classification | mtDNA labels / individuals | Y labels / men |
+| --- | ---: | ---: |
+| Macrogroup | 14 / 96 | 5 / 48 |
+| Named branch | 30 / 94 | 5 / 44 |
 
-Два других сравнения определяют для каждого маркера, встречалась ли линия в B1–B3 в исходной серии AADR из Казахстана и Кыргызстана. Словарь каждого маркера включает все пригодные определения, даже если второй маркер отсутствует. На уровне подветви для мтДНК используются буквенный корень (в том числе HV) и следующий числовой блок, для Y — корень, числовой блок и следующая буква по ISOGG. Базальные и недостаточно детальные определения исключаются на соответствующем уровне. В ранней серии словари мтДНК содержат 14 макрогрупп у 96 человек и 30 подветвей у 94. Для Y это пять макрогрупп у 48 мужчин и пять подветвей у 44. Поздняя линия может отсутствовать в раннем словаре из-за малого числа ранних образцов или различий в глубине типирования.
+For mtDNA the branch uses the root, including HV where applicable, and the following numeric block. For Y it uses the ISOGG root, numeric block and next letter. Basal or ambiguous calls are excluded at the relevant depth. The early AADR fraction absent from its own reference list is zero by construction. A late label may be missing from the early list because few early individuals were sampled or assignments differ in resolution.
 
-Для B1–B3 исходной серии AADR доля определений, отсутствующих в раннем словаре, равна нулю по построению: словарь составлен из этой же серии. Поэтому нулевая ширина интервала в этих строках не даёт информации о частоте таких линий за пределами выборки.
+## H3. Sharing within and between sites
 
-## H3. Как часто гаплогруппы совпадают внутри и между памятниками?
+An eligible country–period cell has at least two sites with two or more men with both markers at each site. Rare named macrogroups remain distinct. For each marker, the analysis averages match probabilities for distinct men within each site, weighting sites equally. The corresponding probability between sites weights unordered site pairs equally. The within-site excess is the difference between these two probabilities. H3 (`delta_excess`) averages the Y excess minus the mtDNA excess over cells with equal weight.
 
-Оба маркера сравниваются у одних и тех же мужчин. Редкие определённые макрогруппы учитываются по отдельности. Чтобы сравнить памятники одной страны в одном периоде, нужны хотя бы два памятника, на каждом из которых есть два или более мужчин с обоими определениями.
+Each site is omitted in turn across all periods. At the primary threshold of two sites per cell, the tables show the range of estimable values after omission. For cells with at least three sites initially, all original cells survive any one deletion. The 95% jackknife interval for this subset uses a Student t quantile with one fewer degree of freedom than the number of distinct sites. It is approximate with few sites. A single cell with only two sites yields a point estimate but no omission range or interval.
 
-Для каждого маркера вероятность совпадения у двух разных мужчин одного памятника усредняется по памятникам с равным весом. Вероятность совпадения у двух мужчин из разных памятников усредняется по всем парам памятников, также с равным весом. Первая вероятность за вычетом второй даёт избыток совпадений внутри памятника. Показатель H3 (`delta_excess`) равен разности избытков для Y и мтДНК. Каждая комбинация страны и периода получает равный вес.
+See [paired tests](../joint/README.md) and [conditional expectations](../h3_expectation/README.md). A shared macrogroup alone cannot establish a particular kin relationship or a postmarital residence pattern.
 
-В основной оценке достаточно двух памятников на комбинацию страны и периода (`min_sites_per_cell = 2`). Скрипт повторяет расчёт, по очереди исключая один памятник сразу из всех периодов, и выводит минимум и максимум полученных оценок. При исходном пороге в три памятника каждая комбинация сохраняется после любого такого исключения. Для этой более узкой выборки приводится 95%-й jackknife-интервал с квантилем распределения Стьюдента и числом степеней свободы на единицу меньше числа разных памятников. При малом числе памятников интервал приблизителен.
+## Kinship and burial context
 
-Если пригодна только одна комбинация страны и периода с двумя памятниками, после удаления любого из них межпамятниковое сравнение становится невозможным. Точечная оценка для двух памятников сохраняется. Диапазон после исключения и интервал остаются пустыми.
+The `one_per_documented_family` comparison chooses the first eligible man in identifier order from each family for each burial context across periods. The groups connect documented relatives through the second degree, accounting for matched identifiers. Unreported kinship remains unknown.
 
-При объединении исследований приблизительно сопоставленные названия памятников учитываются как один памятник. Это влияет и на пары мужчин в H3, и на единицы повторного отбора в H2. Для части предполагаемых соответствий координаты в разных источниках расходятся. [Список сопоставленных названий](../../manuscript_revision/expanded/README.md).
+- **Koken.** [Gill et al., Data S4C](https://doi.org/10.1126/sciadv.adw8219) found no relatives through the third degree among the 19 Bronze Age individuals. The known Early Neolithic pair falls outside the sample.
+- **Boz-Barmak.** [Rymbekova et al., Figure 1](https://doi.org/10.1038/s41598-026-62891-8) described three second-degree pairs. The two additional individuals have mtDNA only. The analysis links a pair when both identifiers can be resolved.
+- **Ghalichi series.** The source fields `Relation_To` and `Relation_Degree` describe kinship. Burial context is available only for individuals matched to [Figure 3A and B](https://doi.org/10.1126/sciadv.aef0108).
 
-### Родство и погребальный контекст
+## Output tables
 
-В варианте `one_per_documented_family` каждой семейной группе соответствует один мужчина с обоими маркерами — первый по строковому идентификатору. Его выбирают отдельно для каждой категории погребального контекста один раз для всех периодов. Группы объединяют родственников до второй степени включительно с учётом подтверждённых совпадений идентификаторов. При отсутствии зарегистрированной связи степень родства неизвестна.
-
-- **Кокен.** Среди 19 человек средней и поздней бронзы авторы искали родственников до третьей степени включительно и не обнаружили таких пар. Известная пара эпохи раннего неолита находится за пределами выборки. [Gill et al., Data S4C](https://doi.org/10.1126/sciadv.adw8219).
-- **Боз-Бармак.** Авторы описали три пары родственников второй степени. У обоих добавленных в выборку людей определена только мтДНК. В парные сравнения они не входят. Скрипт учитывает родственную связь, когда можно установить идентификаторы обоих людей. [Rymbekova et al., рис. 1](https://doi.org/10.1038/s41598-026-62891-8).
-- **Серия Ghalichi.** Родство берётся из полей `Relation_To` и `Relation_Degree`. Погребальный контекст известен только для людей, идентификаторы которых удалось сопоставить с панелями A и B рисунка 3. [Ghalichi et al., рис. 3](https://doi.org/10.1126/sciadv.aef0108).
-
-Совпадение макрогруппы само по себе не позволяет установить родство конкретной пары людей или обычай послебрачного проживания.
-
-## Выходные таблицы
-
-| Файл | Что в нём приведено |
+| Table | Contents |
 | --- | --- |
-| [cohort_support.csv](results/cohort_support.csv) | Люди, страны, памятники, пригодные определения и число носителей восьми материнских линий по когортам, регионам и периодам. |
-| [early_reference_dictionary.csv](results/early_reference_dictionary.csv) | Состав ранних словарей AADR и число носителей каждой линии. |
-| [h2_paired.csv](results/h2_paired.csv) | Для каждого из четырёх сравнений H2 — число мужчин и памятников, четыре ячейки парной таблицы, разность долей и интервал. |
-| [h3_strata.csv](results/h3_strata.csv) | Число памятников и мужчин, вероятности совпадения и показатель H3 для каждой пригодной комбинации страны и периода. |
-| [h3_structure.csv](results/h3_structure.csv) | Сводные оценки H3, число включённых комбинаций, памятников и мужчин, интервал и разброс при исключении памятников. |
-| [h3_omit_site.csv](results/h3_omit_site.csv) | Каждая оценка после исключения одного памятника и признак сохранения всех исходных комбинаций. Номер памятника относится к данной выборке и временному окну. |
+| [Cohort coverage](results/cohort_support.csv) | Individuals, countries, sites, calls and mtDNA carriers by region and period |
+| [Early reference lists](results/early_reference_dictionary.csv) | Early AADR labels and carrier counts |
+| [H2 pairs](results/h2_paired.csv) | Men, sites, four paired counts, differences and intervals for each definition |
+| [H3 cells](results/h3_strata.csv) | Eligible sites and men, match probabilities and contrasts |
+| [H3 summaries](results/h3_structure.csv) | Estimates, denominators, jackknife limits and omission ranges |
+| [H3 site omissions](results/h3_omit_site.csv) | Estimates and retention of the original cells after each deletion. Site numbers are local to the sample and window. |
 
-Доли даны по шкале от 0 до 1. Разности указаны в тех же единицах. Пустые ячейки означают, что для оценки или её интервала не хватает данных.
+Frequencies and differences use the proportion scale. Empty estimate and interval fields indicate insufficient support.

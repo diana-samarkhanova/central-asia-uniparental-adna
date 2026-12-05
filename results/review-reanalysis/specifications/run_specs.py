@@ -17,11 +17,11 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'analysis'))
+from catalogue_counts import check_counts
 from statistical_utils import cluster_wild_p, holm_pvalues
 
-EXT = ROOT / "analysis_extensions/statistical_extensions_v4/results"
-REV = ROOT / "analysis_extensions/review_revision_v4_3"
-ARCH = ROOT / "results/aadr-v66p1_2026-07-25/tables"
+EXT = ROOT / "data/comparisons"
+REV = ROOT / "data/comparisons"
 MARKERS = {"mtDNA": "mt_category", "Y": "y_category"}
 FORMS = ("categorical period", "linear year", "cubic B-spline year")
 SEED = 20260821
@@ -34,7 +34,9 @@ def rng_for(label):
 
 def load_catalogue():
     data = pd.read_csv(ROOT / "data/derived/central_asia_analysis_input_v1.csv", keep_default_na=False)
-    assert len(data) == data.project_record_id.nunique() == 489
+    check_counts(n_individuals=len(data))
+    if len(data) != data.project_record_id.nunique():
+        raise ValueError("Missing or duplicate project record ID")
     assert data.site_key.nunique() == 136 and data.study_key.nunique() == 15
     assert not ((data.y_category != "") & (data.molecular_sex != "M")).any()
     assert (data.mt_called == (data.mt_category != "")).all()
@@ -161,7 +163,7 @@ def compute_grid(data, draws):
 def validate(grid, output):
     stable=pd.read_csv(EXT/"stable_profile_cluster_tests.csv")
     trends=pd.read_csv(EXT/"continuous_time_cluster_tests.csv")
-    subset=pd.read_csv(REV/"results/sensitivities_cluster_tests.csv",keep_default_na=False)
+    subset=pd.read_csv(REV/"sensitivities_cluster_tests.csv",keep_default_na=False)
     refs=[]
     for row in pd.concat([stable,trends]).to_dict("records"):
         refs.append(("v4 stable/trend", "baseline", "",row["marker"],row["minimum_calls"],row["effect"],

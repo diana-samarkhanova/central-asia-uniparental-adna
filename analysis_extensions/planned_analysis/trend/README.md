@@ -1,34 +1,33 @@
-# mtDNA lineage frequencies before and after 900 BCE
+# H1. Change in mtDNA frequency before and after 900 BCE
 
-H1 asks whether the frequency of eight mtDNA lineages (A, B, C, D, F, G, Y and Z) changed at different rates before and after 900 BCE in Kazakhstan and Kyrgyzstan. The region, lineages and period contrasts were chosen after inspection of the data. The [analysis plan](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/blob/360579e2163634db28a3a23f5378f1bfa1cb4dbb/ANALYSIS_PLAN.md) records the definitions used in this reanalysis.
+H1 compares the rates of change in the combined frequency of mtDNA A/B/C/D/F/G/Y/Z in Kazakhstan and Kyrgyzstan. The investigators chose the region, lineage set and period contrasts after examining the data. The [analysis plan](../../../ANALYSIS_PLAN.md) fixes the definitions for this comparison.
 
-## Run from the repository root
-
-Use a terminal, including the Terminal tab in RStudio. The public analysis needs base R and the files in this repository.
+Use the [main runner](../README.md) from the repository root. It applies the catalogue corrections before running [trend.R](trend.R).
 
 ```sh
-Rscript analysis_extensions/planned_analysis/trend/trend.R --repo . --out ../mtDNA-trend
+python analysis_extensions/planned_analysis/reproduce.py --output ../trend-results
 ```
 
-## Read the output
+## Period counts and time models
 
-- [Period frequencies](results/trend_period_frequencies.csv) give the number of carriers, the classifiable denominator and the number of sites for each period. The 95% intervals come from 9,999 whole-site bootstrap samples (seed 20261202). A blank interval means fewer than three contributing sites or the same observed frequency at every site. The bootstrap treats dates and lineage calls as given.
-- [Linear probability models](results/trend_linear_probability.csv) give slopes in percentage points per millennium. Each row of the input represents one individual, dated on the scale 1950 minus years BP. The models adjust for latitude, longitude, country and study wherever estimable. Intervals use site-clustered CR1 standard errors and a t reference with one fewer degree of freedom than the number of sites. The fitted lines meet at 900 BCE. Separate fits move that boundary to 1200 or 600 BCE to assess sensitivity. These dates were specified in the plan. None was estimated from the data.
-- The linear table reports the test for a slope difference on either side of a single boundary. The [two-boundary model](results/trend_two_knots.csv) tests for changes at 900 BCE and 301 CE jointly. A two-segment slope is omitted when either side has fewer than two sites or two distinct dates. Kazakhstan-only and Gnecchi-Ruscone 2021 estimates include a separate slope fitted from 900 BCE onward.
-- [Logistic models](results/trend_logistic.csv) express each slope as an odds ratio per millennium and test the change in slope on the log-odds scale. Only studies containing both carriers and noncarriers contribute to the model with study intercepts. The table records how many individuals and studies contributed, along with reasons for fits that could not be estimated. Intervals use the same site-cluster correction and t reference as the linear models.
+[Period frequencies](results/trend_period_frequencies.csv) give carrier counts, classifiable calls and contributing sites. The eight periods contain 279 classifiable calls. The coordinate-adjusted model uses 278, because the location of DA56 is uncertain. Period intervals use 9,999 whole-site bootstrap draws with seed 20261202, treating dates and calls as given. Intervals are blank for fewer than three sites or identical proportions across sites.
 
-Sensitivity analyses omit each of the eight lineages in turn, examine D and F separately and together, and expand the set to include M10, M11 and N9. Individuals carrying an omitted lineage still count in the denominator. These overlapping comparisons report nominal intervals and tests.
+[Linear probability models](results/trend_linear_probability.csv) report percentage points per millennium. Each individual contributes one observation, dated as 1950 minus years BP. Models adjust for latitude, longitude, country and study where estimable. Intervals use site-clustered CR1 standard errors and a t reference with one fewer degree of freedom than the number of sites.
 
-The rows labelled `KZ_KG_without_Berel_Eleke_Sazy` repeat the eight-lineage model at 900 BCE after omitting Berel (SITE0011) and Eleke-Sazy-2 (SITE0024), where the reported coordinates differ between sources.
+The two lines meet at 900 BCE. Select `KZ_KG`, `mt8`, `piecewise`, `-900`, `after` for the post-900 slope. The column `p_difference_slopes` tests the difference between slopes. Alternative fits place the boundary at 1200 or 600 BCE. These fixed dates do not estimate the onset of a change. A two-segment slope requires at least two sites and two distinct dates on each side. The Kazakhstan and Gnecchi-Ruscone (2021) subsets also have separate fits from 900 BCE onward.
 
-## Additional published individuals
+The [two-boundary model](results/trend_two_knots.csv) tests jointly for slope changes at 900 BCE and 301 CE. [Logistic models](results/trend_logistic.csv) give odds ratios per millennium and test changes in log-odds slopes. Only studies with both carriers and noncarriers contribute to models with study intercepts. The table records denominators and reasons for unavailable estimates. The same site-cluster correction and t reference apply.
 
-The [period contrasts](results/trend_validation_contrasts.csv) compare B4 and pooled B6–B8 with B3. To recover the contribution of the additional series, the script subtracts counts for the AADR individuals with supplemented marker calls from counts for the expanded sample. It repeats the calculation after excluding two possible Birlik duplicates. The additional series had already been examined before the analysis plan was written.
+Sensitivity analyses omit each lineage in turn, examine D and F separately and together, and add M10, M11 and N9. Carriers of an omitted lineage remain in the denominator. Intervals and tests are nominal. The rows labelled `KZ_KG_without_Berel_Eleke_Sazy` omit Berel and Eleke Sazy, where locations differ between sources.
 
-With the supplementary site counts, run the following command for a direct calculation. Replace the input path with the location of your copy.
+## Additional published series
+
+The [period contrasts](results/trend_validation_contrasts.csv) compare B4 and pooled B6–B8 with B3. The public calculation subtracts counts for AADR individuals with supplemented calls from combined counts. A second calculation excludes two possible Birlik duplicates. The additional series was known before the analysis plan was written.
+
+To recalculate from site counts, supply `--private-data-dir` to the main runner or run
 
 ```sh
-Rscript analysis_extensions/planned_analysis/trend/additional_h1.R --data /path/to/additional_site_counts.csv --out ../mtDNA-additional
+Rscript analysis_extensions/planned_analysis/trend/additional_h1.R --data PATH_TO_COUNTS/additional_site_counts.csv --out ../additional-trend
 ```
 
-[Study counts](external/additional_source_support.csv) identify which publications contributed to each period. The [bootstrap contrasts](external/additional_cluster_contrasts.csv) resample sites across the two periods together. Each selected site carries its observations from both periods. Percentile intervals use only draws with classifiable observations in both periods. Few B3 sites and a large contribution from one study limit the precision of the comparison.
+[Study counts](external/additional_source_support.csv) identify the contributing publications. The [bootstrap contrasts](external/additional_cluster_contrasts.csv) resample sites jointly across periods, retaining draws with classifiable observations in both. Only three sites contribute to B3 in the additional series, and 19 of 21 observations come from Koken. [Table 4 methods](../joint/README.md#joint-resampling-of-sites) explain why this interval is withheld.

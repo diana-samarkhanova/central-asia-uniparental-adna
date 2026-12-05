@@ -1,31 +1,35 @@
-# Среднее H3 при перестановках
+# Expected within-site sharing under permutation
 
-Проверка рассчитана для [версии 315d67e](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/tree/315d67e6fc5789c92021cc3e53dc9fe3b4962502). Скрипт заново отбирает подходящие ячейки, вычисляет наблюдаемый контраст и точное условное математическое ожидание. Для сверки он получает 9 999 перестановок из функции `cell_structure` этой версии. Загрузка и классификация записей совпадают с основным анализом.
+The H3 statistic compares two differences. For each marker, subtract the probability of a match between sites from the probability within sites. Subtract the mtDNA difference from the Y difference. Sites, unordered pairs of sites and eligible country–period cells receive equal weight at their respective steps. The tables here express H3 in percentage points.
 
-## Запуск
+In the AADR sample across all periods, H3 is +14.92 points. Its exact conditional expectation is −3.69 and the mean of 9,999 permutations is −3.72. In the combined late sample, the observed value of −3.58 lies above its expectation of −10.27. The study mix at each site affects the expectation, so the sign of H3 alone can be misleading.
 
-Распакуйте авторский архив и установите Python-зависимости из его `requirements.txt`. В команде укажите путь к авторскому комплекту и к новой папке для результатов.
+## Calculation
+
+Within a country, period and publication, each man's two marker labels move together. Site sample sizes and the distribution of publications across sites remain fixed.
+
+For two positions from the same publication, average over all distinct pairs of men from that publication in the cell. For positions from different publications, average over all combinations from the two groups. Applying the original weights to these averages gives the exact conditional mean. The script computes it using rational arithmetic. Separately, it obtains random permutations from `cell_structure` in [joint.py](../joint/joint.py) and checks eligibility, estimates and p values against [the main comparisons](../joint/results/plan_tests.csv).
+
+## Outputs
+
+| Table | Public run | With source data | Contents |
+| --- | ---: | ---: | --- |
+| [h3_null_means.csv](results/h3_null_means.csv) | 13 | 28 | Overall and window estimates have an empty `omitted_cell`. Ten AADR rows each omit one cell from the full series. |
+| [h3_cell_means.csv](results/h3_cell_means.csv) | 10 | 45 | Single-cell diagnostics. Cohorts overlap. |
+| [h3_early_leave_one_out.csv](results/h3_early_leave_one_out.csv) | 4 | 8 | Each of four early cells omitted in turn from B1–B3, for AADR and, with source data, the combined sample. |
+
+The early omissions were added on 4 December 2026 to assess the influence of individual cells. They do not test an early versus late difference.
+
+`observed_pp`, `expected_exact_pp` and `expected_mc_pp` give the observed H3, its exact expectation and the simulated mean. `observed_minus_expected_pp` retains the sign of the deviation. `null_sd_pp` quantifies variation among permutations. `mc_se_mean_pp` measures only the simulation error of the mean.
+
+The two-sided `p_perm` doubles the smaller inclusive tail probability, with one added to the numerator and denominator of each tail and an upper limit of one. These p values are descriptive and unadjusted. If no distinct labels can move between sites, `draws` is zero. An invariant statistic has no p value. When no cell qualifies, only the counts are populated.
+
+## Reproduce
+
+The [main runner](../README.md) includes these tables. For a standalone check from the repository root, choose a new output directory.
 
 ```sh
-python h3_permutation_audit.py --project 04_Author_only --out h3_check
+python analysis_extensions/planned_analysis/h3_expectation/h3_permutation_audit.py --project . --out ../h3-results
 ```
 
-Для отдельной проверки исходной AADR вместо `04_Author_only` укажите корень локальной копии репозитория. К открытой копии можно добавить `--data 04_Author_only/data`, чтобы проверить все когорты.
-
-## Что вычисляется
-
-Внутри ячейки «страна × период» для каждого маркера берём частоту совпадений линий внутри памятника минус частоту совпадений между памятниками. Из результата для Y вычитаем результат для мтДНК. Памятники, пары разных памятников и ячейки получают одинаковый вес на соответствующем этапе. Единица измерения — процентный пункт.
-
-При перестановках сохраняются число мужчин на каждом памятнике и распределение публикаций по памятникам. Пара меток Y и мтДНК каждого мужчины перемещается целиком в пределах страны, периода и публикации. Для двух позиций из одной публикации среднее совпадение считается по всем парам разных людей этой публикации в ячейке. Для позиций из разных публикаций оно считается по всем сочетаниям людей из соответствующих двух групп. Затем применяются исходные веса. Этот расчёт с рациональными числами даёт точное среднее без моделирования.
-
-## Таблицы
-
-- `h3_null_means.csv` содержит 28 строк для авторского комплекта или 13 для открытых данных. Скрипт сверяет численности, оценки и перестановочные p со всеми соответствующими строками H3 в `plan_tests.csv`. Для основных сравнений поле `omitted_cell` пустое. В десяти дополнительных строках AADR последовательно исключена одна ячейка.
-- `h3_cell_means.csv` содержит 45 строк для авторского комплекта или 10 для открытых данных. Оценки и p для отдельных ячеек служат диагностикой. Ячейки повторяются в перекрывающихся когортах.
-- `h3_early_leave_one_out.csv` содержит дополнительный поисковый расчёт от 4 декабря 2026 г. для B1–B3. Каждую из четырёх ранних ячеек по очереди исключали из AADR и объединённой серии. В авторском комплекте получается восемь строк, в открытом четыре. Эти сравнения добавлены при рецензировании и не входят в исходный план. Значения p приведены без поправки за множественные сравнения. Это диагностика влияния ячеек, отдельную гипотезу о разнице периодов здесь не проверяли.
-
-Колонки `observed_pp`, `expected_exact_pp` и `expected_mc_pp` показывают наблюдаемое значение, точное ожидание и эмпирическое среднее перестановок. В `observed_minus_expected_pp` приведено расстояние от условного среднего с сохранением знака. `null_sd_pp` показывает разброс значений перестановочной статистики. `mc_se_mean_pp` описывает только ошибку моделирования среднего. Двустороннее `p_perm` равно удвоенной меньшей хвостовой вероятности с включением совпадений и поправкой на конечное число повторов, с ограничением сверху единицей. Все p описательные.
-
-Если `draws` равно нулю, в ячейке отсутствуют допустимые обмены разными метками между памятниками. В таком случае программа расчёта возвращает постоянное значение, разброс равен нулю с точностью до округления и p остаётся пустым. При отсутствии пригодных ячеек оставлены только нулевые численности.
-
-В AADR для всех периодов H3 равен +14,92 п. п. Точное ожидание равно −3,69 п. п., а среднее моделирования — −3,72 п. п. В объединённой выборке для поздних периодов H3 равен −3,58 п. п. при точном ожидании −10,27 п. п. Условное ожидание зависит от того, какие серии представлены на каждом памятнике. Смена знака наблюдаемой величины сама по себе ещё не показывает смены направления отклонения от этого ожидания.
+For all cohorts, add `--data SOURCE_DIRECTORY` pointing directly to the directory containing `sources.json`.

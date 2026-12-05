@@ -47,6 +47,12 @@ def excluded_from_checksums(path: Path, root: Path, checksum_path: Path) -> bool
     return False
 
 
+def reference_files(root, checksum_path):
+    """Version reference data independently of edits to prose and scripts."""
+    return [p for p in release_files(root, checksum_path)
+            if p.suffix.lower() in {".csv", ".tsv", ".json", ".sha256"} and p.name != ".zenodo.json"]
+
+
 def release_files(root: Path, checksum_path: Path) -> list[Path]:
     """List checksummed files in stable repository-relative order."""
     files: list[Path] = []
@@ -101,7 +107,7 @@ def main() -> None:
     except ValueError as error:
         raise SystemExit("Checksum manifest must be inside the repository root") from error
 
-    files = release_files(root, output)
+    files = reference_files(root, output)
     lines = [
         f"{sha256(path)}  {path.relative_to(root).as_posix()}"
         for path in files

@@ -1,44 +1,53 @@
-# Lineage frequencies over time and within sites
+# Maternal and paternal lineages across periods and burial sites
 
-The [analysis plan](../../ANALYSIS_PLAN.md) records the methods for H1–H3. The regional patterns and the 65 additional individuals from published studies were known when the plan was written. Estimates for these 65 people show how the results vary by source.
+The [analysis plan](../../ANALYSIS_PLAN.md) records the hypotheses and definitions used in Table 4. The investigators had seen the regional patterns and the 65 additional published records before writing the plan. All three comparisons are exploratory. The [deviation log](../../ANALYSIS_DEVIATIONS.md) dates subsequent changes.
 
-The [contrasts and permutation tests](joint/results/plan_tests.csv) use all paired men in Kazakhstan and Kyrgyzstan for H2. H3 covers the five study countries and requires two or more sites with at least two eligible men in each country–period cell. The [matched-sample sensitivity](joint/results/h2_h3_joint.csv) retains the original two-test Holm adjustment. See the [resampling methods](joint/README.md). To reproduce both tables from public data, run `python analysis_extensions/planned_analysis/joint/joint.py --out ../joint-results --check` from the repository root.
+| Question | Sample and estimate | Results |
+| --- | --- | --- |
+| [H1. Change in mtDNA frequency](trend/README.md) | Kazakhstan and Kyrgyzstan. The two slopes meet at 900 BCE. The B4 minus B3 contrast uses period counts. | [Slopes](trend/results/trend_linear_probability.csv), [periods](trend/results/trend_period_frequencies.csv) |
+| [H2. Paired marker frequencies](social/README.md) | Men with both markers in these two countries, including men from sites with no other eligible man. The late AADR sample contains 106 men. | [Paired counts](social/results/h2_paired.csv), [contrasts and tests](joint/results/plan_tests.csv) |
+| [H3. Within-site sharing](h3_expectation/README.md) | Across five countries, four contribute eligible cells. Each country and period must have at least two sites with at least two paired men each. | [Site comparisons](social/results/h3_strata.csv), [conditional expectations](h3_expectation/results/h3_null_means.csv) |
 
-## Reproduce from public files
+The [shared-sample analysis](joint/README.md) restricts H2 to sites eligible for H3. Its two Holm-adjusted tests apply only to that sensitivity analysis. [Additional checks](sensitivity/README.md) vary the time window, site location and site code, and compare published qpAdm models.
 
-From the repository root, use Python 3.12 with [requirements.txt](../../requirements.txt) and base R 4.6.1. Choose a new output directory outside the checkout.
+## Run the public analyses
+
+From the repository root, use Python 3.12, base R 4.6.1 and a new output directory outside the checkout.
 
 ```sh
 python -m pip install -r requirements.txt
 python analysis_extensions/planned_analysis/reproduce.py --output ../planned-results
 ```
 
-If Rscript is outside your PATH, supply its location with `--rscript`. The command writes the recalculated tables and a file-by-file comparison in `comparison.json`. It checks column names, row order, text and integer counts. For model estimates it allows rounding differences (absolute and relative tolerances of 1e-8).
+Use `--rscript` to supply an executable outside PATH. The runner applies catalogue corrections in a temporary copy. It recalculates AADR results, the Ulitau comparison from [published counts](cohort/results/ulitau_component_counts.csv), and the four time and geography tables. The [additional H1 counts](trend/results/trend_validation_contrasts.csv) can be recovered by subtraction from published totals. Public files alone cannot reconstruct the 65 additional individuals.
 
-| Analysis | Public inputs and results |
-| --- | --- |
-| [Lineage frequencies over time (H1)](trend/README.md) | Five tables give frequencies by period and fits for alternative breakpoints, model types and lineage sets. Counts for the 65 additional people are recovered by subtracting counts for the same AADR individuals, with calls updated from publications, from the combined totals. |
-| [Paired markers and within-site sharing (H2 and H3)](social/README.md) | Six tables include the early-period lineage lists, paired counts, eligible sites and estimates after omitting each site. The public H3 run uses all eligible AADR men with both markers, including documented relatives. The family and burial-status analyses require the source supplement. |
-| [Individuals and sources](cohort/results) | The tables record inclusion decisions, missing calls and possible duplicates. The public command recalculates the effect of adding the Ulitau series from marker counts. |
-| [Resolution of haplogroup assignments](autosomal/results) | The two S6 tables show which studies resolve named branches and how restricting the analysis to these calls changes lineage frequencies. See the [assignment methods by study](autosomal/S6_verified_methods.tsv). The [autosomal estimates](autosomal/extended/S5_autosomal_group_profiles.csv) are published group estimates with counts of matched individuals. |
+See `comparison.json` for the comparisons and skipped steps. The runner checks the table structure, row order and text. It allows absolute and relative numeric differences up to `1e-8` in the model table comparisons.
 
-In S6, `y_named` counts named Y macrogroups by study, including ancestral P calls. The regional comparisons exclude F, K and P. In the R1a/R1b frequency, `Y_total` counts assignments that distinguish membership in R1a or R1b: a call of R or R1 alone is insufficient. The paired comparison of C/D/N/O/Q uses a different denominator (`paired_men`), because a man assigned to R or R1 can be classified outside that set. Under `explicit_stem`, the depth filter also requires a named stem consistent with the reported macrogroup for each marker.
-
-## Refit with the source supplement
+## Refit the additional series
 
 ```sh
-python analysis_extensions/planned_analysis/reproduce.py --output ../planned-source-results --private-data-dir SOURCE_DIRECTORY
+python analysis_extensions/planned_analysis/reproduce.py --output ../source-results --private-data-dir SOURCE_DIRECTORY
 ```
 
-Supply a directory containing `sources.json`. Paths in that file are relative to the directory. This run also writes individual-level tables to the output directory.
+Use a directory with `sources.json` or its parent if the file is under `data/`. The configuration maps these keys to paths relative to the file.
 
-| Source name | Required item |
+| Key | Source |
 | --- | --- |
-| `catalogue` | The 489 dated AADR identifiers and documented second-degree family components. |
-| `extra` | Directory with the source-derived additional site counts, additional marker records and the Berel update file from the expanded-cohort analysis. |
-| `janno`, `status`, `kin_edges` | Ghalichi relationships, published status panel matches and documented additional family edges. |
-| `aadr`, `historical_package` | The pinned AADR v66.p1 annotation and the historical supplement ZIP with its original workbook member. |
-| `ghalichi`, `berel` | The full Poseidon tables from the pinned Ghalichi and Berel source packages. |
-| `ulitau`, `birlik_overlaps` | Transcribed source Table 1 and the two possible overlap mappings used for conservative estimates. |
+| `catalogue` | AADR identifiers and documented family groups through the second degree |
+| `extra` | Directory containing `additional_site_counts.csv`, `additional_marker_records.csv` and `berel_published_updates.csv` |
+| `janno`, `status`, `kin_edges` | Ghalichi kinship records, burial status panel matches and additional family links |
+| `aadr`, `historical_package` | AADR v66.p1 annotation and the original ZIP archive with its workbook |
+| `ghalichi`, `berel` | Poseidon tables from the two source packages |
+| `ulitau`, `birlik_overlaps` | Transcribed Table 1 and the two possible Birlik overlaps |
 
-With these files the command reads the 65-person series directly, resamples sites for the H1 contrasts and recalculates H2 and H3 across cohorts. It also reruns the H3 comparisons by documented family and burial status, and checks specimen identifiers, aliases and dates against the source records.
+This run also checks source identifiers and dates, resamples the additional sites, fits the family and burial context comparisons, and varies the Eleke Sazy site code. Its output contains individual records. Keep it outside the public repository.
+
+Add `--s4 PATH_TO_XLSX` to either run to compare the [Gnecchi-Ruscone models](sensitivity/README.md#published-qpadm-models).
+
+## Y-Q assignments
+
+The [subclade comparison](q/README.md) uses the local annotation and two publication sources. Only aggregate contrasts are distributed. The individual SNP crosswalk stays in the local output directory.
+
+## Assignment depth
+
+[Table S6](autosomal/results) summarises [methods by study](autosomal/S6_verified_methods.tsv). The study count `y_named` includes ancestral P calls. Regional comparisons exclude F, K and P. An assignment of R or R1 rules out C/D/N/O/Q and can contribute to `paired_men`, but cannot distinguish R1a or R1b from other R branches for `Y_total`. The `explicit_stem` analysis requires a named branch consistent with each reported macrogroup. [Autosomal profiles](autosomal/extended/S5_autosomal_group_profiles.csv) give published group estimates and counts of matched individuals.

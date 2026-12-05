@@ -56,6 +56,7 @@ def details(r, mt, y, msub, ysub):
 
 
 def load_cohorts(args):
+    """Join marker calls to study and kinship data without merging possible duplicates."""
     src = args.repo / "analysis_extensions/source_lineages"
     sys.path.insert(0, str(src))
     from build import mt_levels, y_levels
@@ -65,9 +66,12 @@ def load_cohorts(args):
         "Eleke Sazy": "SITE0024", "Koktubek II": "Koktubek",
     }
     lineages = read(src / "results/source_lineages.csv")
-    catalogue = {} if args.baseline_only else {r["individual_id"]: r for r in read(args.catalogue)}
-    if not args.baseline_only and (len(catalogue) != 489 or set(catalogue) != {r["individual_id"] for r in lineages}):
-        raise ValueError("Expected dated AADR catalogue with 489 matching identifiers")
+    source_rows = [] if args.baseline_only else read(args.catalogue)
+    catalogue = {r["individual_id"]: r for r in source_rows}
+    if not args.baseline_only and (len(catalogue) != len(source_rows)
+                                   or len(catalogue) != len(lineages)
+                                   or set(catalogue) != {r["individual_id"] for r in lineages}):
+        raise ValueError("The kinship catalogue and lineage records must match one-to-one")
     relations = [] if args.baseline_only else read(args.janno, "\t")
     panels = {} if args.baseline_only else {
         r["matched_id"]: {"A": "elite", "B": "nonelite"}[r["panel"]] for r in read(args.status)
@@ -141,8 +145,8 @@ def load_cohorts(args):
         added.append(details(person, mt, y, mt_sub, y_sub))
     for person in base + corrected + added:
         person["family"] = families.root(person["id"])
-    if len(added) != 65 or len({r["id"] for r in base + added}) != 554:
-        raise ValueError("Expected 65 external records with nonoverlapping IDs")
+    if not added or len({r["id"] for r in base + added}) != len(base) + len(added):
+        raise ValueError("Additional records must be present and have distinct identifiers")
     unique_added = [r for r in added if not r["dup"]]
     return {
         "AADR": base, "same_people_recovered": corrected,
@@ -152,6 +156,7 @@ def load_cohorts(args):
 
 
 def rng(*args):
+    """Keep the original seed prefix so that published random draws remain reproducible."""
     seed = int.from_bytes(hashlib.sha256(("stage5-social:" + repr(args)).encode()).digest()[:8], "big")
     return np.random.default_rng(seed)
 

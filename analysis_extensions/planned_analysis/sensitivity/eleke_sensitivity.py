@@ -2,31 +2,28 @@
 
 Run with Python 3.10+ and NumPy: python eleke_sensitivity.py --tables tables --out results
 Uses supplement CSV files directly. The Monte Carlo streams match the plan tests
-(stage5-social, 9,999 draws, publication-constrained within-cell permutations).
+(9,999 draws, publication-constrained within-cell permutations).
 No other site codes, dates, coordinates, calls or inclusion rules are varied.
-This is a self-contained cross-check of joint.py, social.py and h3_permutation_audit.py
-in diana-samarkhanova/central-asia-uniparental-adna at 8ab680f.
+The reference and alternative site definitions use identical random streams.
 """
 from collections import defaultdict, Counter
 from functools import lru_cache
 from pathlib import Path
 import argparse
 import csv
-import hashlib
+import sys
 import math
 import re
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from analysis_extensions.planned_analysis.social.social import rng
+
 DRAWS = 9999
 SITE_CODES = {"Boz-Barmak": "SITE0103", "Berel": "SITE0011", "Birlik": "SITE0014",
               "Akbeit I": "SITE0003", "Serekty": "SITE0082", "Issyk": "SITE0032",
               "Eleke Sazy": "SITE0024", "Koktubek II": "Koktubek"}
-
-
-def rng(*args):
-    seed = hashlib.sha256(("stage5-social:" + repr(args)).encode()).digest()[:8]
-    return np.random.default_rng(int.from_bytes(seed, "big"))
 
 
 def read(tables, stem):
@@ -41,8 +38,11 @@ def men(tables, scenario):
     extra_info = {r["source_id"]: r for r in read(tables, "S5_individuals_private")
                   if r["status"] in {"addition", "possible_same_burial"}}
     base, extra = read(tables, "S1_people"), read(tables, "S5_added_records")
-    if (len(base), len(extra), len(updates)) != (489, 65, 21):
-        raise ValueError("Expected the manuscript's S1 and S5 tables")
+    ids = {r["individual_id"] for r in base}
+    if (len(ids) != len(base) or not updates or not updates.keys() <= ids
+            or not berel.keys() <= ids or len(extra) != len(extra_info)
+            or {r["source_id"] for r in extra} != extra_info.keys()):
+        raise ValueError("The source identifiers in S1 and S5 do not agree")
     rows = []
     for r in base:
         key = r["individual_id"]

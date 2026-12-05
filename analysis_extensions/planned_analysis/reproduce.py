@@ -1,9 +1,10 @@
-"""Recalculate the 2 December analysis plan and compare aggregate results."""
+"""Recalculate H1–H3 and the subsequent checks on time, location and site coding."""
 import argparse
 import csv
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -17,6 +18,7 @@ from reproduce import compare_csv
 
 SOCIAL_KEYS = ("catalogue", "extra", "janno", "kin_edges", "status")
 COHORT_KEYS = ("aadr", "historical_package", "ghalichi", "berel", "ulitau", "birlik_overlaps")
+Q_SOURCES = {"damgaard", "gnecchi"}
 
 
 def read_source_paths(source_root):
@@ -50,8 +52,9 @@ def baseline_row(row):
             and row.get("kin", "all_pairs") == "all_pairs")
 
 
-def compare_tables(reference, observed, *, social_baseline=False, extra_outputs=()):
-    expected_files = sorted(reference.glob("*.csv"))
+def compare_tables(reference, observed, *, social_baseline=False, extra_outputs=(), skip=()):
+    """Compare all available reference tables and reject unexpected output files."""
+    expected_files = sorted(path for path in reference.glob("*.csv") if path.name not in skip)
     actual_names = {path.name for path in observed.glob("*.csv")}
     if not expected_files or {path.name for path in expected_files} | set(extra_outputs) != actual_names:
         raise ValueError(f"CSV inventory differs for {reference.name}: {sorted(actual_names)}")
@@ -82,17 +85,26 @@ def main():
                         help="A new directory outside this repository")
     parser.add_argument("--rscript", default="Rscript", help="Path to the Rscript executable")
     parser.add_argument("--private-data-dir", type=Path,
-                        help="Supplement directory containing sources.json")
+                        help="Directory containing sources.json or its parent project directory")
+    parser.add_argument("--s4", type=Path, help="Gnecchi-Ruscone et al. (2021) Data file S4, in XLSX format")
     args = parser.parse_args()
     output = args.output.resolve()
     if output.exists() or output.is_relative_to(ROOT):
         parser.error("Choose a new output directory outside the repository.")
     source_cfg = {}
     if args.private_data_dir:
+        folder = args.private_data_dir.resolve()
+        if (folder / "data/sources.json").is_file() and not (folder / "sources.json").is_file():
+            folder = folder / "data"
+        args.private_data_dir = folder
         try:
-            source_cfg = read_source_paths(args.private_data_dir.resolve())
+            source_cfg = read_source_paths(folder)
         except (OSError, ValueError) as error:
             parser.error(str(error))
+    if args.s4:
+        args.s4 = args.s4.resolve()
+        if not args.s4.is_file():
+            parser.error(f"Missing Data file S4: {args.s4}")
     sys.path.insert(0, str(ROOT / "analysis_extensions/source_lineages"))
     from runtime import run_analysis
     return run_analysis(lambda: run_models(args, output, source_cfg), __file__)
@@ -119,6 +131,13 @@ def run_models(args, output, source_cfg):
     if source_cfg:
         joint.extend(["--private-data-dir", args.private_data_dir.resolve()])
     run("joint", joint, HERE / "joint/results", social_baseline=not source_cfg)
+    expectation = [sys.executable, HERE / "h3_expectation/h3_permutation_audit.py",
+                   "--project", ROOT, "--out", output / "h3_expectation"]
+    if source_cfg:
+        expectation.extend(["--data", args.private_data_dir])
+    subprocess.run(expectation, cwd=ROOT, env=env, check=True)
+    report["h3_expectation"] = compare_tables(
+        HERE / "h3_expectation/results", output / "h3_expectation", social_baseline=not source_cfg)
     run("marker_depth", [sys.executable, HERE / "autosomal/depth_sensitivity.py", "--lineages",
                          ROOT / "analysis_extensions/source_lineages/results/source_lineages.csv"],
         HERE / "autosomal/results")
@@ -147,10 +166,61 @@ def run_models(args, output, source_cfg):
         actual = json.loads((output / "source_cohort/cohort_manifest.json").read_text("utf-8"))
         if expected != actual:
             raise ValueError("Source cohort provenance differs from reference")
+        missing = Q_SOURCES - source_cfg.keys()
+        if missing:
+            report["q"] = "Skipped. Missing source keys for Y-Q: " + ", ".join(sorted(missing))
+        else:
+            run("q", [sys.executable, HERE / "q/check_q.py", "--project", ROOT,
+                      "--data", args.private_data_dir], HERE / "q/results",
+                extra_outputs=("S5_Q_SNP_private.csv",))
     else:
         report["publication_refits"] = "Not run. Add --private-data-dir to refit from the source supplement."
+        report["q"] = "Skipped. Y-Q nomenclature requires --private-data-dir."
+    report["sensitivity"] = run_sensitivity(output, env, source_cfg, args.s4)
     (output / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"Verified planned analyses. See {output / 'comparison.json'}")
+    print(f"Comparison with reference tables: {output / 'comparison.json'}")
+
+
+def run_sensitivity(output, env, sources, workbook):
+    """Run public temporal and spatial checks, plus the checks supported by supplied inputs."""
+    scripts = HERE / "sensitivity"
+    destination = output / "sensitivity"
+    skipped = {}
+    extra = []
+
+    def execute(script, *arguments):
+        subprocess.run([sys.executable, scripts / script, *arguments], cwd=ROOT, env=env, check=True)
+
+    execute("time_geography.py", ROOT, "--out", destination)
+    if sources:
+        # The standalone script uses supplement names. Supply the matching tables from
+        # this run, including the newly computed denominator and permutation checks.
+        catalogue = ROOT / "analysis_extensions/source_lineages/results"
+        inputs = {
+            "S1_people.csv": catalogue / "source_lineages.csv",
+            "S5_mt_updates.csv": catalogue / "mt_publication_crosswalk.csv",
+            "S5_Berel_updates.csv": sources["extra"] / "berel_published_updates.csv",
+            "S5_added_records.csv": sources["extra"] / "additional_marker_records.csv",
+            "S5_individuals_private.csv": output / "source_cohort/S5_individuals_private.csv",
+            "plan_tests.csv": output / "joint/plan_tests.csv",
+            "h3_null_means.csv": output / "h3_expectation/h3_null_means.csv",
+        }
+        with TemporaryDirectory(dir=output) as folder:
+            for name, source in inputs.items():
+                shutil.copyfile(source, Path(folder) / name)
+            execute("eleke_sensitivity.py", "--tables", folder, "--out", destination)
+    else:
+        skipped["S4_Eleke_sensitivity.csv"] = "requires --private-data-dir"
+    if workbook:
+        execute("gnecchi_s4.py", workbook, destination)
+        execute("check_group_profiles.py", destination / "S5_Gnecchi_models.csv")
+        # Per-model extracts are derived locally from the publisher's workbook.
+        extra = ["S5_Gnecchi_models.csv", "S5_Gnecchi_added.csv", "S5_Gnecchi_common.csv"]
+    else:
+        for name in ("S5_Gnecchi_ranges.csv", "S5_source_rights_added.csv"):
+            skipped[name] = "requires --s4"
+    checks = compare_tables(scripts / "results", destination, skip=skipped, extra_outputs=extra)
+    return {"compared": checks, "skipped": skipped, "local_extracts": extra}
 
 
 if __name__ == "__main__":

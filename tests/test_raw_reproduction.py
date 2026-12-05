@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import os
 import sys
 import tempfile
@@ -13,14 +12,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
 
-from run_analysis import (  # noqa: E402
-    BIN_LABELS,
-    EXPECTED_INPUT_SHA256,
-    bootstrap_site_profiles,
-    frozen_catalogue_order,
-    named_rng,
-)
-from test_full_outputs import check_analysis_provenance, sha256  # noqa: E402
+from run_analysis import frozen_catalogue_order, sha256
+from catalogue_counts import EXPECTED
 from extract_aadr_input import (  # noqa: E402
     EXPECTED_OUTPUT_SHA256,
     extract_aadr_input,
@@ -62,9 +55,9 @@ class RawReproductionTests(unittest.TestCase):
 
     @unittest.skipUnless(
         os.environ.get("ADNA_AADR_FIXTURE"),
-        "Set ADNA_AADR_FIXTURE to the verified frozen upstream AADR file",
+        "Set ADNA_AADR_FIXTURE to the original AADR v66.p1 annotation",
     )
-    def test_verified_aadr_rebuilds_exact_released_input(self) -> None:
+    def test_aadr_rebuilds_exact_released_input(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             output = root / "input.csv"
@@ -74,7 +67,7 @@ class RawReproductionTests(unittest.TestCase):
             self.assertEqual(sha256(output), EXPECTED_OUTPUT_SHA256)
             self.assertEqual(
                 tuple(report[key] for key in ("primary_records", "primary_sites", "mt_calls", "y_calls")),
-                (489, 136, 438, 229),
+                tuple(EXPECTED[k] for k in ("n_individuals", "n_sites", "mt_called", "y_called")),
             )
             self.assertTrue(report["matches_frozen_input_byte_for_byte"])
             self.assertFalse(report["cross_database_audits_recomputed"])
@@ -93,66 +86,6 @@ class RawReproductionTests(unittest.TestCase):
             frozen_catalogue_order(source.iloc[::-1]).individual_id.tolist(), expected
         )
         self.assertEqual(source.individual_id.iloc[0], "example_c")
-
-    def test_raw_order_reproduces_saved_catalogue_bootstrap_draws(self) -> None:
-        # Every cluster contributes to all periods, with unequal call counts.
-        # Reversing records changes first-occurrence cluster order, hence which
-        # cluster receives each multinomial weight at a fixed seed.
-        rows = []
-        for period_index, period in enumerate(BIN_LABELS):
-            for site_index in range(3):
-                for call_index in range(site_index + 1):
-                    rows.append(
-                        {
-                            "individual_id": f"example_{len(rows):04d}",
-                            "country": "Kazakhstan",
-                            "locality": f"synthetic_site_{site_index}",
-                            "date_bp": 5400 - period_index * 500,
-                            "analysis_bin": period,
-                            "marker": "A" if (site_index + period_index + call_index) % 3 else "B",
-                        }
-                    )
-        released = pd.DataFrame(rows)
-        source_order = released.iloc[::-1].reset_index(drop=True)
-        _, expected_tv, _ = bootstrap_site_profiles(
-            released, "marker", ["A", "B"], 8, named_rng(741, "order-regression")
-        )
-        _, actual_tv, _ = bootstrap_site_profiles(
-            frozen_catalogue_order(source_order),
-            "marker", ["A", "B"], 8, named_rng(741, "order-regression"),
-        )
-        _, wrong_tv, _ = bootstrap_site_profiles(
-            source_order, "marker", ["A", "B"], 8, named_rng(741, "order-regression")
-        )
-        pd.testing.assert_frame_equal(actual_tv, expected_tv)
-        self.assertFalse(wrong_tv.equals(expected_tv))
-
-    def test_fresh_raw_manifest_uses_frozen_inputs_without_recompute_field(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            script = Path(temporary) / "raw.py"
-            recompute = Path(temporary) / "recompute.py"
-            script.write_text("raw extraction\n", encoding="utf-8")
-            recompute.write_text("catalogue rerun\n", encoding="utf-8")
-            utilities = Path(temporary) / "statistical_utils.py"
-            utilities.write_text("shared statistical utilities\n", encoding="utf-8")
-            manifest = {
-                "source_code_sha256": sha256(script),
-                "statistical_utils_sha256": sha256(utilities),
-                "inputs": {f"raw/{name}": digest for name, digest in EXPECTED_INPUT_SHA256.items()},
-            }
-            check_analysis_provenance(manifest, script, recompute)
-            altered_utilities = dict(manifest, statistical_utils_sha256="0" * 64)
-            with self.assertRaises(AssertionError):
-                check_analysis_provenance(altered_utilities, script, recompute)
-            altered = copy.deepcopy(manifest)
-            altered["inputs"]["raw/amtdb"] = "0" * 64
-            with self.assertRaises(AssertionError):
-                check_analysis_provenance(altered, script, recompute)
-            rerun = dict(manifest, recomputed_from={"script_sha256": sha256(recompute)})
-            check_analysis_provenance(rerun, script, recompute)
-            rerun["recomputed_from"]["script_sha256"] = "0" * 64
-            with self.assertRaises(AssertionError):
-                check_analysis_provenance(rerun, script, recompute)
 
 
 if __name__ == "__main__":

@@ -1,41 +1,46 @@
-# Paired marker frequencies, changes over time and within-site sharing
+# Contrasts and permutation tests for Table 4
 
-The [plan](../../../ANALYSIS_PLAN.md) uses distinct samples for H2 and H3. The [test results](results/plan_tests.csv) contain one row per cohort, comparison and window. For the main estimates, keep rows where `omitted_cell` is empty. The ten remaining AADR rows each omit one country–period cell from the overall H3 comparison. The [deviation log](../../../ANALYSIS_DEVIATIONS.md) records which analyses followed inspection of the data. All permutation probabilities are descriptive.
+The [plan](../../../ANALYSIS_PLAN.md) uses different samples for H2 and H3. In [plan_tests.csv](results/plan_tests.csv), select rows with an empty `omitted_cell` for the main comparisons. Ten other AADR rows each omit one country–period cell from the overall H3 estimate. The [deviation log](../../../ANALYSIS_DEVIATIONS.md) dates the additional tests. All p values are descriptive.
 
-## Samples used in Table 4
+| Comparison | Sample and statistic |
+| --- | --- |
+| H1 | All classifiable mtDNA calls in Kazakhstan and Kyrgyzstan. The fraction assigned to A/B/C/D/F/G/Y/Z in B4 minus the fraction in B3. See the [separate regression estimates](../trend/results/trend_linear_probability.csv) for time slopes. |
+| H2 | All men with both classifiable markers in the same two countries, including singletons. The Y C/D/N/O/Q frequency minus the mtDNA set frequency. The second definition excludes Q from the set but keeps its carriers in the denominator. |
+| H3 | Paired men from eligible sites across the study region. Each country–period cell needs at least two sites with two or more paired men per site. The estimate subtracts the mtDNA excess of within-site matching from the Y excess. |
 
-* H1 compares the proportion of A/B/C/D/F/G/Y/Z among people with classifiable mtDNA in B4 and B3 in Kazakhstan and Kyrgyzstan. The [regression table](../trend/results/trend_linear_probability.csv) gives the separate time slopes and site-clustered intervals.
-* H2 uses all men with both classifiable markers from these two countries. A single man at a site contributes. The two definitions differ only in the inclusion of Q in the Y set. For each window, the intervals use the same random draws as the [paired counts](../social/results/h2_paired.csv).
-* H3 starts with paired men from the five study countries. Each eligible country–period cell contains at least two sites with at least two men each. H3 compares exact macrogroup matches. The early and late estimates use fixed subsets of the original cells. A difference in their permutation probabilities does not test the change between them.
+Estimates and interval limits use proportions. Multiply by 100 for percentage points. The early and late H3 estimates use subsets of the original cells. Comparing their p values does not test whether H3 changed over time.
 
-## Resampling the change over time
+## Joint resampling of sites
 
-For H1 (`B4-B3`) and H2 (`change`, B4–B8 minus B1–B3), the sampling frame is the union of sites in the two windows. Each of 9,999 bootstrap samples draws as many sites as in that union, with replacement. Each selected site's multiplicity applies in both windows. The statistic is the later ratio of pooled sums minus the earlier ratio. The sums count carriers for H1 and signed paired differences for H2. The denominators are the eligible people in each window. Columns `early_sum`, `late_sum`, `early_n` and `late_n` give these quantities. `shared_sites` counts sites contributing to both windows.
+H1 compares B4 with B3. H2 compares B4–B8 with B1–B3. In each of 9,999 draws, sample with replacement from the union of sites in the two windows, preserving the size of that union. Apply each selected site's multiplicity to both windows.
 
-Only samples with both denominators positive enter the 2.5th and 97.5th percentiles. The table reports the number used in `valid_draws`. We withhold change intervals where either window contains fewer than five sites. This reporting choice affects the sparse additional series. Its original H1 bootstrap output remains in the [additional-source table](../trend/external/additional_cluster_contrasts.csv).
+In each window, divide the total number of carriers (H1) or the sum of signed paired differences (H2) by the eligible count. Subtract the early ratio from the late ratio. The columns `early_sum`, `late_sum`, `early_n` and `late_n` give the observed totals. `shared_sites` counts sites in both windows.
+
+Only draws with both denominators positive contribute to the 2.5th and 97.5th percentiles. The table records their number in `valid_draws`. We withhold change intervals when either window has fewer than five sites. This affects the additional series. Its [original H1 bootstrap results](../trend/external/additional_cluster_contrasts.csv) remain available.
+
+## Tests and uncertainty
+
+**H2.** Within each window, the interval uses the same 9,999 whole-site draws as the [paired counts](../social/results/h2_paired.csv). For the test, reverse the signs of all men's paired differences at a site together across periods. Under the null either sign of a site's total is equally likely, independently across sites. For up to 16 sites with nonzero contributions, enumerate every configuration. Otherwise use 9,999 random configurations with one added to the extreme count and denominator. If every site total is zero, no test is reported.
+
+**H3.** Match probabilities use equal weights for sites, unordered site pairs and eligible cells at their respective steps. The jackknife omits one site across all periods. The interval requires every original cell to retain two sites after each omission. The permutation moves complete pairs of labels within country, period and publication. It preserves site sizes, the study mix at each site and the association of the two markers within men. The [conditional expectation](../h3_expectation/README.md) can differ from zero.
+
+The H3 p value doubles the smaller inclusive tail probability for 9,999 permutations, adding one to each tail count and denominator and capping the result at one. If no study block permits an exchange across sites or the statistic is invariant, the table gives the reason for omitting the test. `permutable_units` counts sites with nonzero totals for H2 or study blocks with multiple sites and distinct label pairs for H3.
 
 ## Shared-sample sensitivity
 
-The [sensitivity table](results/h2_h3_joint.csv) applies the H3 site requirements to both outcomes in Kazakhstan and Kyrgyzstan. The macro panel requires a classifiable macrogroup for each marker. The stem panel also requires an explicit numbered mtDNA branch and an explicit Y branch at the depth of R1a. The [classification rules](../../../analysis/lineage_rules.tsv) define both depths. When records of relatedness are available, the family sensitivity keeps the first eligible individual in ID order from each documented family in that window and panel. Unreported kinship is unknown.
+[h2_h3_joint.csv](results/h2_h3_joint.csv) applies the H3 site requirements to both outcomes in Kazakhstan and Kyrgyzstan. In B4–B8 this retains 46 of the 106 AADR men eligible for H2. The Holm correction covers two comparisons in this subset before family filtering, H2 with Q and H3 macrogroup matching. The other p values are unadjusted.
 
-For both panels, each country–period cell must contain at least two sites with at least two eligible men each. The `pairs_before_site_filter` column counts eligible men before those site and cell requirements. The `paired_men`, `sites` and `cells` columns describe the sample used for **both** H2 and H3. Sites are identified within countries and counted once across repeated periods. DA56 is a singleton at the locality recorded by AADR and does not enter these comparisons.
+The macro panel requires both macrogroups. The stem panel also requires numbered mtDNA branches and Y branches resolved to the depth of R1a. The [classification rules](../../../analysis/lineage_rules.tsv) define both depths. The panels compare the two Y sets and labels absent from [early reference lists](../social/README.md). The stem panel adds branch-level matching and a branch-level comparison with early labels.
 
-## Outcomes and uncertainty
-
-* **H2.** Each man contributes two binary membership indicators. The estimate is the fraction positive for Y minus the fraction positive for mtDNA. Both panels compare mtDNA A/B/C/D/F/G/Y/Z with Y C/D/N/O/Q and repeat the comparison after removing Q from the set while keeping its carriers in the denominator. They also compare lineages absent from the respective early AADR macrogroup dictionaries. The stem panel adds the analogous comparison using the early stem dictionaries. The dictionaries use all classifiable early calls of each marker in the region (B1–B3). If tested men overlap the dictionary's reference individuals, the novelty comparison is descriptive.
-* **H2 interval and test.** The 95% interval resamples whole sites 9,999 times, keeping all observations at each sampled site together. For the two-sided test, the sign of the Y-minus-mtDNA difference is flipped simultaneously for all men at a site, across all its periods. Under the null, each site's signed difference has either orientation with equal probability, independently across sites. This is a symmetry assumption about these chosen binary definitions. The test enumerates every configuration for up to 16 sites with nonzero differences. With more sites it uses 9,999 random configurations and adds one to the extreme count and denominator. Zero observed differences at every site give a point estimate without a test.
-* **H3.** Marker matches use equality of the actual macrogroup labels and, in a separate stem-panel row, equality of the stem labels. Sites receive equal weight for within-site matching. Unordered pairs of sites receive equal weight for between-site matching. The cell statistic is the Y excess of within- over between-site matching minus the corresponding mtDNA excess. Cells receive equal weight. H3 describes lineage agreement between two men. H2 describes carrier frequencies in individual men. Both estimates are stored as differences in probability. Multiply by 100 to express them in percentage points.
-* **H3 interval and test.** The 95% jackknife interval omits a site in every period where it occurs. An interval is reported only if every original cell retains at least two sites after each deletion. The permutation assigns complete pairs of marker labels to fixed positions within country, period and publication. It preserves sample sizes at each site, publication-specific lineage frequencies and the association between the two markers within men. Under the null, paired labels are exchangeable across these positions. The test therefore assesses spatial structure conditional on study **for this contrast**. It cannot isolate a social or demographic cause. The two-sided p value doubles the smaller inclusive tail of 9,999 draws, each tail including the observed assignment with a plus-one correction. The result is capped at one. If no study block can vary across sites, or if the statistic is invariant over the sampled permutations, the reason replaces the p value.
-
-The `permutable_units` column counts sites with nonzero sign contributions for H2, and country–period–publication blocks containing different pairs of labels at multiple sites for H3. The `permutations` column counts evaluated sign configurations or random allocations. Holm adjustment covers exactly two comparisons in the AADR macro panel, B4–B8, before family filtering: the five-lineage Y definition for H2 and macrogroup matching for H3. All other permutation p values are nominal and exploratory.
+The family sensitivity retains the first eligible identifier per documented family within each window and panel. Unreported kinship is unknown. `pairs_before_site_filter` gives the initial count. The columns `paired_men`, `sites` and `cells` describe the common sample. Sites count once across periods within a country. DA56 is a singleton at the recorded locality.
 
 ## Reproduce
 
-From the repository root, after installing the pinned Python dependencies:
+Run either command from the repository root. For the second, point `SOURCE_DIRECTORY` directly to the directory containing [sources.json](../README.md#refit-the-additional-series).
 
 ```sh
 python analysis_extensions/planned_analysis/joint/joint.py --out ../joint-aadr --check
 python analysis_extensions/planned_analysis/joint/joint.py --out ../joint-sources --private-data-dir SOURCE_DIRECTORY --check
 ```
 
-The public run checks 20 plan and influence rows plus 120 shared-sample rows. With the [source supplement](../README.md), it checks 70 and 1,440 rows, respectively. The additional series was available before the analysis plan was written. The combined sample includes updated assignments for previously catalogued individuals as well as additional people.
+The public run checks 20 main and influence rows plus 120 shared-sample rows. The full run checks 70 and 1,440 rows respectively. The combined series includes updated assignments for previously catalogued individuals as well as additional people.

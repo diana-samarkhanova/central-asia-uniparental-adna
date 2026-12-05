@@ -17,6 +17,9 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "analysis"))
+from catalogue_counts import check_counts
+
 SOURCE_SHA = "98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c"
 SNAPSHOT_SHA = "94772d104693f926e217e57711ccbf20528d1aa1682f0397678af91d9e4b2ec5"
 ANALYSIS_SHA = "b44a77b180d47c3b664105562f4bc8ffabc34f863c3fcf131eea8412787a06d6"
@@ -144,7 +147,6 @@ def load_catalogue(aadr_path, archive):
         if hashlib.sha256(data).hexdigest() != CATALOGUE_SHA:
             raise ValueError("Archived regional catalogue checksum mismatch")
         return read_rows(data)
-    sys.path.insert(0, str(ROOT / "analysis"))
     import pandas as pd
     from run_analysis import prepare_aadr_catalogues
 
@@ -165,8 +167,8 @@ def build(aadr_path, archive, dest):
     raw = unique([r for r in raw if r["Political Entity"] in COUNTRIES], gid)
     archived = load_catalogue(aadr_path, archive)
     frozen = read_rows(checked_bytes(ROOT/"data/derived/central_asia_analysis_input_v1.csv", CODED_SHA))
-    if len(archived) != 489 or len(frozen) != 489:
-        raise ValueError("Primary sample must have 489 people")
+    check_counts(n_individuals=len(archived))
+    check_counts(n_individuals=len(frozen))
     unique(archived, "individual_id")
     ordered = sorted(archived, key=lambda r:(r["country"], -float(r["date_bp"]), r["individual_id"]))
     # Deterministic release convention assigns codes after sorting by three stable keys.
@@ -245,8 +247,7 @@ def build(aadr_path, archive, dest):
              "outlier_flags":sum(r["population_outlier"] for r in rows),
              "outlier_flags_changed":sum(r["population_outlier"]!=(by_code[r["project_record_id"]]["population_outlier"]=="True") for r in rows),
              "explicit_basal_y":sum(r["y_explicit_unresolved"] for r in rows)}
-    if (stats["mt_called"],stats["y_called"],stats["n_sites"]) != (438,229,136):
-        raise ValueError(f"Unexpected counts {stats}")
+    check_counts(n_sites=stats["n_sites"], mt_called=stats["mt_called"], y_called=stats["y_called"])
     manifest={"source":"AADR v66.p1 2M annotation, Harvard Dataverse v14.0; CC0 1.0",
               "source_doi":"10.7910/DVN/FFIDCW","datafile":13994518,
               "source_sha256":SOURCE_SHA,"source_bytes":len(raw_bytes),"coded_sha256":CODED_SHA,

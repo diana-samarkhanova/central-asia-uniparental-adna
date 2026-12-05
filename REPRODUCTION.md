@@ -1,76 +1,52 @@
-# Reproducing the analyses
+# Reproducing the article
 
-Run the commands from the repository root with Python 3.12 and base R 4.6.1. The figure scripts use Cairo graphics. Install the pinned Python packages once per environment. Give each run a new output directory outside the checkout.
+Run commands from the repository root. The analyses use Python 3.12 and R 4.6.1. Install the [Python packages](requirements.txt) in a separate environment. The R code uses base packages and Cairo graphics.
 
 ```sh
 python -m pip install -r requirements.txt
+python -B -m unittest discover -s tests
+python reproduce.py --output ../article --include-background
 ```
 
-## Lineages, paired comparisons and site structure
+Use an unused path outside the checkout. For Windows, a short checkout path reduces the risk of hitting the filesystem path limit. If R is absent from PATH, supply `--rscript` followed by the full path to Rscript.
 
-The public run refits the temporal models, recomputes paired-marker and site-sharing estimates for the AADR cohort, checks marker resolution and reconstructs the Ulytau sensitivity from the published counts. It writes the tables and their comparison with the reference values to the output directory.
+Without `--include-background` the command uses the distributed model grid for Table 3. The full command refits the grid and repeats the analyses of sampling variation, turnover, lineage trajectories and power. It compares the results with the reference tables. The three primary estimates and the post hoc checks are described in the [analysis plan](ANALYSIS_PLAN.md) and [decisions](ANALYSIS_DEVIATIONS.md).
+
+## Data and optional inputs
+
+The [AADR snapshot](analysis_extensions/source_lineages/results/source_lineages.csv) preserves the published calls. The [catalogue code](analysis_extensions/source_lineages/) reconstructs the analysis version, including basal Y calls and the Boz-Barmak and DA56 locality notes. To inspect the corrected table separately, run
 
 ```sh
-python analysis_extensions/planned_analysis/reproduce.py --output ../lineage-results
+python analysis_extensions/source_lineages/runtime.py --workspace ../catalogue-copy
 ```
 
-The [analysis plan](ANALYSIS_PLAN.md) records which comparisons were chosen after the regional data had been examined. To repeat the publication-cohort analyses from individual source records, add `--private-data-dir PATH` with the source supplement. The [H1–H3 guide](analysis_extensions/planned_analysis/README.md) lists the required files and explains which estimates can be rebuilt from public aggregates.
+Open `../catalogue-copy/analysis_extensions/source_lineages/results/source_lineages.csv`. To rebuild from the original [Dataverse annotation](https://doi.org/10.7910/DVN/FFIDCW), use `python analysis_extensions/source_lineages/build.py --aadr PATH_TO_ANNOTATION --out ../rebuilt`. The optional raw-input test accepts the same file through `ADNA_AADR_FIXTURE`.
 
-Two other commands reproduce the original lineage comparisons and the paper's figures. The first covers the specification grid, power, turnover, diversity and neutral continuity. The second creates the RStudio project for Figures 1–3 and S1–S2, vector PDFs, 600 dpi PNGs, plot data and English captions. Both accept `--rscript PATH` if Rscript is outside the system path. [Lineage methods](REVIEW_REANALYSIS.md) · [Figures and RStudio instructions](analysis_extensions/manuscript_revision/README.md)
+To refit the publication cohorts and re-extract the published ancestry models, supply both inputs or either one separately.
 
 ```sh
-python analysis/reproduce_lineage_review.py --output ../lineage-review
-python analysis_extensions/manuscript_revision/reproduce.py --output ../manuscript-figures
+python reproduce.py --output ../local-study --private-data-dir ../project --s4 ../abe4414_data_file_s4.xlsx
 ```
 
-## Corrected broad-category analyses
+- The local project has a `data/sources.json` file. See the [input key list](analysis_extensions/planned_analysis/README.md) for the required source annotations, local transcriptions and files used to resolve potential duplicates. The public checkout includes group summaries. The 65 additional records, original workbooks, family relationships and files with the `_private.csv` suffix stay local. Do not upload the output directory.
+- [Gnecchi-Ruscone et al. Data file S4](https://www.science.org/doi/suppl/10.1126/sciadv.abe4414/suppl_file/abe4414_data_file_s4.xlsx) supplies the qpAdm estimates. Use the original workbook without resaving it. The main range spans four model pairs. A sensitivity comparison includes two further pairs with Turan_ChL.
+- `hypotheses/comparison.json` distinguishes checks performed from those skipped for missing source files. The public run checks the published aggregate relationships across cohorts, but only refits the rows supported by available individual data.
 
-The current composition, turnover, diversity and continuity tables use the source catalogue to assign basal Y calls. The December data correction moves one call, A1, from the original pooled category to the basal category. The command also checks every current CSV against its reference.
+## Tables and figures
 
-```sh
-python analysis_extensions/review_reanalysis/current_broad.py --output ../broad-categories --check
-```
+| Item | Script | Reference and scope |
+| --- | --- | --- |
+| Tables 1–2, S1–S2 | [article_tables.py](analysis/article_tables.py) | Counts by [country](results/table1.csv) and [period](results/table2.csv) from the corrected catalogue. Period site counts overlap. |
+| Table 3, S3 | [current_broad.py](analysis_extensions/review_reanalysis/current_broad.py) | [Model grid](analysis_extensions/review_reanalysis/current_results/specification_grid.csv) with updated A1 coding. [Table 3](results/table3.csv) uses the two-marker Holm adjustment within each specification. |
+| Table 4, H1 | [trend.R](analysis_extensions/planned_analysis/trend/trend.R) | [Slopes](analysis_extensions/planned_analysis/trend/results/trend_linear_probability.csv) and [B4 versus B3](analysis_extensions/planned_analysis/trend/results/trend_validation_contrasts.csv). |
+| Table 4, H2–H3 | [joint.py](analysis_extensions/planned_analysis/joint/joint.py) and [permutation expectations](analysis_extensions/planned_analysis/h3_expectation/) | [Plan estimates](analysis_extensions/planned_analysis/joint/results/plan_tests.csv) and [24-row comparison](results/table4.csv). The [test](tests/test_table4.py) cross-checks the reference values against their components. |
+| S4 | [Sensitivity analyses](analysis_extensions/planned_analysis/sensitivity/) | [Results](analysis_extensions/planned_analysis/sensitivity/results/). The S4 period contrasts use 99,999 draws. Table 4 uses 9,999. |
+| S5 | [Cohort](analysis_extensions/planned_analysis/cohort/), [Y-Q labels](analysis_extensions/planned_analysis/q/) and [qpAdm](analysis_extensions/planned_analysis/sensitivity/gnecchi_s4.py) | [Group estimates](analysis_extensions/planned_analysis/autosomal/extended/S5_autosomal_group_profiles.csv). The [SNP crosswalk](analysis_extensions/planned_analysis/q/README.md) with IDs is generated locally. |
+| S6 | [Assignment depth](analysis_extensions/planned_analysis/autosomal/depth_sensitivity.py) | [Study methods](analysis_extensions/planned_analysis/autosomal/S6_verified_methods.tsv) and [sensitivity results](analysis_extensions/planned_analysis/autosomal/results/). |
+| Figures 1–3, S1–S2 | [R script](figures/make_figures.R) | [RStudio instructions](figures/README.md), [captions](figures/figure_legends_EN.txt) and [plotted data](figures/results/). |
 
-The main H1–H3 command above includes the paired-marker and site-sharing comparisons in the same men. The [deviations log](ANALYSIS_DEVIATIONS.md) gives the sampling, weighting and permutation decisions for this analysis.
+## Earlier analyses
 
-## September site-by-period models
+The [earlier code and results](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/tree/66109c29b665fceb62b57ba7f35e258ebb0204a9) remain available at their original commit. Four [reference tables](data/comparisons/) from those models support numerical comparisons. Use the corrected grid linked above for the article.
 
-The `derived` route starts with the included 489-person input and regenerates 20 main and 12 extension CSVs. It reads category definitions and source metadata from `results_summary.json` and `analysis_manifest.json` and carries forward the historical country-level database coverage table. The result report identifies these three inputs by hash.
-
-```sh
-python analysis/reproduce.py --mode derived --include-review-revision --output ../september-models
-```
-
-With `--include-review-revision`, the runner also regenerates six CSVs for profile sensitivity and calibration. The sensitivity analysis refits profiles at thresholds of two and three marker calls. Calibration uses four observed designs, four null generators and 1,000 datasets per combination, with 999 resamples per dataset. Omit the flag to run only the original 32 tables. [September methods and calibration plan](analysis_extensions/review_revision_v4_3/README.md)
-
-The runner writes `reproduction_report.json` and a log for each stage. Comparisons require matching columns, row order, labels and integer fields. Floating-point comparisons use relative tolerance 1e-9 and absolute tolerance 1e-12. The report also gives byte identity, maximum numeric difference and the [documented corrections for floating-point ties](validation/portable_reference_changes.csv).
-
-## Rebuild the input from AADR
-
-The exact annotation is AADR v66.p1, Harvard Dataverse version 14.0, datafile 13994518. Its SHA-256 is `98eec5d897a6feedd274c91b476c4d416e60d12d171409018925522679ba316c`. This command downloads the annotation, verifies it and reconstructs the 501-person regional catalogue and 489-person dated input before fitting the September models. Omit `--fetch` if the registered files are already in the source directory.
-
-```sh
-python analysis/reproduce.py --mode aadr --fetch --include-review-revision --source-root ../central-asia-sources --output ../models-from-aadr
-```
-
-The expected dated input has SHA-256 `692a69cf38cc736f96ea5aa6b3b15024a9a49d50c03ae3e1470a8dc475504cc3`. To recover individual identifiers and full haplogroup calls, follow the [source catalogue instructions](REVIEW_REANALYSIS.md#rebuild-source-identifiers-and-full-calls). The [source registry](data/SOURCES.tsv) lists versions, paths, checksums and citations.
-
-## Historical database coverage and Figure 6
-
-The three-source `raw` route also uses aYChr-DB v5.00 and AmtDB v1.009. The original AmtDB export has no verified download location. If you have a copy matching the registered SHA-256, the following command imports it and retrieves the other two inputs. The historical audit and Figure 6 depend on that exact export.
-
-```sh
-python analysis/reproduce.py --mode raw --fetch --amtdb /path/to/original-v1.009.csv --include-review-revision --source-root ../central-asia-sources --output ../three-source-run
-```
-
-## Tests and recorded runs
-
-Run the unit tests and check the packaged files from a clean checkout. Set `PYTHONDONTWRITEBYTECODE=1` in your environment before running the tests so local bytecode caches do not appear in the file inventory. To include the source extraction test, set `ADNA_AADR_FIXTURE` to the verified AADR annotation.
-
-```sh
-python -B -m unittest discover -s tests -v
-python -B analysis_extensions/review_revision_v4_3/test_revised_calibration.py
-python -B analysis/verify_release.py
-```
-
-The [CI workflow](.github/workflows/integrity.yml) lists the additional saved-output checks and the full analysis commands. The [September validation record](AS_IS_STATUS.md) gives the runs completed at that time, including the AADR reconstruction, the 32-table comparison and the separate calibration runs.
+`python analysis/verify_release.py` checks the public catalogue, local paths, file types and checksums of the reference data. After a deliberate change to a reference table, review its values and run `python analysis/generate_checksums.py`. Editorial changes do not require new data checksums.

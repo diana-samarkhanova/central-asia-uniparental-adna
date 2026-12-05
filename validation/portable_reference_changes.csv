@@ -1,7 +1,0 @@
-file,marker,analysis,column,archived,corrected
-cluster_model_diagnostic_summary.csv,mtDNA,,spearman_full_residual_norm_vs_log1p_calls,-0.3238400252286904,-0.32394385730284125
-cluster_model_diagnostic_summary.csv,Y,,spearman_full_residual_norm_vs_log1p_calls,-0.1837843842763048,-0.1846247956409858
-global_composition_cluster_tests.csv,Y,,repeated_site_permutation_p,0.6798,0.6803
-global_composition_cluster_tests.csv,Y,,holm_repeated_site_p,0.6798,0.6803
-global_composition_sensitivity_tests.csv,Y,AADR assessment-positive subset,repeated_site_permutation_p,0.58,0.5805
-global_composition_sensitivity_tests.csv,Y,Direct dates only,repeated_site_permutation_p,0.7515,0.752

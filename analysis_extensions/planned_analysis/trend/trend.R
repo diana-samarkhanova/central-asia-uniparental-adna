@@ -177,7 +177,7 @@ logistic_estimates <- function(d, marker, knot) {
 validation_counts <- function(repo) {
   # Subtract the marker-completed AADR cohort from the expanded sample to
   # count the additional individuals in each period.
-  path <- file.path(repo,"analysis_extensions/manuscript_revision/results/mt_fractions.csv")
+  path <- file.path(repo,"figures/results/mt_fractions.csv")
   original <- read.csv(path,stringsAsFactors=FALSE)
   scenarios <- list(AADR=c("AADR"), eligible_mt_same_people=c("AADR_plus_21_mt"),
      additional_only=c("expanded_65","AADR_plus_21_mt_and_Berel_sex_Y"),

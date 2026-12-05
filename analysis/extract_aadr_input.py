@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild and verify the primary study input directly from frozen AADR."""
+"""Rebuild and verify the primary study input directly from AADR v66.p1."""
 
 from __future__ import annotations
 
@@ -88,7 +88,7 @@ def extract_aadr_input(aadr_path: Path, workdir: Path, output: Path) -> dict:
         "extractor_code_sha256": sha256(Path(__file__).resolve()),
         "builder_code_sha256": sha256(ROOT / "analysis/build_public_analysis_input.py"),
         "cross_database_audits_recomputed": False,
-        "scope": "Rebuilds AADR primary study input; AmtDB/aYChr legacy cross-database audits require the separate full route.",
+        "scope": "Rebuilds the AADR input only. The archived cross-database comparison is outside this step.",
     }
     (workdir / "aadr_extraction_manifest.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"

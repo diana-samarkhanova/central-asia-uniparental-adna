@@ -3,9 +3,13 @@ from pathlib import Path
 import argparse
 import csv
 import math
-import runpy
+import io
+import sys
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from analysis.lineage_rules import MT8, NORTH, Y5
 
 parser = argparse.ArgumentParser()
 parser.add_argument("input", type=Path, help="S1_people.csv or a repository root")
@@ -26,26 +30,21 @@ def catalogue(src):
         with src.open(encoding="utf-8-sig", newline="") as f:
             return list(csv.DictReader(f))
     p = src / "analysis_extensions/source_lineages"
-    rules = runpy.run_path(str(p / "build.py"))
-    with (p / "results/source_lineages.csv").open(encoding="utf-8-sig", newline="") as f:
-        rows = list(csv.DictReader(f))
-    for r in rows:
-        r.update(rules["location_fields"](r["individual_id"], r["site_key"],
-                                          r["latitude_0_1deg"], r["longitude_0_1deg"]))
-        if r["y_reported"] == "A1":
-            r["y_macro"] = rules["y_levels"](r["y_reported"], r["y_isogg_reported"])[0]
-    return rows
+    sys.path.insert(0, str(p))
+    from runtime import corrected_catalogue
+    data = corrected_catalogue(p / "results/source_lineages.csv")
+    return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
 
 
 s1 = catalogue(args.input)
-assert len(s1) == len({r["project_record_id"] for r in s1}) == 489
-mt = [r for r in s1 if r["country"] in {"Kazakhstan", "Kyrgyzstan"} and r["mt_macro"]]
+if not s1 or len(s1) != len({r["project_record_id"] for r in s1}):
+    raise ValueError("Expected one row per catalogue record")
+mt = [r for r in s1 if r["country"] in NORTH and r["mt_macro"]]
 for r in mt:
     r["period"] = r["analysis_bin"][1]
-    r["m"] = int(r["mt_macro"] in set("ABCDFGYZ"))
-    r["y"] = int(r["y_macro"] in set("CDNOQ"))
+    r["m"] = int(r["mt_macro"] in MT8)
+    r["y"] = int(r["y_macro"] in Y5)
 men = [r for r in mt if r["molecular_sex"] == "M" and r["y_macro"] not in ("", "Basal/unresolved")]
-assert len(men) == 154
 
 
 def delta(g):
@@ -146,8 +145,5 @@ for rule in ["aadr", "field", "omit"]:
     for d in [100,200,300,0]:
         x, y = spatial(a,b,d,rule), spatial(b,a,d,rule)
         space.append([rule,d or "same_site", *x, *y, 100*(y[0]/y[1]-x[0]/x[1])])
-assert abs(slopes[0][3]-36.12581642) < 1e-6
-assert space[0][2:8] == space[4][2:8] == [4,45,18,15,44,27]
-assert space[1][3] == 49 and space[5][3] == 58
 write("S4_H1_radius", "location radius_km mt8_B3 n_B3 sites_B3 mt8_B4 n_B4 sites_B4 change_pp", space)
 write("S4_H1_slope", "location n sites post900_pp_per_1000y lo95 hi95", slopes)

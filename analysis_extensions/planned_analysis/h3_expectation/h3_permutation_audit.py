@@ -1,7 +1,6 @@
-"""Audit H3 at commit 315d67e. Use a public checkout or the unpacked author kit.
+"""Calculate the exact and simulated expectations of the within-site contrast.
 
-Example: python h3_permutation_audit.py --project 04_Author_only --out h3_audit
-Requires the analysis environment specified in the project's requirements.txt.
+Use --project with the repository root and --data with optional source files.
 The exact expectation is a separate rational-arithmetic calculation. The empirical
 mean, Monte Carlo SE and tail probabilities use the project's original 9,999 draws.
 """
@@ -24,8 +23,6 @@ sys.dont_write_bytecode = True
 
 
 def load_inputs(project, data):
-    if (project / "04_Author_only").is_dir():
-        project = project / "04_Author_only"
     if (project / "analysis_source").is_dir():
         data = data or project / "data"
         project = project / "analysis_source"
@@ -140,7 +137,7 @@ def write(path, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, required=True, help="GitHub checkout or author kit")
+    parser.add_argument("--project", type=Path, required=True, help="Repository or project directory")
     parser.add_argument("--data", type=Path, help="Optional author data directory with sources.json")
     parser.add_argument("--out", type=Path, required=True, help="New results directory")
     args = parser.parse_args()
