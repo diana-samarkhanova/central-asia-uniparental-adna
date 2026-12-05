@@ -81,7 +81,7 @@ class TestTurnover(unittest.TestCase):
         base=Path(__file__).resolve().parents[2]
         new=base/"results/review-reanalysis/turnover"
         t=pd.read_csv(new/"adjacent_nulls.csv")
-        a=pd.read_csv(base/"results/aadr-v66p1_2026-07-25/tables/turnover_site_bootstrap_summary.csv")
+        a=pd.read_csv(base/"data/comparisons/turnover_site_bootstrap_summary.csv")
         a["early"]=a.transition.str.slice(0,2)
         joined=t[(t.subset=="all_calls")&(t.design=="country_sampling_only")].merge(a,on=["marker","early"])
         self.assertEqual(len(joined),14)

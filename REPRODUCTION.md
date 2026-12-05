@@ -47,6 +47,6 @@ python reproduce.py --output ../local-study --private-data-dir ../project --s4 .
 
 ## Earlier analyses
 
-The [earlier code and results](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/tree/66109c29b665fceb62b57ba7f35e258ebb0204a9) remain available at their original commit. Four [reference tables](data/comparisons/) from those models support numerical comparisons. Use the corrected grid linked above for the article.
+The [earlier code and results](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/tree/66109c29b665fceb62b57ba7f35e258ebb0204a9) remain available at their original commit. Five [reference tables](data/comparisons/) from those models support numerical comparisons. Use the corrected grid linked above for the article.
 
 `python analysis/verify_release.py` checks the public catalogue, local paths, file types and checksums of the reference data. After a deliberate change to a reference table, review its values and run `python analysis/generate_checksums.py`. Editorial changes do not require new data checksums.
