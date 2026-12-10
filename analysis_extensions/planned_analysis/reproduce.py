@@ -131,6 +131,17 @@ def run_models(args, output, source_cfg):
     if source_cfg:
         joint.extend(["--private-data-dir", args.private_data_dir.resolve()])
     run("joint", joint, HERE / "joint/results", social_baseline=not source_cfg)
+    quality = output / "site_quality"
+    quality.mkdir()
+    sensitivity = HERE / "sensitivity"
+    subprocess.run([*rscript, sensitivity / "qc_trend.R", "--repo", ROOT, "--out", quality],
+                   cwd=ROOT, env=env, check=True)
+    command = [sys.executable, sensitivity / "site_quality.py", "--out", quality]
+    if source_cfg:
+        command.extend(["--private-data-dir", args.private_data_dir])
+    subprocess.run(command, cwd=ROOT, env=env, check=True)
+    report["site_quality"] = compare_tables(
+        sensitivity / "quality_results", quality, social_baseline=not source_cfg)
     expectation = [sys.executable, HERE / "h3_expectation/h3_permutation_audit.py",
                    "--project", ROOT, "--out", output / "h3_expectation"]
     if source_cfg:

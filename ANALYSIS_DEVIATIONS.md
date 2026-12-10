@@ -2,6 +2,18 @@
 
 The [plan](ANALYSIS_PLAN.md) dates from 2 December 2026. These entries record when we changed an analysis, which results we had seen and how the changes affected the estimates. The 65 additional records had already been examined by the time we wrote the plan. They do not provide an independent replication. All p-values are descriptive.
 
+## 10 December 2026 — AADR assessments and site definitions
+
+We added these checks to Table S4 after examining [Table 4](results/table4.csv). They retain the same lineage sets, time windows and primary analyses.
+
+**AADR quality.** We repeated H1–H3 for primary records assessed as Pass or PROVISIONAL_PASS (429 of 489). The post-900 BCE H1 slope was +35.3 percentage points per millennium. Late H2 with Q was −17.0 points in 94 men. Across all periods H3 fell from +14.9 to +7.4 points (permutation p = 0.1544). In B1–B3, Turkmenistan B1 and Uzbekistan B3 lost eligibility. Only Kazakhstan B1 and B3 remained (32 men instead of 56). Their average was −0.8 points with a permutation expectation of −7.5. The filter changes geographic coverage, so this comparison cannot isolate the effect of call quality.
+
+**Koktubek.** Three men in the additional series share a reported location. Their collection identifiers distinguish Koktubek I (one man) and II (two men). We used these identifiers for a sensitivity analysis because the short site names omit this distinction for two records. All three men remain in the person-level analyses. Only the pair at II remains eligible for the within-site comparison. Combined H3 changed from +7.26 to +7.35 points across all periods and from −3.58 to −3.44 in B4–B8. In the additional series alone it changed from +10.2 to +11.7 points.
+
+**Cross-source matches.** We assigned separate codes to additional records at Berel, Birlik, Akbeit, Serekty and Eleke Sazy, where coordinates differ between sources. We split each match separately, then all five together, with and without the Koktubek split. Splitting all six gave +7.02 points overall and −3.97 in B4–B8 for the combined sample. We recomputed site-based intervals, permutation tests and exact H3 expectations where applicable. These checks do not directly compare early and late H3.
+
+[Methods and aggregate estimates](analysis_extensions/planned_analysis/sensitivity/#site-definitions-and-quality-assessments)
+
 ## 4 December 2026 — Time windows, geographic coverage and site codes for Eleke Sazy
 
 We added these sensitivity analyses after examining [revision 8ab680f](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/tree/8ab680fdbc1a45054bbebd7da201aab73ce60b85). The lineage sets and samples in [plan 360579e](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/blob/360579e/ANALYSIS_PLAN.md), the main intervals, permutation tests and Holm adjustment for the two supplementary comparisons remain unchanged. [Code and tables](https://github.com/diana-samarkhanova/central-asia-uniparental-adna/tree/66109c29b665fceb62b57ba7f35e258ebb0204a9/analysis_extensions/planned_analysis/sensitivity)

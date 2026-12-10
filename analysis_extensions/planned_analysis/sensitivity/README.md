@@ -1,6 +1,14 @@
-# Time windows, geography and source models
+# Time windows, geography, site definitions and quality
 
-These checks were added on 4 December 2026 after the investigators examined the results. The [deviation log](../../../ANALYSIS_DEVIATIONS.md) records the reasons and limits. The [main runner](../README.md) includes the checks supported by the supplied inputs.
+These checks were added on 4 and 10 December 2026 after the investigators examined the results. The [deviation log](../../../ANALYSIS_DEVIATIONS.md) records the reasons and limits. The [main runner](../README.md) includes the checks supported by the supplied inputs.
+
+## Site definitions and quality assessments
+
+Run `python reproduce.py --output ../article` from the repository root. The runner applies catalogue corrections before calling [site_quality.py](site_quality.py) and [qc_trend.R](qc_trend.R). Outputs are under `site_quality/` in the planned analysis directory.
+
+- [Trends](quality_results/qc_trend.csv) report both H1 slopes before and after filtering primary AADR assessments to Pass or PROVISIONAL_PASS.
+- [Contrasts](quality_results/site_quality.csv) include the H1 B4–B3 difference, H2 with and without Q, the H2 change between windows and H3 by window. Estimates and intervals are in percentage points. The H3 expectation uses the exact pair weights under the permutation scheme. Empty fields indicate an inapplicable or unavailable statistic.
+- The public command repeats the AADR rows. With the [local source files](../../../REPRODUCTION.md#data-and-optional-inputs), add `--private-data-dir` and its path to repeat the additional and combined samples. The Koktubek split reads Roman numerals from the Ghalichi package's `Collection_ID` field. Five other splits distinguish sources at sites with discordant coordinates. All splits preserve individual calls but can alter resampling units and H3 eligibility.
 
 ## Periods and coordinates
 
